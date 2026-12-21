@@ -31,3 +31,10 @@
 .compact-drop-zone{margin:0 0 15px;padding:12px 15px}
 .compact-drop-zone .drop-zone-icon{flex-basis:34px;height:34px;font-size:20px}
 @media(max-width:720px){.drop-zone{gap:10px;padding:13px}.drop-zone-action{font-size:9px;padding:7px}.drop-zone p{max-width:190px}}
+
+
+/* Persistent published website address under each project card */
+.published-link{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 2px;padding:10px 12px;border:1px solid #b9def2;border-radius:10px;background:#eff9ff;min-width:0}
+.published-link>span{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#397da4}
+.published-link>a{flex:1 1 220px;min-width:0;color:#1678bd;font-size:12px;overflow-wrap:anywhere;text-decoration:underline}
+.published-link .mini-button{flex:0 0 auto}
