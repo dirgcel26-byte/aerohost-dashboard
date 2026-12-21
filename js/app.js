@@ -315,11 +315,11 @@
       if (entries.length > 500) throw new Error("This ZIP contains too many files (maximum 500).");
       let total = 0;
       for (const entry of entries) {
-        const path = entry.name.replace(/\\\\/g, "/");
+        const path = entry.name.replace(/\\/g, "/");
         if (path.startsWith("/") || path.split("/").includes("..")) throw new Error("Unsafe file path found in ZIP.");
         const blob = await entry.async("blob"); total += blob.size;
         if (blob.size > 5 * 1024 * 1024 || total > 20 * 1024 * 1024) throw new Error("An imported file or the ZIP contents exceed the size limit.");
-        const textLike = /\\.(html?|css|js|json|txt|md|svg|xml)$/i.test(path);
+        const textLike = /\.(html?|css|js|json|txt|md|svg|xml)$/i.test(path);
         if (textLike) files[path] = await blob.text();
         else {
           const key = assetKey(projectId, path);
@@ -328,7 +328,7 @@
         }
       }
       if (!Object.prototype.hasOwnProperty.call(files, "index.html")) throw new Error("Please put index.html at the top level of the ZIP.");
-      const name = file.name.replace(/\\.zip$/i, "") || "Imported website";
+      const name = file.name.replace(/\.zip$/i, "") || "Imported website";
       const project = { id:projectId, name, type:"imported", createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files };
       projects.unshift(project);
       if (saveProjects()) {
