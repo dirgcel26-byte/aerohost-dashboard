@@ -142,6 +142,24 @@
       updateLivePreview();
     }
   }
+  function previewProject(id) {
+    const project = getProject(id);
+    if (!project) {
+      showToast("Project not found.");
+      return;
+    }
+    const html = buildLivePreview(project, null, "");
+    const blob = new Blob([html], { type:"text/html;charset=utf-8" });
+    const previewUrl = URL.createObjectURL(blob);
+    const previewTab = window.open(previewUrl, "_blank");
+    if (!previewTab) {
+      URL.revokeObjectURL(previewUrl);
+      showToast("Your browser blocked the preview popup. Allow pop-ups for this dashboard and try again.");
+      return;
+    }
+    setTimeout(() => URL.revokeObjectURL(previewUrl), 60000);
+  }
+
   async function exportProject(id) {
     const project = getProject(id); if (!project) return;
     if (!window.JSZip) { showToast("ZIP library is still loading. Try again in a moment."); return; }
