@@ -37,6 +37,7 @@
   }
   function starterFiles(name, type) {
     const title = escapeHtml(name);
+    if (type === "blank-canvas") return { "index.html": `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${title}</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n</body>\n</html>`, "style.css": "" };
     let heading = "Hello, world.", subtitle = "A fresh space for your next idea.";
     if (type === "portfolio") { heading = "Hi, I'm Alex."; subtitle = "Designer, maker, and curious human. Here's a little of what I do."; }
     if (type === "landing") { heading = "Make your next idea happen."; subtitle = "A simple landing page for something wonderful."; }
@@ -45,6 +46,20 @@
 <body><main class="hero"><span class="tag">${type === "blank" ? "A NEW BEGINNING" : type.toUpperCase()}</span><h1>${heading}</h1><p>${subtitle}</p><a href="#about">Explore the page ↓</a></main><section id="about"><h2>Made with AeroHost</h2><p>Edit this page by opening your project's files in the AeroHost dashboard.</p></section></body></html>`;
     const css = `*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#173b55;background:#f2faff}.hero{min-height:78vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10vw;background:linear-gradient(135deg,#e4f7ff,#f4fbff)}.tag{font-size:11px;letter-spacing:2px;color:#298cc5;font-weight:bold}h1{font-size:clamp(40px,8vw,76px);max-width:800px;letter-spacing:-3px;margin:18px 0}p{color:#6b8496;line-height:1.7;max-width:600px}.hero a{margin-top:18px;background:#258dce;color:white;padding:13px 19px;border-radius:8px;text-decoration:none}section{padding:80px 10vw;background:white}section h2{font-size:30px}`;
     return { "index.html": html, "style.css": css };
+  }
+  function updateTemplatePreview(type) {
+    const frame = $("#template-preview-frame");
+    const title = $("#template-preview-title");
+    if (!frame || !title) return;
+    const samples = {
+      blank: { title:"Blank site preview", html:"<main style='font:16px Arial;color:#31536b;padding:30px'><small style='color:#2992c9;letter-spacing:2px'>A NEW BEGINNING</small><h1>Hello, world.</h1><p>A fresh space for your next idea.</p></main>" },
+      portfolio: { title:"Portfolio preview", html:"<main style='font:16px Arial;color:#31536b;padding:30px'><small style='color:#2992c9'>PORTFOLIO</small><h1>Hi, I'm Alex.</h1><p>Designer, maker, and curious human.</p></main>" },
+      landing: { title:"Landing page preview", html:"<main style='font:16px Arial;color:#31536b;padding:30px'><small style='color:#2992c9'>WELCOME</small><h1>Make your next idea happen.</h1><p>A simple landing page for something wonderful.</p></main>" },
+      "blank-canvas": { title:"Blank canvas preview", html:"<div style='min-height:145px;background:#fff'></div>" }
+    };
+    const sample = samples[type] || samples.blank;
+    title.textContent = sample.title;
+    frame.srcdoc = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{margin:0;background:white}</style></head><body>" + sample.html + "</body></html>";
   }
   function createProject(name, type) {
     const project = { id:makeId(), name:name.trim(), type, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files:starterFiles(name, type) };
@@ -74,7 +89,8 @@
   function startCreate() {
     $("#project-name").value = "";
     selectedTemplate = "blank";
-    $$(".template-option").forEach(button => button.classList.toggle("selected", button.dataset.template === "blank"));
+    $(".template-option").forEach(button => button.classList.toggle("selected", button.dataset.template === "blank"));
+    updateTemplatePreview("blank");
     openModal("project-modal"); setTimeout(() => $("#project-name").focus(), 50);
   }
   function getProject(id) { return projects.find(project => project.id === id); }
@@ -278,7 +294,7 @@
     if (target.id === "settings-button") openSettings();
     if (target.id === "help-button") alert("AeroHost 0.1.0\nA free-first website builder prototype. Projects are stored in this browser. Public customer-site hosting is not connected yet.");
     if (target.classList.contains("close-modal")) closeModal(target);
-    if (target.classList.contains("template-option")) { selectedTemplate = target.dataset.template; $$(".template-option").forEach(button => button.classList.toggle("selected", button === target)); }
+    if (target.classList.contains("template-option")) { selectedTemplate = target.dataset.template; $(".template-option").forEach(button => button.classList.toggle("selected", button === target)); updateTemplatePreview(selectedTemplate); }
     if (target.dataset.openFiles) openFiles(target.dataset.openFiles);
     if (target.dataset.editProject) openFiles(target.dataset.editProject);
     if (target.dataset.preview) previewProject(target.dataset.preview);
