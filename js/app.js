@@ -52,7 +52,7 @@
   }
   function projectCard(project) {
     const fileCount = Object.keys(project.files || {}).length;
-    return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button edit-project-button" data-edit-project="${project.id}">✎ Edit Project</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div></article>`;
+    return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button edit-project-button" data-edit-project="${project.id}">✎ Edit Project</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div>${project.publishedUrl ? `<div class="published-link"><span>Published URL</span><a href="${escapeHtml(project.publishedUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.publishedUrl)}</a><button class="mini-button" data-copy-published="${project.id}">Copy link</button></div>` : ""}</article>`;
   }
   function render() {
     $("#project-count").textContent = projects.length;
@@ -169,6 +169,46 @@
     }
   }
 
+  async function publishProject(id) {
+    const project = getProject(id);
+    if (!project) return;
+    if (typeof project.files?.["index.html"] !== "string") {
+      showToast("This project needs a text-based index.html file before publishing.");
+      return;
+    }
+    const settings = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS) || "{}"); } catch { return {}; } })();
+    const workerUrl = (settings.workerUrl || DEFAULT_WORKER_URL).replace(/\/$/, "");
+    const key = prompt("Enter your private AeroHost publishing key. It will not be saved.");
+    if (!key) return;
+    const slug = project.publishedSlug || (project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 35) + "-" + project.id.slice(-5));
+    const files = {};
+    for (const [path, content] of Object.entries(project.files || {})) {
+      if (typeof content !== "string") {
+        showToast("This prototype can only publish text files. Remove binary files or use a text-only project.");
+        return;
+      }
+      files[path] = content;
+    }
+    try {
+      const response = await fetch(workerUrl + "/api/sites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({ name: project.name, slug, files })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Publishing failed (" + response.status + ").");
+      project.publishedSlug = slug;
+      project.publishedUrl = data.url || workerUrl + "/sites/" + slug;
+      project.updatedAt = new Date().toISOString();
+      if (saveProjects()) {
+        render();
+        showToast("Published! Your full website link is now shown below the project.");
+      }
+    } catch (error) {
+      showToast(error.message || "Could not publish this project.");
+    }
+  }
+
   async function exportProject(id) {
     const project = getProject(id); if (!project) return;
     if (!window.JSZip) { showToast("ZIP library is still loading. Try again in a moment."); return; }
@@ -244,6 +284,13 @@
     if (target.dataset.preview) previewProject(target.dataset.preview);
     if (target.dataset.export) exportProject(target.dataset.export);
     if (target.dataset.publish) publishProject(target.dataset.publish);
+    if (target.dataset.copyPublished) {
+      const project = getProject(target.dataset.copyPublished);
+      if (project?.publishedUrl) {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(project.publishedUrl).then(() => showToast("Published link copied.")).catch(() => prompt("Copy your published link:", project.publishedUrl));
+        else prompt("Copy your published link:", project.publishedUrl);
+      }
+    }
     if (target.dataset.delete) deleteProject(target.dataset.delete);
     if (target.dataset.filePath) selectFile(target.dataset.filePath);
     if (target.id === "create-project-confirm") {
