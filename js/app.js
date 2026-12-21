@@ -145,19 +145,28 @@
   function previewProject(id) {
     const project = getProject(id);
     if (!project) {
-      showToast("Project not found.");
+      showToast("Project not found. Open the project again and retry.");
       return;
     }
-    const html = buildLivePreview(project, null, "");
-    const blob = new Blob([html], { type:"text/html;charset=utf-8" });
-    const previewUrl = URL.createObjectURL(blob);
-    const previewTab = window.open(previewUrl, "_blank");
+
+    // Open the tab directly during the click gesture, then write the preview.
+    // This is more reliable than opening a Blob URL after creating it.
+    const previewTab = window.open("about:blank", "_blank");
     if (!previewTab) {
-      URL.revokeObjectURL(previewUrl);
-      showToast("Your browser blocked the preview popup. Allow pop-ups for this dashboard and try again.");
+      showToast("Preview was blocked. Allow pop-ups for dirgcel26-byte.github.io, then click Preview again.");
       return;
     }
-    setTimeout(() => URL.revokeObjectURL(previewUrl), 60000);
+
+    const html = buildLivePreview(project, null, "");
+    try {
+      previewTab.document.open();
+      previewTab.document.write(html);
+      previewTab.document.close();
+      previewTab.document.title = project.name + " | AeroHost Preview";
+    } catch (error) {
+      previewTab.close();
+      showToast("Could not open the preview tab. Check your browser pop-up settings.");
+    }
   }
 
   async function exportProject(id) {
