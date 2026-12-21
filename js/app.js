@@ -2,6 +2,7 @@
   "use strict";
   const STORE = "aerohost_010_projects";
   const SETTINGS = "aerohost_010_settings";
+  const DEFAULT_WORKER_URL = "https://aerohost-api.dirgcel26.workers.dev";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   let projects = loadProjects();
@@ -51,7 +52,7 @@
   }
   function projectCard(project) {
     const fileCount = Object.keys(project.files || {}).length;
-    return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button" data-open-files="${project.id}">Files</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div></article>`;
+    return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button" data-open-files="${project.id}">Files</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div></article>`;
   }
   function render() {
     $("#project-count").textContent = projects.length;
@@ -104,6 +105,75 @@
     const win = window.open(url, "_blank", "noopener");
     if (!win) showToast("Allow pop-ups to open the preview.");
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function publishProject(id) {
+    const project = getProject(id);
+    if (!project) return;
+
+    const html = project.files && project.files["index.html"];
+    if (typeof html !== "string") {
+      showToast("This project needs a text-based index.html file.");
+      return;
+    }
+
+    const fileNames = Object.keys(project.files || {});
+    if (fileNames.some(path => typeof project.files[path] !== "string")) {
+      showToast("This prototype only publishes text files. Binary images and fonts are not supported yet.");
+      return;
+    }
+
+    let settings = {};
+    try { settings = JSON.parse(localStorage.getItem(SETTINGS) || "{}"); } catch {}
+    const workerUrl = (settings.workerUrl || DEFAULT_WORKER_URL).replace(/\\/$/, "");
+
+    const baseSlug = project.name.toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 30) || "my-website";
+    const slug = baseSlug + "-" + project.id.slice(-5).toLowerCase();
+
+    const key = prompt("Enter your private AeroHost publishing key. It will not be saved by the dashboard:");
+    if (!key) {
+      showToast("Publishing cancelled.");
+      return;
+    }
+
+    showToast("Publishing " + project.name + "…");
+    try {
+      const response = await fetch(workerUrl + "/api/sites", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + key
+        },
+        body: JSON.stringify({
+          name: project.name,
+          slug,
+          files: project.files
+        })
+      });
+
+      let data = {};
+      try { data = await response.json(); } catch {}
+      if (!response.ok || !data.success || !data.url) {
+        showToast(data.error || ("Publishing failed (HTTP " + response.status + ")."));
+        return;
+      }
+
+      const publishedUrl = data.url;
+      const copied = await (async () => {
+        try { await navigator.clipboard.writeText(publishedUrl); return true; }
+        catch { return false; }
+      })();
+
+      const message = "Published! " + publishedUrl + (copied ? " (URL copied)" : "");
+      showToast(message);
+      window.prompt("Your website is live! Copy its public URL:", publishedUrl);
+    } catch (error) {
+      showToast("Could not reach AeroHost. Check your Worker URL and CORS settings.");
+    }
   }
   async function exportProject(id) {
     const project = getProject(id); if (!project) return;
@@ -172,6 +242,7 @@
     if (target.dataset.openFiles) openFiles(target.dataset.openFiles);
     if (target.dataset.preview) previewProject(target.dataset.preview);
     if (target.dataset.export) exportProject(target.dataset.export);
+    if (target.dataset.publish) publishProject(target.dataset.publish);
     if (target.dataset.delete) deleteProject(target.dataset.delete);
     if (target.dataset.filePath) selectFile(target.dataset.filePath);
     if (target.id === "create-project-confirm") {
