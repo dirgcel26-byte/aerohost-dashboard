@@ -214,7 +214,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Publishing failed (" + response.status + ").");
       project.publishedSlug = slug;
-      project.publishedUrl = (data.url || workerUrl + "/sites/" + slug).replace(/\\/$/, "") + "/";
+      project.publishedUrl = (data.url || workerUrl + "/sites/" + slug).replace(/\/$/, "") + "/";
       project.updatedAt = new Date().toISOString();
       if (saveProjects()) {
         render();
