@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf7ff">
+  <title>AeroHost | Your websites, in one place</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="AeroHost home">
+        <span class="brand-mark">A</span><span>AeroHost</span><span class="brand-beta">BETA</span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="projects"><span>▦</span> My projects</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card">
+          <div class="storage-icon">☁</div>
+          <strong>Local workspace</strong>
+          <p>Your projects are saved in this browser for now.</p>
+          <span class="local-pill"><i></i> Device storage</span>
+        </div>
+        <button class="nav-item" id="settings-button"><span>⚙</span> Settings</button>
+        <div class="profile-row"><div class="avatar">AH</div><div><strong>AeroHost</strong><small>Personal workspace</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions"><span class="connection-label"><i></i> Dashboard ready</span><button class="icon-button" id="help-button" title="About AeroHost">?</button></div>
+      </header>
+
+      <section class="view active" id="overview-view">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR CREATIVE CLOUD</div><h1>Build something <span>brilliant.</span></h1><p class="lead">Your little corner of the web starts here.</p></div>
+          <div class="welcome-art" aria-hidden="true"><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div></div>
+        </div>
+
+        <div class="quick-stats">
+          <article class="stat-card"><span class="stat-icon blue">▦</span><div><small>MY PROJECTS</small><strong id="project-count">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon mint">◈</span><div><small>LOCAL FILES</small><strong id="file-count">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon peach">☁</span><div><small>HOSTING STATUS</small><strong class="stat-status">Not connected</strong></div></article>
+        </div>
+
+        <div class="section-heading"><div><h2>Start creating</h2><p>Choose how you'd like to begin.</p></div></div>
+        <div class="action-grid">
+          <button class="action-card primary-action" id="new-project-button"><span class="action-symbol">＋</span><strong>New project</strong><small>Start with a blank site or template.</small><span class="card-arrow">↗</span></button>
+          <button class="action-card" id="import-project-button"><span class="action-symbol upload-symbol">↑</span><strong>Import a website</strong><small>Bring in a ZIP containing your site files.</small><span class="card-arrow">↗</span></button>
+          <button class="action-card" id="open-projects-button"><span class="action-symbol folder-symbol">▤</span><strong>Browse projects</strong><small>Manage the websites in this browser.</small><span class="card-arrow">↗</span></button>
+        </div>
+
+        <div class="section-heading recent-heading"><div><h2>Recent projects</h2><p>Pick up where you left off.</p></div><button class="text-button" data-view="projects">View all →</button></div>
+        <div class="project-grid" id="recent-projects"></div>
+        <div class="empty-state" id="empty-state"><div class="empty-illustration">☁</div><strong>Your first website is waiting.</strong><p>Create a project or import an existing website to see it here.</p><button class="button button-primary" id="empty-create-button">Create your first project</button></div>
+        <div class="notice"><span>ⓘ</span><p><strong>Preview mode:</strong> Projects currently live in this browser. Public deployment and cloud storage are not connected yet.</p></div>
+      </section>
+
+      <section class="view" id="projects-view">
+        <div class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>My projects</h1><p class="lead">All the websites you've created in this browser.</p></div><button class="button button-primary" id="projects-new-button">＋ New project</button></div>
+        <div class="project-toolbar"><label class="search-box"><span>⌕</span><input id="project-search" type="search" placeholder="Search projects..."></label><span class="muted" id="project-total">0 projects</span></div>
+        <div class="project-grid all-projects-grid" id="all-projects"></div>
+        <div class="empty-state" id="projects-empty"><div class="empty-illustration">▦</div><strong>No matching projects</strong><p>Create a new website or try a different search.</p></div>
+      </section>
+
+      <footer class="footer"><span>© 2026 AeroHost</span><span>Made for the open web <b>✦</b></span><span>Version 0.1.0</span></footer>
+    </main>
+  </div>
+
+  <input type="file" id="zip-input" accept=".zip,application/zip" hidden>
+
+  <div class="modal-backdrop" id="project-modal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <div class="modal-header"><div><div class="eyebrow">LET'S MAKE SOMETHING</div><h2 id="project-modal-title">Create a project</h2></div><button class="icon-button close-modal" aria-label="Close">×</button></div>
+      <label class="field-label" for="project-name">Project name</label><input class="text-input" id="project-name" maxlength="48" placeholder="My awesome website">
+      <div class="field-label">Choose a starting point</div>
+      <div class="template-options">
+        <button class="template-option selected" data-template="blank"><span>＋</span><strong>Blank site</strong><small>A clean starting point</small></button>
+        <button class="template-option" data-template="portfolio"><span>✧</span><strong>Portfolio</strong><small>Showcase your work</small></button>
+        <button class="template-option" data-template="landing"><span>▱</span><strong>Landing page</strong><small>Introduce an idea</small></button>
+      </div>
+      <div class="modal-actions"><button class="button button-quiet close-modal">Cancel</button><button class="button button-primary" id="create-project-confirm">Create project</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="files-modal" aria-hidden="true">
+    <section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="files-title">
+      <div class="modal-header"><div><div class="eyebrow">PROJECT FILES</div><h2 id="files-title">Website files</h2><p class="muted" id="files-project-name"></p></div><button class="icon-button close-modal" aria-label="Close">×</button></div>
+      <div class="file-manager"><div class="file-list" id="file-list"></div><div class="file-editor"><div class="editor-toolbar"><span id="editor-filename">Select a file</span><button class="button button-small" id="save-file-button" disabled>Save changes</button></div><textarea id="file-editor" spellcheck="false" placeholder="Select a text file to edit..." disabled></textarea><p class="editor-note">Text files only. Binary assets can be included in ZIP imports and exports.</p></div></div>
+      <div class="modal-actions"><button class="button button-quiet close-modal">Close</button><button class="button button-outline" id="export-project-button">↓ Export ZIP</button><button class="button button-primary" id="preview-project-button">Open preview ↗</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header"><div><div class="eyebrow">PREFERENCES</div><h2 id="settings-title">Settings</h2></div><button class="icon-button close-modal" aria-label="Close">×</button></div>
+      <label class="field-label" for="worker-url">Cloudflare Worker URL (optional)</label><input class="text-input" id="worker-url" placeholder="https://aerohost-api.yourname.workers.dev">
+      <p class="muted small-copy">Save your Worker URL to check its API status. This does not enable website publishing yet.</p>
+      <div class="modal-actions"><button class="button button-quiet close-modal">Cancel</button><button class="button button-primary" id="save-settings-button">Save settings</button></div>
+      <div class="worker-test" id="worker-test-result">Worker connection has not been checked.</div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
