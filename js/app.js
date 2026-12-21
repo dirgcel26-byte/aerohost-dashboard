@@ -84,12 +84,48 @@
     $("#files-title").textContent = project.name; $("#files-project-name").textContent = Object.keys(project.files).length + " files in this local project";
     $("#file-list").innerHTML = Object.keys(project.files).sort().map(path => `<button class="file-entry" data-file-path="${escapeHtml(path)}">▤ &nbsp;${escapeHtml(path)}</button>`).join("");
     $("#file-editor").value = ""; $("#file-editor").disabled = true; $("#save-file-button").disabled = true; $("#editor-filename").textContent = "Select a file";
+    $("#live-preview-frame").srcdoc = buildLivePreview(project, null, "");
     openModal("files-modal");
+  }
+  function buildLivePreview(project, overridePath = activeFilePath, overrideValue = $("#file-editor").value) {
+    const files = { ...(project.files || {}) };
+    if (overridePath && typeof overrideValue === "string") files[overridePath] = overrideValue;
+    let html = files["index.html"];
+    if (typeof html !== "string") return "<!doctype html><p style='font:16px Arial;padding:24px;color:#567'>This project needs an index.html file to preview.</p>";
+    for (const [path, content] of Object.entries(files)) {
+      if (typeof content !== "string") continue;
+      if (/\.css$/i.test(path)) {
+        const escaped = path.replace(/[.*+?^{}()|[\]\\]/g, "\\  function selectFile(path) {
+    const project = getProject(activeProjectId); if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
+    activeFilePath = path; $("#file-editor").value = project.files[path]; $("#file-editor").disabled = false; $("#save-file-button").disabled = false; $("#editor-filename").textContent = path;
+    $$(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
+  }
+  function saveCurrentFile() {");
+        html = html.replace(new RegExp('<link\\b(?=[^>]*href=["\\'](?:\\./)?' + escaped + '["\\'])[^>]*>', "gi"), "<style>\\n" + content + "\\n</style>");
+      }
+    }
+    for (const [path, content] of Object.entries(files)) {
+      if (typeof content !== "string" || !/\.js$/i.test(path)) continue;
+      const escaped = path.replace(/[.*+?^{}()|[\]\\]/g, "\\  function selectFile(path) {
+    const project = getProject(activeProjectId); if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
+    activeFilePath = path; $("#file-editor").value = project.files[path]; $("#file-editor").disabled = false; $("#save-file-button").disabled = false; $("#editor-filename").textContent = path;
+    $$(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
+  }
+  function saveCurrentFile() {");
+      html = html.replace(new RegExp('<script\\b(?=[^>]*src=["\\'](?:\\./)?' + escaped + '["\\'])[^>]*>\\s*</script>', "gi"), "<script>\\n" + content.replace(/<\\/script/gi, "<\\\\/script") + "\\n</script>");
+    }
+    return html;
+  }
+  function updateLivePreview() {
+    const project = getProject(activeProjectId);
+    if (!project) return;
+    $("#live-preview-frame").srcdoc = buildLivePreview(project);
   }
   function selectFile(path) {
     const project = getProject(activeProjectId); if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
     activeFilePath = path; $("#file-editor").value = project.files[path]; $("#file-editor").disabled = false; $("#save-file-button").disabled = false; $("#editor-filename").textContent = path;
-    $$(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
+    $(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
+    updateLivePreview();
   }
   function saveCurrentFile() {
     const project = getProject(activeProjectId); if (!project || !activeFilePath) return;
@@ -255,6 +291,8 @@
     if (target.id === "save-settings-button") saveSettings();
   });
   $("#zip-input").addEventListener("change", event => importZip(event.target.files[0]));
+  $("#file-editor").addEventListener("input", updateLivePreview);
+  $("#live-preview-reload").addEventListener("click", updateLivePreview);
   $("#project-search").addEventListener("input", render);
   $$(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModal(backdrop.querySelector(".close-modal")); }));
   document.addEventListener("keydown", event => { if (event.key === "Escape") $$(".modal-backdrop.open").forEach(modal => closeModal(modal.querySelector(".close-modal"))); });
