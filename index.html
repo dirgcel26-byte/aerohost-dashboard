@@ -60,7 +60,7 @@
         <div class="section-heading recent-heading"><div><h2>Recent projects</h2><p>Pick up where you left off.</p></div><button class="text-button" data-view="projects">View all →</button></div>
         <div class="project-grid" id="recent-projects"></div>
         <div class="empty-state" id="empty-state"><div class="empty-illustration">☁</div><strong>Your first website is waiting.</strong><p>Create a project or import an existing website to see it here.</p><button class="button button-primary" id="empty-create-button">Create your first project</button></div>
-        <div class="notice"><span>ⓘ</span><p><strong>Preview mode:</strong> Projects currently live in this browser. Public deployment and cloud storage are not connected yet.</p></div>
+        <div class="notice"><span>ⓘ</span><p><strong>Preview mode:</strong> Projects are saved in this browser. Small text-only sites can now be published through your AeroHost Worker.</p></div>
       </section>
 
       <section class="view" id="projects-view">
@@ -102,7 +102,7 @@
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="modal-header"><div><div class="eyebrow">PREFERENCES</div><h2 id="settings-title">Settings</h2></div><button class="icon-button close-modal" aria-label="Close">×</button></div>
       <label class="field-label" for="worker-url">Cloudflare Worker URL (optional)</label><input class="text-input" id="worker-url" placeholder="https://aerohost-api.yourname.workers.dev">
-      <p class="muted small-copy">Save your Worker URL to check its API status. This does not enable website publishing yet.</p>
+      <p class="muted small-copy">Save your Worker URL to check its API status. Publishing uses your Cloudflare Worker. You'll be asked for the private publishing key each time.</p>
       <div class="modal-actions"><button class="button button-quiet close-modal">Cancel</button><button class="button button-primary" id="save-settings-button">Save settings</button></div>
       <div class="worker-test" id="worker-test-result">Worker connection has not been checked.</div>
     </section>
