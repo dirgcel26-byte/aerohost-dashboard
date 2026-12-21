@@ -124,11 +124,11 @@
 
     let settings = {};
     try { settings = JSON.parse(localStorage.getItem(SETTINGS) || "{}"); } catch {}
-    const workerUrl = (settings.workerUrl || DEFAULT_WORKER_URL).replace(/\\/$/, "");
+    const workerUrl = (settings.workerUrl || DEFAULT_WORKER_URL).replace(/\/$/, "");
 
     const baseSlug = project.name.toLowerCase()
       .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 30) || "my-website";
