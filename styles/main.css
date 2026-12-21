@@ -20,3 +20,14 @@
 .project-actions{flex-wrap:wrap}
 .edit-project-button{background:linear-gradient(135deg,#36a6e4,#2083cc);border-color:#258bd5;color:#fff;font-weight:700;padding:7px 11px}
 .edit-project-button:hover{background:#1678bd;color:#fff}
+
+/* Drag-and-drop website import */
+.drop-zone{display:flex;align-items:center;gap:15px;margin:20px 0 22px;padding:19px 21px;border:2px dashed #b8dced;border-radius:14px;background:linear-gradient(110deg,#f6fcff,#edf8fe);color:#416a82;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.drop-zone:hover,.drop-zone.drag-over{border-color:#329bd5;background:#e4f5ff;transform:translateY(-1px)}
+.drop-zone-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#dff3fd;color:#258dca;font-size:25px}
+.drop-zone strong{font-size:12px;color:#315c76}
+.drop-zone p{margin:4px 0 0;font-size:10px;color:#819aaa}
+.drop-zone-action{margin-left:auto;white-space:nowrap;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #cfe5f1;color:#2888bf;font-size:10px;font-weight:700}
+.compact-drop-zone{margin:0 0 15px;padding:12px 15px}
+.compact-drop-zone .drop-zone-icon{flex-basis:34px;height:34px;font-size:20px}
+@media(max-width:720px){.drop-zone{gap:10px;padding:13px}.drop-zone-action{font-size:9px;padding:7px}.drop-zone p{max-width:190px}}
