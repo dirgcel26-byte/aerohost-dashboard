@@ -93,12 +93,40 @@
     let html = files["index.html"];
     if (typeof html !== "string") return "<!doctype html><p style='font:16px Arial;padding:24px;color:#567'>This project needs an index.html file to preview.</p>";
     for (const [path, content] of Object.entries(files)) {
-      if (typeof content !== "string") continue;
-      if (/\.css$/i.test(path)) {
-        const escaped = path.replace(/[.*+?^{}()|[\]\\]/g, "\\  function selectFile(path) {
-    const project = getProject(activeProjectId); if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
-    activeFilePath = path; $("#file-editor").value = project.files[path]; $("#file-editor").disabled = false; $("#save-file-button").disabled = false; $("#editor-filename").textContent = path;
+      if (typeof content !== "string" || !/\\.css$/i.test(path)) continue;
+      html = html.replace(/<link\\b[^>]*>/gi, tag => {
+        const match = tag.match(/href=["']([^"']+)["']/i);
+        if (!match) return tag;
+        const href = match[1].replace(/^\\.\\//, "");
+        return href === path ? "<style>\\n" + content + "\\n</style>" : tag;
+      });
+    }
+    for (const [path, content] of Object.entries(files)) {
+      if (typeof content !== "string" || !/\\.js$/i.test(path)) continue;
+      html = html.replace(/<script\\b[^>]*src=["'][^"']+["'][^>]*>\\s*<\\/script>/gi, tag => {
+        const match = tag.match(/src=["']([^"']+)["']/i);
+        if (!match) return tag;
+        const src = match[1].replace(/^\\.\\//, "");
+        return src === path ? "<script>\\n" + content.replace(/<\\/script/gi, "<\\\\/script") + "\\n</script>" : tag;
+      });
+    }
+    return html;
+  }
+  function updateLivePreview() {
+    const project = getProject(activeProjectId);
+    if (!project) return;
+    $("#live-preview-frame").srcdoc = buildLivePreview(project);
+  }
+  function selectFile(path) {
+    const project = getProject(activeProjectId);
+    if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
+    activeFilePath = path;
+    $("#file-editor").value = project.files[path];
+    $("#file-editor").disabled = false;
+    $("#save-file-button").disabled = false;
+    $("#editor-filename").textContent = path;
     $$(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
+    updateLivePreview();
   }
   function saveCurrentFile() {");
         html = html.replace(new RegExp('<link\\b(?=[^>]*href=["\\'](?:\\./)?' + escaped + '["\\'])[^>]*>', "gi"), "<style>\\n" + content + "\\n</style>");
