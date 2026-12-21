@@ -17,7 +17,59 @@
   }
   function saveProjects() {
     try { localStorage.setItem(STORE, JSON.stringify(projects)); return true; }
-    catch { showToast("Browser storage is full. Export a project and remove unused files."); return false; }
+    catch (error) { console.error("AeroHost project save failed:", error); showToast("Could not save project details. Browser storage may be full."); return false; }
+  }
+  const BINARY_PREFIX = "__AEROHOST_IDB__:";
+  let dbPromise;
+  let previewUrls = [];
+  function openAssetDB() {
+    if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB is unavailable in this browser."));
+    if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open("aerohost-assets", 1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("assets")) request.result.createObjectStore("assets"); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open asset storage."));
+    });
+    return dbPromise;
+  }
+  async function putAsset(key, blob) {
+    const db = await openAssetDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("assets", "readwrite"); tx.objectStore("assets").put(blob, key);
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error || new Error("Could not store asset."));
+      tx.onabort = () => reject(tx.error || new Error("Asset storage was interrupted."));
+    });
+  }
+  async function getAsset(key) {
+    const db = await openAssetDB();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction("assets", "readonly").objectStore("assets").get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error("Could not read asset."));
+    });
+  }
+  async function deleteAsset(key) {
+    try { const db = await openAssetDB(); await new Promise((resolve, reject) => {
+      const tx = db.transaction("assets", "readwrite"); tx.objectStore("assets").delete(key);
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+    }); } catch (error) { console.warn("Asset cleanup failed:", error); }
+  }
+  function isBinaryRef(value) { return typeof value === "string" && value.startsWith(BINARY_PREFIX); }
+  function assetKey(projectId, path) { return projectId + ":" + path; }
+  function clearPreviewUrls() { previewUrls.forEach(URL.revokeObjectURL); previewUrls = []; }
+  async function hydratePreviewHtml(project, html) {
+    let output = html;
+    for (const [path, value] of Object.entries(project.files || {})) {
+      if (!isBinaryRef(value)) continue;
+      const blob = await getAsset(assetKey(project.id, path));
+      if (!blob) continue;
+      const url = URL.createObjectURL(blob); previewUrls.push(url);
+      const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const base = path.split("/").pop().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = new RegExp("([\\\"'])((?:\\./)?" + escaped + "|(?:\\./)?" + base + ")([\\\"'])", "g");
+      output = output.replace(pattern, "$1" + url + "$3");
+    }
+    return output;
   }
   function makeId() { return "site_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function escapeHtml(value) {
@@ -100,7 +152,8 @@
     $("#files-title").textContent = project.name; $("#files-project-name").textContent = Object.keys(project.files).length + " files in this local project";
     $("#file-list").innerHTML = Object.keys(project.files).sort().map(path => `<button class="file-entry" data-file-path="${escapeHtml(path)}">▤ &nbsp;${escapeHtml(path)}</button>`).join("");
     $("#file-editor").value = ""; $("#file-editor").disabled = true; $("#save-file-button").disabled = true; $("#editor-filename").textContent = "Select a file";
-    $("#live-preview-frame").srcdoc = buildLivePreview(project, null, "");
+    clearPreviewUrls();
+    updateLivePreview();
     openModal("files-modal");
   }
   function buildLivePreview(project, overridePath = activeFilePath, overrideValue = $("#file-editor").value) {
@@ -128,14 +181,15 @@
     }
     return html;
   }
-  function updateLivePreview() {
+  async function updateLivePreview() {
     const project = getProject(activeProjectId);
     if (!project) return;
-    $("#live-preview-frame").srcdoc = buildLivePreview(project);
+    clearPreviewUrls();
+    $("#live-preview-frame").srcdoc = await hydratePreviewHtml(project, buildLivePreview(project));
   }
   function selectFile(path) {
     const project = getProject(activeProjectId);
-    if (!project || typeof project.files[path] !== "string") {
+    if (!project || typeof project.files[path] !== "string" || isBinaryRef(project.files[path]) || Array.isArray(project.files[path])) {
       showToast("This file is binary or cannot be edited here.");
       return;
     }
@@ -173,7 +227,8 @@
       return;
     }
 
-    const html = buildLivePreview(project, null, "");
+    clearPreviewUrls();
+    const html = await hydratePreviewHtml(project, buildLivePreview(project, null, ""));
     try {
       previewTab.document.open();
       previewTab.document.write(html);
@@ -199,7 +254,7 @@
     const slug = project.publishedSlug || (project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 35) + "-" + project.id.slice(-5));
     const files = {};
     for (const [path, content] of Object.entries(project.files || {})) {
-      if (typeof content !== "string") {
+      if (typeof content !== "string" || isBinaryRef(content)) {
         showToast("This prototype can only publish text files. Remove binary files or use a text-only project.");
         return;
       }
@@ -228,43 +283,67 @@
   async function exportProject(id) {
     const project = getProject(id); if (!project) return;
     if (!window.JSZip) { showToast("ZIP library is still loading. Try again in a moment."); return; }
-    const zip = new JSZip(); Object.entries(project.files).forEach(([path, content]) => zip.file(path, content));
+    const zip = new JSZip();
+    for (const [path, content] of Object.entries(project.files || {})) {
+      if (isBinaryRef(content)) {
+        const asset = await getAsset(assetKey(project.id, path));
+        if (!asset) throw new Error("Missing stored asset: " + path);
+        zip.file(path, asset);
+      } else if (Array.isArray(content)) zip.file(path, new Uint8Array(content));
+      else zip.file(path, content);
+    }
     const blob = await zip.generateAsync({ type:"blob" });
     const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = project.name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + ".zip"; link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000); showToast("ZIP export created.");
   }
-  function deleteProject(id) {
+  async function deleteProject(id) {
     const project = getProject(id); if (!project || !confirm('Delete "' + project.name + '" from this browser? Export it first if you want a backup.')) return;
-    projects = projects.filter(p => p.id !== id); saveProjects(); render(); showToast("Project deleted.");
+    projects = projects.filter(p => p.id !== id);
+    if (saveProjects()) {
+      for (const [path, value] of Object.entries(project.files || {})) if (isBinaryRef(value)) await deleteAsset(assetKey(project.id, path));
+      render(); showToast("Project deleted.");
+    }
   }
   async function importZip(file) {
     if (!file) return;
     if (!window.JSZip) { showToast("ZIP library is still loading. Try again in a moment."); return; }
     if (file.size > 20 * 1024 * 1024) { showToast("ZIP is too large. Maximum size is 20 MB."); return; }
+    const projectId = makeId();
+    const storedAssetKeys = [];
     try {
       const zip = await JSZip.loadAsync(file); const files = {}; const entries = Object.values(zip.files).filter(entry => !entry.dir);
       if (entries.length > 500) throw new Error("This ZIP contains too many files (maximum 500).");
       let total = 0;
       for (const entry of entries) {
-        const path = entry.name.replace(/\\/g, "/");
+        const path = entry.name.replace(/\\\\/g, "/");
         if (path.startsWith("/") || path.split("/").includes("..")) throw new Error("Unsafe file path found in ZIP.");
         const blob = await entry.async("blob"); total += blob.size;
         if (blob.size > 5 * 1024 * 1024 || total > 20 * 1024 * 1024) throw new Error("An imported file or the ZIP contents exceed the size limit.");
-        const textLike = /\.(html?|css|js|json|txt|md|svg|xml)$/i.test(path);
-        files[path] = textLike ? await blob.text() : await blob.arrayBuffer().then(buffer => Array.from(new Uint8Array(buffer)));
+        const textLike = /\\.(html?|css|js|json|txt|md|svg|xml)$/i.test(path);
+        if (textLike) files[path] = await blob.text();
+        else {
+          const key = assetKey(projectId, path);
+          await putAsset(key, blob); storedAssetKeys.push(key);
+          files[path] = BINARY_PREFIX + path;
+        }
       }
-      const indexPath = Object.keys(files).find(path => path === "index.html");
-      if (!indexPath) throw new Error("Please put index.html at the top level of the ZIP.");
-      const name = file.name.replace(/\.zip$/i, "") || "Imported website";
-      const project = { id:makeId(), name, type:"imported", createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files };
+      if (!Object.prototype.hasOwnProperty.call(files, "index.html")) throw new Error("Please put index.html at the top level of the ZIP.");
+      const name = file.name.replace(/\\.zip$/i, "") || "Imported website";
+      const project = { id:projectId, name, type:"imported", createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files };
       projects.unshift(project);
       if (saveProjects()) {
-        render();
-        showView("projects");
+        render(); showView("projects");
         showToast("Website imported. Opening the live editor…");
         openFiles(project.id);
+      } else {
+        projects = projects.filter(item => item.id !== projectId);
+        for (const key of storedAssetKeys) await deleteAsset(key);
       }
-    } catch (error) { showToast(error.message || "Could not read this ZIP file."); }
+    } catch (error) {
+      for (const key of storedAssetKeys) await deleteAsset(key);
+      console.error("AeroHost ZIP import failed:", error);
+      showToast(error.message || "Could not read this ZIP file.");
+    }
     $("#zip-input").value = "";
   }
   function openSettings() {
