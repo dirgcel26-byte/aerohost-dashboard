@@ -52,7 +52,7 @@
   }
   function projectCard(project) {
     const fileCount = Object.keys(project.files || {}).length;
-    return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button" data-open-files="${project.id}">Files</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div></article>`;
+    return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button edit-project-button" data-edit-project="${project.id}">✎ Edit Project</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div></article>`;
   }
   function render() {
     $("#project-count").textContent = projects.length;
@@ -207,6 +207,7 @@
     if (target.classList.contains("close-modal")) closeModal(target);
     if (target.classList.contains("template-option")) { selectedTemplate = target.dataset.template; $$(".template-option").forEach(button => button.classList.toggle("selected", button === target)); }
     if (target.dataset.openFiles) openFiles(target.dataset.openFiles);
+    if (target.dataset.editProject) openFiles(target.dataset.editProject);
     if (target.dataset.preview) previewProject(target.dataset.preview);
     if (target.dataset.export) exportProject(target.dataset.export);
     if (target.dataset.publish) publishProject(target.dataset.publish);
