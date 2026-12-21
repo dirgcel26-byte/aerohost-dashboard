@@ -319,7 +319,7 @@
     if (target.id === "save-settings-button") saveSettings();
   });
   $("#zip-input").addEventListener("change", event => importZip(event.target.files[0]));
-  $("[data-drop-import]").forEach(zone => {
+  $$("[data-drop-import]").forEach(zone => {
     zone.addEventListener("click", () => $("#zip-input").click());
     zone.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); $("#zip-input").click(); }
