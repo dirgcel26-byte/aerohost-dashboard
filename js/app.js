@@ -200,8 +200,14 @@
       const indexPath = Object.keys(files).find(path => path === "index.html");
       if (!indexPath) throw new Error("Please put index.html at the top level of the ZIP.");
       const name = file.name.replace(/\.zip$/i, "") || "Imported website";
-      projects.unshift({ id:makeId(), name, type:"imported", createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files });
-      if (saveProjects()) { render(); showView("projects"); showToast("Website imported into this browser."); }
+      const project = { id:makeId(), name, type:"imported", createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files };
+      projects.unshift(project);
+      if (saveProjects()) {
+        render();
+        showView("projects");
+        showToast("Website imported. Opening the live editor…");
+        openFiles(project.id);
+      }
     } catch (error) { showToast(error.message || "Could not read this ZIP file."); }
     $("#zip-input").value = "";
   }
@@ -250,6 +256,27 @@
     if (target.id === "save-settings-button") saveSettings();
   });
   $("#zip-input").addEventListener("change", event => importZip(event.target.files[0]));
+  $("[data-drop-import]").forEach(zone => {
+    zone.addEventListener("click", () => $("#zip-input").click());
+    zone.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); $("#zip-input").click(); }
+    });
+    zone.addEventListener("dragover", event => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      zone.classList.add("drag-over");
+    });
+    zone.addEventListener("dragleave", event => {
+      if (!zone.contains(event.relatedTarget)) zone.classList.remove("drag-over");
+    });
+    zone.addEventListener("drop", event => {
+      event.preventDefault();
+      zone.classList.remove("drag-over");
+      const file = [...(event.dataTransfer?.files || [])].find(item => /\.zip$/i.test(item.name) || item.type === "application/zip");
+      if (!file) { showToast("Please drop a website ZIP file."); return; }
+      importZip(file);
+    });
+  });
   $("#file-editor").addEventListener("input", updateLivePreview);
   $("#live-preview-reload").addEventListener("click", updateLivePreview);
   $("#project-search").addEventListener("input", render);
