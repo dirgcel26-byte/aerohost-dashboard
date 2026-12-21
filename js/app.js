@@ -93,21 +93,21 @@
     let html = files["index.html"];
     if (typeof html !== "string") return "<!doctype html><p style='font:16px Arial;padding:24px;color:#567'>This project needs an index.html file to preview.</p>";
     for (const [path, content] of Object.entries(files)) {
-      if (typeof content !== "string" || !/\\.css$/i.test(path)) continue;
-      html = html.replace(/<link\\b[^>]*>/gi, tag => {
+      if (typeof content !== "string" || !/\.css$/i.test(path)) continue;
+      html = html.replace(/<link\b[^>]*>/gi, tag => {
         const match = tag.match(/href=["']([^"']+)["']/i);
         if (!match) return tag;
-        const href = match[1].replace(/^\\.\\//, "");
-        return href === path ? "<style>\\n" + content + "\\n</style>" : tag;
+        const href = match[1].replace(/^\.\//, "");
+        return href === path ? "<style>\n" + content + "\n</style>" : tag;
       });
     }
     for (const [path, content] of Object.entries(files)) {
-      if (typeof content !== "string" || !/\\.js$/i.test(path)) continue;
-      html = html.replace(/<script\\b[^>]*src=["'][^"']+["'][^>]*>\\s*<\\/script>/gi, tag => {
+      if (typeof content !== "string" || !/\.js$/i.test(path)) continue;
+      html = html.replace(/<script\b[^>]*src=["'][^"']+["'][^>]*>\s*<\/script>/gi, tag => {
         const match = tag.match(/src=["']([^"']+)["']/i);
         if (!match) return tag;
-        const src = match[1].replace(/^\\.\\//, "");
-        return src === path ? "<script>\\n" + content.replace(/<\\/script/gi, "<\\\\/script") + "\\n</script>" : tag;
+        const src = match[1].replace(/^\.\//, "");
+        return src === path ? "<script>\n" + content.replace(/<\/script/gi, "<\\/script") + "\n</script>" : tag;
       });
     }
     return html;
@@ -119,7 +119,10 @@
   }
   function selectFile(path) {
     const project = getProject(activeProjectId);
-    if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
+    if (!project || typeof project.files[path] !== "string") {
+      showToast("This file is binary or cannot be edited here.");
+      return;
+    }
     activeFilePath = path;
     $("#file-editor").value = project.files[path];
     $("#file-editor").disabled = false;
@@ -128,115 +131,15 @@
     $$(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
     updateLivePreview();
   }
-  function saveCurrentFile() {");
-        html = html.replace(new RegExp('<link\\b(?=[^>]*href=["\\'](?:\\./)?' + escaped + '["\\'])[^>]*>', "gi"), "<style>\\n" + content + "\\n</style>");
-      }
-    }
-    for (const [path, content] of Object.entries(files)) {
-      if (typeof content !== "string" || !/\.js$/i.test(path)) continue;
-      const escaped = path.replace(/[.*+?^{}()|[\]\\]/g, "\\  function selectFile(path) {
-    const project = getProject(activeProjectId); if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
-    activeFilePath = path; $("#file-editor").value = project.files[path]; $("#file-editor").disabled = false; $("#save-file-button").disabled = false; $("#editor-filename").textContent = path;
-    $$(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
-  }
-  function saveCurrentFile() {");
-      html = html.replace(new RegExp('<script\\b(?=[^>]*src=["\\'](?:\\./)?' + escaped + '["\\'])[^>]*>\\s*</script>', "gi"), "<script>\\n" + content.replace(/<\\/script/gi, "<\\\\/script") + "\\n</script>");
-    }
-    return html;
-  }
-  function updateLivePreview() {
-    const project = getProject(activeProjectId);
-    if (!project) return;
-    $("#live-preview-frame").srcdoc = buildLivePreview(project);
-  }
-  function selectFile(path) {
-    const project = getProject(activeProjectId); if (!project || typeof project.files[path] !== "string") { showToast("This file is binary or cannot be edited here."); return; }
-    activeFilePath = path; $("#file-editor").value = project.files[path]; $("#file-editor").disabled = false; $("#save-file-button").disabled = false; $("#editor-filename").textContent = path;
-    $(".file-entry").forEach(button => button.classList.toggle("selected", button.dataset.filePath === path));
-    updateLivePreview();
-  }
   function saveCurrentFile() {
-    const project = getProject(activeProjectId); if (!project || !activeFilePath) return;
-    project.files[activeFilePath] = $("#file-editor").value; project.updatedAt = new Date().toISOString();
-    if (saveProjects()) { render(); showToast("File saved."); }
-  }
-  function previewProject(id) {
-    const project = getProject(id); if (!project) return;
-    const html = project.files["index.html"];
-    if (typeof html !== "string") { showToast("This project needs an index.html file to preview."); return; }
-    const blob = new Blob([html], { type:"text/html" });
-    const url = URL.createObjectURL(blob);
-    const win = window.open(url, "_blank", "noopener");
-    if (!win) showToast("Allow pop-ups to open the preview.");
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
-  async function publishProject(id) {
-    const project = getProject(id);
-    if (!project) return;
-
-    const html = project.files && project.files["index.html"];
-    if (typeof html !== "string") {
-      showToast("This project needs a text-based index.html file.");
-      return;
-    }
-
-    const fileNames = Object.keys(project.files || {});
-    if (fileNames.some(path => typeof project.files[path] !== "string")) {
-      showToast("This prototype only publishes text files. Binary images and fonts are not supported yet.");
-      return;
-    }
-
-    let settings = {};
-    try { settings = JSON.parse(localStorage.getItem(SETTINGS) || "{}"); } catch {}
-    const workerUrl = (settings.workerUrl || DEFAULT_WORKER_URL).replace(/\/$/, "");
-
-    const baseSlug = project.name.toLowerCase()
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 30) || "my-website";
-    const slug = baseSlug + "-" + project.id.slice(-5).toLowerCase();
-
-    const key = prompt("Enter your private AeroHost publishing key. It will not be saved by the dashboard:");
-    if (!key) {
-      showToast("Publishing cancelled.");
-      return;
-    }
-
-    showToast("Publishing " + project.name + "…");
-    try {
-      const response = await fetch(workerUrl + "/api/sites", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + key
-        },
-        body: JSON.stringify({
-          name: project.name,
-          slug,
-          files: project.files
-        })
-      });
-
-      let data = {};
-      try { data = await response.json(); } catch {}
-      if (!response.ok || !data.success || !data.url) {
-        showToast(data.error || ("Publishing failed (HTTP " + response.status + ")."));
-        return;
-      }
-
-      const publishedUrl = data.url;
-      const copied = await (async () => {
-        try { await navigator.clipboard.writeText(publishedUrl); return true; }
-        catch { return false; }
-      })();
-
-      const message = "Published! " + publishedUrl + (copied ? " (URL copied)" : "");
-      showToast(message);
-      window.prompt("Your website is live! Copy its public URL:", publishedUrl);
-    } catch (error) {
-      showToast("Could not reach AeroHost. Check your Worker URL and CORS settings.");
+    const project = getProject(activeProjectId);
+    if (!project || !activeFilePath) return;
+    project.files[activeFilePath] = $("#file-editor").value;
+    project.updatedAt = new Date().toISOString();
+    if (saveProjects()) {
+      render();
+      showToast("File saved.");
+      updateLivePreview();
     }
   }
   async function exportProject(id) {
