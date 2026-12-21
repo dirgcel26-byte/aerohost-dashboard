@@ -15,3 +15,8 @@
 #live-preview-frame{display:block;width:100%;height:100%;min-height:430px;border:0;background:white}
 @media(max-width:950px){.live-workspace{grid-template-columns:1fr}.live-workspace .file-editor{border-right:0;border-bottom:1px solid var(--line)}.live-workspace .file-editor textarea{min-height:250px}.live-preview{min-height:320px}#live-preview-frame{min-height:300px}}
 @media(max-width:720px){.live-file-manager{grid-template-columns:105px minmax(0,1fr)}}
+
+/* Primary project coding action */
+.project-actions{flex-wrap:wrap}
+.edit-project-button{background:linear-gradient(135deg,#36a6e4,#2083cc);border-color:#258bd5;color:#fff;font-weight:700;padding:7px 11px}
+.edit-project-button:hover{background:#1678bd;color:#fff}
