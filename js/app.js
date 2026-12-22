@@ -259,7 +259,7 @@
       return;
     }
 
-    const imageExtensions = /\\.(png|jpe?g|gif|webp|avif|ico|svg)$/i;
+    const imageExtensions = /\.(png|jpe?g|gif|webp|avif|ico|svg)$/i;
     const mediaChunkSize = 48 * 1024;
     const mediaMarker = "__AEROHOST_MEDIA__:";
 
