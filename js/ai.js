@@ -274,6 +274,7 @@ update();
   function generateSite(name, prompt) {
     if (isShapeGame(prompt)) return generateShapeGame(name);
     if (isRestaurantSim(prompt)) return generateRestaurantSim(name);
+    if (/\b(i am|im|i\x27m|i am a|im a|i\x27m a|i am an|im an|i\x27m an)\b|\b(simulator|simulation|roleplay|role-play)\b/i.test(prompt) || /\b(deliver mail|collect|catch|explore|drive|grow crops|fly around)\b/i.test(prompt)) return generateExperience(name, prompt);
     const safeName = escapeHtml(name);
     const kind = detectKind(prompt);
     const theme = detectTheme(prompt);
