@@ -1,7 +1,7 @@
-let worker = null;
 let generatedFiles = null;
-let isGenerating = false;
+let activeController = null;
 
+const API_URL = "https://aerohost-api.dirgcel26.workers.dev";
 const $ = (selector) => document.querySelector(selector);
 const status = $("#ai-progress");
 const generateButton = $("#ai-generate-button");
@@ -14,103 +14,71 @@ function setStatus(message) {
   if (status) status.textContent = message;
 }
 
-function safeJsonFromText(text) {
-  const cleaned = String(text).trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```\s*$/, "");
-  try { return JSON.parse(cleaned); } catch {}
-  const first = cleaned.indexOf("{");
-  const last = cleaned.lastIndexOf("}");
-  if (first >= 0 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
-  throw new Error("The model did not return valid website JSON. Try a shorter description.");
-}
-
 function setBusy(busy) {
-  isGenerating = busy;
   if (generateButton) generateButton.disabled = busy;
   if (cancelButton) cancelButton.hidden = !busy;
 }
 
-function getWorker() {
-  if (worker) return worker;
-  worker = new Worker(new URL("./ai-worker.js", import.meta.url), { type: "module" });
+function validateFiles(files) {
+  if (!files || typeof files !== "object" || Array.isArray(files)) {
+    throw new Error("Cloud AI returned an invalid files object. Please try again.");
+  }
 
-  worker.addEventListener("message", (event) => {
-    const data = event.data || {};
-    if (data.type === "progress") {
-      const percent = typeof data.progress === "number"
-        ? " " + Math.round(data.progress * 100) + "%"
-        : "";
-      setStatus("Loading " + data.text + percent);
-    } else if (data.type === "status") {
-      setStatus(data.text);
-    } else if (data.type === "complete") {
-      try {
-        const parsed = safeJsonFromText(data.content);
-        if (!parsed.files || typeof parsed.files["index.html"] !== "string" ||
-            typeof parsed.files["style.css"] !== "string") {
-          throw new Error("The AI response is missing index.html or style.css. Try a simpler prompt.");
-        }
-
-        generatedFiles = {};
-        for (const [path, value] of Object.entries(parsed.files)) {
-          if (["index.html", "style.css", "script.js"].includes(path) && typeof value === "string") {
-            generatedFiles[path] = value;
-          }
-        }
-        if (!generatedFiles["script.js"]) generatedFiles["script.js"] = "";
-
-        let html = generatedFiles["index.html"];
-        if (!/<link\b[^>]*href=["']style\.css["']/i.test(html)) {
-          html = html.replace("</head>", '<link rel="stylesheet" href="style.css"></head>');
-        }
-        if (!/<script\b[^>]*src=["']script\.js["']/i.test(html)) {
-          html = html.replace("</body>", '<script src="script.js"><\/script></body>');
-        }
-        generatedFiles["index.html"] = html;
-
-        let previewHtml = html.replace(
-          /<link\b[^>]*href=["']style\.css["'][^>]*>/i,
-          "<style>" + generatedFiles["style.css"] + "</style>"
-        );
-        previewHtml = previewHtml.replace(
-          /<script\b[^>]*src=["']script\.js["'][^>]*><\/script>/i,
-          "<script>" + generatedFiles["script.js"] + "<\/script>"
-        );
-
-        preview.srcdoc = previewHtml;
-        resultLabel.textContent = "Website generated. Preview it, then add it to your projects.";
-        saveButton.disabled = false;
-        setStatus("Website generated successfully!");
-      } catch (error) {
-        generatedFiles = null;
-        setStatus(error.message || "The AI returned an invalid result.");
-      } finally {
-        setBusy(false);
-      }
-    } else if (data.type === "error") {
-      setStatus(data.message);
-      setBusy(false);
+  for (const required of ["index.html", "style.css"]) {
+    if (typeof files[required] !== "string") {
+      throw new Error("Cloud AI did not return " + required + ". Please try again.");
     }
-  });
+  }
 
-  worker.addEventListener("error", (event) => {
-    setStatus("AI worker error: " + (event.message || "Unknown worker error."));
-    setBusy(false);
-    worker?.terminate();
-    worker = null;
-  });
+  if (!/<(?:!doctype\s+html|html)\b/i.test(files["index.html"]) ||
+      files["index.html"].trim().toLowerCase() === "index.html") {
+    throw new Error("Cloud AI returned a filename instead of HTML. Please try again.");
+  }
 
-  return worker;
+  if (!/[{}]/.test(files["style.css"]) ||
+      files["style.css"].trim().toLowerCase() === "style.css") {
+    throw new Error("Cloud AI returned a filename instead of CSS. Please try again.");
+  }
+
+  const clean = {};
+  for (const path of ["index.html", "style.css", "script.js"]) {
+    clean[path] = typeof files[path] === "string" ? files[path] : "";
+  }
+  if (clean["script.js"].trim().toLowerCase() === "script.js") {
+    throw new Error("Cloud AI returned a filename instead of JavaScript. Please try again.");
+  }
+  return clean;
 }
 
-generateButton?.addEventListener("click", () => {
-  const description = $("#ai-prompt").value.trim();
-  const name = $("#ai-project-name").value.trim() || "My AI Website";
+function showPreview(files) {
+  let html = files["index.html"];
+
+  if (!/<link\b[^>]*href=["']style\.css["']/i.test(html)) {
+    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="style.css"></head>');
+  }
+  if (!/<script\b[^>]*src=["']script\.js["']/i.test(html)) {
+    html = html.replace(/<\/body>/i, '<script src="script.js"><\/script></body>');
+  }
+
+  html = html.replace(
+    /<link\b[^>]*href=["']style\.css["'][^>]*>/i,
+    "<style>" + files["style.css"] + "</style>"
+  );
+  html = html.replace(
+    /<script\b[^>]*src=["']script\.js["'][^>]*><\/script>/i,
+    "<script>" + files["script.js"] + "<\/script>"
+  );
+
+  preview.srcdoc = html;
+}
+
+generateButton?.addEventListener("click", async () => {
+  const description = $("#ai-prompt")?.value.trim() || "";
+  const name = $("#ai-project-name")?.value.trim() || "My AI Website";
 
   if (!description) {
     setStatus("Please describe the website you want to create.");
-    $("#ai-prompt").focus();
+    $("#ai-prompt")?.focus();
     return;
   }
   if (description.length > 1200) {
@@ -120,24 +88,43 @@ generateButton?.addEventListener("click", () => {
 
   generatedFiles = null;
   saveButton.disabled = true;
+  activeController = new AbortController();
   setBusy(true);
-  setStatus("Starting the background AI worker…");
+  setStatus("Sending your description to AeroHost Cloud AI…");
 
   try {
-    getWorker().postMessage({ type: "generate", name, description });
+    const response = await fetch(API_URL + "/api/ai-generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, description }),
+      signal: activeController.signal
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || "Cloud AI request failed (" + response.status + ").");
+    }
+
+    generatedFiles = validateFiles(data.files);
+    showPreview(generatedFiles);
+    resultLabel.textContent = "Website generated by Cloud AI. Preview it, then add it to your projects.";
+    saveButton.disabled = false;
+    setStatus("Website generated successfully in the cloud!");
   } catch (error) {
-    setStatus(error?.message || "Could not start the AI worker.");
+    if (error.name === "AbortError") {
+      setStatus("Generation cancelled.");
+    } else {
+      generatedFiles = null;
+      setStatus(error.message || "Cloud AI could not generate the website.");
+    }
+  } finally {
+    activeController = null;
     setBusy(false);
   }
 });
 
 cancelButton?.addEventListener("click", () => {
-  if (worker) worker.terminate();
-  worker = null;
-  generatedFiles = null;
-  saveButton.disabled = true;
-  setBusy(false);
-  setStatus("Generation cancelled. The model will reload next time.");
+  activeController?.abort();
 });
 
 saveButton?.addEventListener("click", () => {
@@ -145,7 +132,7 @@ saveButton?.addEventListener("click", () => {
     setStatus("Could not connect to the AeroHost project system. Refresh and try again.");
     return;
   }
-  const name = $("#ai-project-name").value.trim() || "My AI Website";
+  const name = $("#ai-project-name")?.value.trim() || "My AI Website";
   if (window.AeroHost.addGeneratedProject(name, generatedFiles)) {
     saveButton.disabled = true;
     resultLabel.textContent = "Saved to My projects!";
