@@ -22,7 +22,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
         <button class="nav-item" data-view="projects"><span>▦</span> My projects</button>
-        <button class="nav-item" data-view="ai-builder"><span>✧</span> AI Builder</button>
+        <button class="nav-item" data-view="ai-builder"><span>✧</span> Quick Builder</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="storage-card">
@@ -78,7 +78,7 @@
 
       
       <section class="view" id="ai-builder-view">
-        <div class="page-heading"><div><div class="eyebrow">QUICK BUILDER · NO AI TOKENS</div><h1>AeroHost <span>AI Builder</span></h1><p class="lead">Describe a website. AeroHost Quick Builder creates the first version locally.</p></div><span class="ai-local-badge">Runs in the cloud</span></div>
+        <div class="page-heading"><div><div class="eyebrow">QUICK BUILDER · NO AI TOKENS</div><h1>AeroHost <span>Quick Builder</span></h1><p class="lead">Describe a website. AeroHost Quick Builder creates the first version locally.</p></div><span class="ai-local-badge">Runs in the cloud</span></div>
         <div class="ai-layout">
           <section class="ai-prompt-card">
             <div class="ai-card-heading"><span class="ai-sparkle">✧</span><div><h2>What shall we create?</h2><p>Your description stays in this browser. No AI service or tokens are used.</p></div></div>
@@ -87,12 +87,12 @@
             <label class="field-label" for="ai-prompt">Describe your website</label>
             <textarea class="ai-prompt-input" id="ai-prompt" rows="6" placeholder="Example: Create a Frutiger Aero website with blue gradients, fluffy clouds, glass panels, a navigation bar, and an interactive welcome button."></textarea>
             <div class="ai-model-note"><strong>Quick Builder:</strong> Local templates · no AI model · no token usage.</div>
-            <div class="ai-action-row"><button class="button button-primary ai-main-button" id="ai-generate-button">✧ Generate website</button><button class="button button-quiet" id="ai-cancel-button" type="button" hidden>Cancel</button></div>
+            <div class="ai-action-row"><button class="button button-primary ai-main-button" id="ai-generate-button">✧ Build website</button><button class="button button-quiet" id="ai-cancel-button" type="button" hidden>Cancel</button></div>
             <div class="ai-progress" id="ai-progress" role="status">Ready to build locally. No AI tokens required.</div>
           </section>
           <section class="ai-result-card">
             <div class="ai-card-heading"><span class="ai-preview-icon">▣</span><div><h2>Website preview</h2><p id="ai-result-label">Your generated website will appear here.</p></div></div>
-            <iframe id="ai-preview-frame" title="AI generated website preview" sandbox="allow-scripts allow-forms"></iframe>
+            <iframe id="ai-preview-frame" title="Quick Builder website preview" sandbox="allow-scripts allow-forms"></iframe>
             <button class="button button-primary ai-save-button" id="ai-save-button" disabled>Add to My projects</button>
           </section>
         </div>
