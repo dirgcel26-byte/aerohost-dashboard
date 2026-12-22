@@ -262,6 +262,122 @@ update();
   }
 
 
+  // Game Designer Engine v1: turns extracted prompt meaning into a playable
+  // design brief before any experience code is generated.
+  function designGame(interpreted) {
+    const c = interpreted;
+    const role = c.role?.name || "player";
+    const activity = c.activity?.name || "explore";
+    const setting = c.setting?.name || "world";
+    const object = c.object?.name || "items";
+    const plans = {
+      delivery: {
+        title: "Delivery Run",
+        goal: "Complete deliveries and reach every destination.",
+        loop: ["Collect a delivery", "Navigate to its destination", "Deliver the item", "Receive a reward", "Take the next delivery"],
+        mechanics: ["movement", "pickup", "destination matching", "delivery", "score"],
+        controls: ["Move with WASD or arrow keys", "Interact with nearby objects using E"],
+        win: "Complete all assigned deliveries",
+        progression: "Unlock longer routes and additional destinations"
+      },
+      flight: {
+        title: "Flight Adventure",
+        goal: "Explore the area, reach landmarks, and complete flight challenges.",
+        loop: ["Take off", "Navigate through the environment", "Reach a landmark or target", "Complete the challenge", "Continue to the next destination"],
+        mechanics: ["directional movement", "flight", "landmarks", "navigation", "challenge completion"],
+        controls: ["Move with WASD or arrow keys", "Use Shift for a speed boost"],
+        win: "Reach all required landmarks",
+        progression: "Open new areas and more challenging routes"
+      },
+      collect: {
+        title: "Collection Quest",
+        goal: "Find and collect the required objects in the world.",
+        loop: ["Explore the area", "Find an object", "Move close and collect it", "Update collection progress", "Unlock the next objective"],
+        mechanics: ["exploration", "object detection", "collection", "inventory progress", "scoring"],
+        controls: ["Move with WASD or arrow keys", "Press E near an object to collect it"],
+        win: "Collect all required objects",
+        progression: "Reveal new collectible types and areas"
+      },
+      explore: {
+        title: "Exploration Adventure",
+        goal: "Explore the environment and discover its points of interest.",
+        loop: ["Explore the environment", "Find a point of interest", "Interact with it", "Record the discovery", "Continue exploring"],
+        mechanics: ["movement", "discovery", "interaction", "world navigation", "progress tracking"],
+        controls: ["Move with WASD or arrow keys", "Press E near an object to interact"],
+        win: "Discover all marked points of interest",
+        progression: "Unlock new locations and discoveries"
+      },
+      drive: {
+        title: "Driving Route",
+        goal: "Travel between destinations and complete the route.",
+        loop: ["Start the vehicle", "Follow the route", "Stop at each destination", "Complete the stop objective", "Continue to the next stop"],
+        mechanics: ["vehicle movement", "route navigation", "stopping", "destination checks", "route progress"],
+        controls: ["Use WASD or arrow keys to steer and move", "Use Space to brake"],
+        win: "Complete every route stop",
+        progression: "Unlock longer routes and new destinations"
+      },
+      farm: {
+        title: "Farm Day",
+        goal: "Grow crops and harvest them when they are ready.",
+        loop: ["Prepare a plot", "Plant a seed", "Water the crop", "Wait for it to grow", "Harvest and replant"],
+        mechanics: ["plot selection", "planting", "watering", "growth stages", "harvesting"],
+        controls: ["Click a plot to select it", "Choose an action to plant, water, or harvest"],
+        win: "Harvest the required number of crops",
+        progression: "Unlock new seeds and larger plots"
+      },
+      serve: {
+        title: "Service Shift",
+        goal: "Complete customer requests accurately and keep the queue moving.",
+        loop: ["Welcome a customer", "Take their request", "Prepare the requested items", "Check the order", "Serve and earn a reward"],
+        mechanics: ["customer queue", "order taking", "item preparation", "order matching", "cash and score"],
+        controls: ["Take the customer's order", "Prepare the requested items", "Serve only when the order matches"],
+        win: "Complete the shift's customer orders",
+        progression: "Unlock more complex orders and faster shifts"
+      },
+      build: {
+        title: "Creative Builder",
+        goal: "Create and arrange objects to complete a build challenge.",
+        loop: ["Choose an object", "Spawn it into the workspace", "Move and arrange it", "Review the build", "Complete or start another challenge"],
+        mechanics: ["object spawning", "drag and drop", "placement", "selection", "workspace editing"],
+        controls: ["Choose an object to spawn it", "Drag objects to move them", "Use the clear and reset tools"],
+        win: "Complete the requested arrangement",
+        progression: "Unlock more objects and creative challenges"
+      },
+      manage: {
+        title: "Management Challenge",
+        goal: "Keep the operation running while completing its objectives.",
+        loop: ["Review the current situation", "Choose an action", "Spend or assign available resources", "Check the result", "Respond to the next event"],
+        mechanics: ["resource tracking", "decision making", "task management", "progress feedback"],
+        controls: ["Select an available action", "Review the result before choosing the next action"],
+        win: "Meet the operation's main targets",
+        progression: "Introduce new tasks and more demanding targets"
+      }
+    };
+    const plan = plans[activity] || plans.explore;
+    const blueprint = {
+      version: 1,
+      title: plan.title,
+      playerRole: role,
+      setting,
+      mainObject: object,
+      objective: plan.goal,
+      gameplayLoop: plan.loop,
+      mechanics: plan.mechanics,
+      controls: plan.controls,
+      winCondition: plan.win,
+      progression: plan.progression,
+      feedback: ["Show the result of every player action", "Update objective progress immediately", "Explain why an action succeeds or fails"],
+      qualityRequirements: ["The player can control the character or game state", "At least one meaningful interaction exists", "Actions change game state", "Progress is visible", "The objective can be completed or restarted"]
+    };
+    return blueprint;
+  }
+
+  function validateGameBlueprint(blueprint) {
+    const required = ["objective", "gameplayLoop", "mechanics", "controls", "winCondition", "progression"];
+    const missing = required.filter(key => !blueprint[key] || (Array.isArray(blueprint[key]) && !blueprint[key].length));
+    return { valid: missing.length === 0, missing };
+  }
+
   function generateSpaceExplorer(name, prompt) {
     const title = escapeHtml(name);
     const html = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - Orbital Frontier</title><link rel="stylesheet" href="style.css"></head><body>
@@ -277,12 +393,16 @@ update();
 
   function generateExperience(name, prompt) {
     const c=interpretPrompt(prompt);
+    const blueprint=designGame(c);
+    const quality=validateGameBlueprint(blueprint);
+    if (!quality.valid) throw new Error("The game design is incomplete: " + quality.missing.join(", "));
+    c.blueprint=blueprint;
     if (c.setting.name === "space" || /astronaut|space explorer|exploring space/i.test(prompt)) return generateSpaceExplorer(name, prompt);
     const title=escapeHtml(name);
     const cfg=JSON.stringify(c).replace(/</g,"\\u003c");
     const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - AeroHost Experience</title><link rel="stylesheet" href="style.css"></head><body><main class="shell"><header><div><small>AEROHOST EXPERIENCE ENGINE</small><h1 id="heading"></h1><p id="sub"></p></div><div class="score">SCORE <b id="score">0</b></div></header><section class="toolbar"><span id="instruction"></span><button id="restart">↻ RESTART</button></section><section class="playfield" id="playfield"><div class="sky"></div><div class="ground"></div><div id="actor" class="actor" role="img"></div><div id="items"></div><div id="toast" class="toast">Ready!</div></section><footer><span id="controls"></span><span>LOCAL EXPERIENCE · NO AI TOKENS</span></footer></main><script>window.EXPERIENCE_CONFIG=${cfg};</script><script src="script.js"></script></body></html>`;
     const css=`*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:linear-gradient(145deg,#b8e8ff,#e8f9ff 55%,#b9e9db);font-family:system-ui,sans-serif;color:#123c56}.shell{max-width:1000px;margin:auto;background:#ffffffb8;border:1px solid #fff;border-radius:24px;padding:22px;box-shadow:0 18px 55px #267ba322}header{display:flex;justify-content:space-between;align-items:center;gap:15px}header small{font-weight:850;letter-spacing:2px;color:#1689b5}h1{font-size:clamp(27px,5vw,44px);margin:7px 0}header p{color:#52778a;margin:0}.score{background:#e3f8ff;padding:13px 18px;border-radius:15px;font-size:11px;font-weight:800}.score b{display:block;font-size:25px;color:#087eaa}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px;color:#32637b;font-size:13px;font-weight:700}button{border:0;border-radius:10px;padding:10px 14px;background:#087eaa;color:white;font-weight:800;cursor:pointer}.playfield{height:min(58vw,480px);min-height:320px;position:relative;overflow:hidden;border:3px solid #fff;border-radius:18px;background:linear-gradient(#65c9f3,#d5f5ff 75%);touch-action:manipulation}.sky{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 20%,#fff9 0 5%,transparent 20%),radial-gradient(ellipse at 75% 30%,#fff8 0 4%,transparent 18%)}.ground{position:absolute;bottom:0;left:0;right:0;height:22%;background:linear-gradient(#72c98a,#399b70)}.actor{position:absolute;left:12%;top:42%;font-size:clamp(40px,7vw,65px);z-index:3;cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 5px 3px #245b5b44)}.item{position:absolute;font-size:clamp(25px,4vw,38px);cursor:pointer;z-index:2;user-select:none;animation:bob 2s ease-in-out infinite alternate}.item:hover{transform:scale(1.2)}.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:9px 13px;border-radius:999px;background:#ffffffd9;color:#17506b;font-size:12px;font-weight:750;white-space:nowrap;z-index:5}footer{display:flex;justify-content:space-between;gap:12px;padding:14px 3px 0;color:#66899b;font-size:10px;letter-spacing:.6px}@keyframes bob{to{translate:0 -10px}}@media(max-width:600px){body{padding:9px}.shell{padding:14px;border-radius:17px}header{align-items:flex-start}.score{padding:9px}.playfield{min-height:350px}footer{flex-direction:column}}`;
-    const script=`(()=>{const c=window.EXPERIENCE_CONFIG||{};const $=id=>document.getElementById(id);let score=0,items=[],actorX=12,actorY=42,drag=false;const names={sky_delivery:"Delivery adventure",click_catcher:"Collecting challenge",interactive_scene:"Interactive world"};const objIcon=(c.object&&c.object.icon)||"✨";$("heading").textContent=(c.role?.icon||"🧑")+" "+(c.role?.name||"Player")+" · "+names[c.engine];$("sub").textContent=(c.raw||"Your interactive adventure")+" ";$("instruction").textContent=c.engine==="sky_delivery"?"Move your character and click the targets to complete deliveries.":c.engine==="click_catcher"?"Click the floating items to collect them.":"Explore your world: move around and click things to interact."; $("controls").textContent="DRAG YOUR CHARACTER · CLICK THE FLOATING OBJECTS";const actor=$("actor"),field=$("playfield");actor.textContent=c.role?.icon||"🧑";function position(){actor.style.left=actorX+"%";actor.style.top=actorY+"%"}function toast(t){$("toast").textContent=t}function addItems(){items.forEach(x=>x.el.remove());items=[];const icons=c.engine==="sky_delivery"?[objIcon,"🏠","📦","🏡","✉️"]:c.engine==="click_catcher"?[objIcon,objIcon,"⭐","🪙","✨","🐟"]:["🌳","🏠",objIcon,"🪨","🌼","📦"];icons.forEach((icon,i)=>{const el=document.createElement("button");el.className="item";el.type="button";el.textContent=icon;el.style.left=(18+(i%3)*27)+"%";el.style.top=(18+Math.floor(i/3)*28)+"%";el.setAttribute("aria-label","Interact with "+icon);el.addEventListener("click",()=>{score+=c.engine==="sky_delivery"?25:10;$("score").textContent=score;toast(c.engine==="sky_delivery"?"Delivery complete! +25":"Nice! +10 points");el.remove();items=items.filter(v=>v.el!==el);if(!items.length){toast("All done! Restart to play again.");}});field.appendChild(el);items.push({el})})}actor.addEventListener("pointerdown",e=>{drag=true;actor.setPointerCapture(e.pointerId)});actor.addEventListener("pointermove",e=>{if(!drag)return;const r=field.getBoundingClientRect();actorX=Math.max(0,Math.min(88,(e.clientX-r.left)/r.width*100));actorY=Math.max(5,Math.min(78,(e.clientY-r.top)/r.height*100));position()});actor.addEventListener("pointerup",()=>drag=false);actor.addEventListener("pointercancel",()=>drag=false);$("restart").addEventListener("click",()=>{score=0;actorX=12;actorY=42;$("score").textContent=0;position();addItems();toast("New round started!")});position();addItems()})();`;
+    const script=`(()=>{const c=window.EXPERIENCE_CONFIG||{};const $=id=>document.getElementById(id);let score=0,items=[],actorX=12,actorY=42,drag=false;const names={sky_delivery:"Delivery adventure",click_catcher:"Collecting challenge",interactive_scene:"Interactive world"};const objIcon=(c.object&&c.object.icon)||"✨";$("heading").textContent=(c.role?.icon||"🧑")+" "+(c.role?.name||"Player")+" · "+names[c.engine];$("sub").textContent=(c.raw||"Your interactive adventure")+" ";$("instruction").textContent=c.blueprint?.objective||"Explore your world and complete its objective."; $("controls").textContent=(c.blueprint?.controls||["Drag your character","Click objects to interact"]).join(" · ");const actor=$("actor"),field=$("playfield");actor.textContent=c.role?.icon||"🧑";function position(){actor.style.left=actorX+"%";actor.style.top=actorY+"%"}function toast(t){$("toast").textContent=t}function addItems(){items.forEach(x=>x.el.remove());items=[];const icons=c.engine==="sky_delivery"?[objIcon,"🏠","📦","🏡","✉️"]:c.engine==="click_catcher"?[objIcon,objIcon,"⭐","🪙","✨","🐟"]:["🌳","🏠",objIcon,"🪨","🌼","📦"];icons.forEach((icon,i)=>{const el=document.createElement("button");el.className="item";el.type="button";el.textContent=icon;el.style.left=(18+(i%3)*27)+"%";el.style.top=(18+Math.floor(i/3)*28)+"%";el.setAttribute("aria-label","Interact with "+icon);el.addEventListener("click",()=>{score+=c.engine==="sky_delivery"?25:10;$("score").textContent=score;toast(c.engine==="sky_delivery"?"Delivery complete! +25":"Nice! +10 points");el.remove();items=items.filter(v=>v.el!==el);if(!items.length){toast("All done! Restart to play again.");}});field.appendChild(el);items.push({el})})}actor.addEventListener("pointerdown",e=>{drag=true;actor.setPointerCapture(e.pointerId)});actor.addEventListener("pointermove",e=>{if(!drag)return;const r=field.getBoundingClientRect();actorX=Math.max(0,Math.min(88,(e.clientX-r.left)/r.width*100));actorY=Math.max(5,Math.min(78,(e.clientY-r.top)/r.height*100));position()});actor.addEventListener("pointerup",()=>drag=false);actor.addEventListener("pointercancel",()=>drag=false);$("restart").addEventListener("click",()=>{score=0;actorX=12;actorY=42;$("score").textContent=0;position();addItems();toast("New round started!")});position();addItems()})();`;
     return {"index.html":html,"style.css":css,"script.js":script};
   }
 
