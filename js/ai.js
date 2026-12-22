@@ -1,4 +1,4 @@
-const MODEL_ID = "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC";
+const MODEL_ID = "MidlightDDK/pocketsql-base-0.5b";
 let engine = null;
 let generatedFiles = null;
 let webllmModule = null;
@@ -25,22 +25,20 @@ function safeJsonFromText(text) {
 }
 async function loadModel() {
   if (engine) return engine;
-  if (!("gpu" in navigator)) {
-    throw new Error("This browser does not expose WebGPU. Try an up-to-date desktop version of Chrome or Edge.");
-  }
-  setStatus("Loading the local AI engine…");
-  webllmModule ||= await import("https://esm.run/@mlc-ai/web-llm");
-  setStatus("Downloading and preparing the AI model. This may take a while the first time…");
-  engine = await webllmModule.CreateMLCEngine(MODEL_ID, {
-    initProgressCallback: (progress) => {
-      const message = progress.text || "Preparing local model…";
+  setStatus("Loading the CPU-compatible AI engine…");
+  webllmModule ||= await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0");
+  setStatus("Downloading the local AI model (about 310 MB), then preparing it for CPU use…");
+  engine = await webllmModule.pipeline("text-generation", MODEL_ID, {
+    dtype: "q4",
+    progress_callback: (progress) => {
+      const file = progress.file || "model files";
       const percent = typeof progress.progress === "number"
         ? " " + Math.round(progress.progress * 100) + "%"
         : "";
-      setStatus(message + percent);
+      setStatus("Downloading " + file + percent);
     }
   });
-  setStatus("AI model ready on this device.");
+  setStatus("CPU model ready on this device.");
   return engine;
 }
 function makePrompt(description, projectName) {
@@ -71,16 +69,19 @@ async function generateWebsite() {
   try {
     const localEngine = await loadModel();
     setStatus("AeroHost AI is designing your website…");
-    const response = await localEngine.chat.completions.create({
-      messages: [
-        { role: "system", content: "You generate complete website files and follow the required JSON format exactly." },
-        { role: "user", content: makePrompt(description, name) }
-      ],
-      // Avoid WebLLM JSON grammar mode; the model is instructed to return JSON in the prompt.
-      temperature: 0.65,
-      max_tokens: 2200
+    const response = await localEngine([
+      { role: "system", content: "You generate complete website files and follow the required JSON format exactly." },
+      { role: "user", content: makePrompt(description, name) }
+    ], {
+      max_new_tokens: 1500,
+      do_sample: true,
+      temperature: 0.55,
+      return_full_text: false
     });
-    const content = response.choices?.[0]?.message?.content || "";
+    const generated = response?.[0]?.generated_text;
+    const content = Array.isArray(generated)
+      ? (generated[generated.length - 1]?.content || "")
+      : String(generated || "");
     const parsed = safeJsonFromText(content);
     if (!parsed.files || typeof parsed.files["index.html"] !== "string" || typeof parsed.files["style.css"] !== "string") {
       throw new Error("The AI response was missing index.html or style.css. Please try generating again with a simpler prompt.");
