@@ -1,29 +1,40 @@
-import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0";
+import {
+  env,
+  AutoTokenizer,
+  AutoModelForCausalLM
+} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0";
 
 const MODEL_ID = "MidlightDDK/pocketsql-base-0.5b";
-let generator = null;
+let tokenizer = null;
+let model = null;
 let busy = false;
 
-async function loadGenerator() {
-  if (generator) return generator;
+function reportProgress(progress) {
+  self.postMessage({
+    type: "progress",
+    text: progress.file || "Preparing CPU model",
+    progress: typeof progress.progress === "number" ? progress.progress : null
+  });
+}
 
-  // Force the CPU/WASM path and keep memory use conservative.
+async function loadModel() {
+  if (tokenizer && model) return { tokenizer, model };
+
+  // Keep CPU use conservative and use the model's dedicated WASM weights.
   env.backends.onnx.wasm.numThreads = 1;
   env.useBrowserCache = true;
 
-  generator = await pipeline("text-generation", MODEL_ID, {
-    device: "wasm",
-    dtype: "q4",
-    progress_callback: (progress) => {
-      self.postMessage({
-        type: "progress",
-        text: progress.file || "Preparing CPU model",
-        progress: typeof progress.progress === "number" ? progress.progress : null
-      });
-    }
+  tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID, {
+    progress_callback: reportProgress
   });
 
-  return generator;
+  model = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
+    device: "wasm",
+    dtype: "q4",
+    progress_callback: reportProgress
+  });
+
+  return { tokenizer, model };
 }
 
 self.addEventListener("message", async (event) => {
@@ -33,31 +44,37 @@ self.addEventListener("message", async (event) => {
   busy = true;
   try {
     self.postMessage({ type: "status", text: "Preparing the CPU model…" });
-    const pipe = await loadGenerator();
-    self.postMessage({ type: "status", text: "Generating your website…" });
+    const loaded = await loadModel();
+    self.postMessage({ type: "status", text: "Writing your website code…" });
 
-    const result = await pipe(
-      [
-        {
-          role: "system",
-          content: "You create small, complete, responsive websites. Return only valid JSON in this exact shape: {\"files\":{\"index.html\":\"...\",\"style.css\":\"...\",\"script.js\":\"...\"}}. Keep code compact. Use semantic HTML, mobile-friendly CSS, and simple working JavaScript. Do not use external libraries or external image URLs."
-        },
-        {
-          role: "user",
-          content: "Website name: " + data.name + "\nWebsite description: " + data.description
-        }
-      ],
+    const messages = [
       {
-        max_new_tokens: 900,
-        do_sample: false,
-        return_full_text: false
+        role: "system",
+        content: "You are AeroHost AI, a website code generator. Create a complete small website. Output ONLY valid JSON, with exactly this structure: {\"files\":{\"index.html\":\"complete HTML\",\"style.css\":\"complete CSS\",\"script.js\":\"complete JavaScript\"}}. The values must be code strings, not filenames or explanations. Escape newlines and quotation marks correctly for JSON. The HTML must link style.css and script.js. Keep the website compact, responsive, and functional. Do not use external libraries or external image URLs."
+      },
+      {
+        role: "user",
+        content: "Website name: " + String(data.name || "My Website") +
+          "\nWebsite description: " + String(data.description || "")
       }
-    );
+    ];
 
-    const generated = result?.[0]?.generated_text;
-    const content = Array.isArray(generated)
-      ? (generated[generated.length - 1]?.content || "")
-      : String(generated || "");
+    const inputs = loaded.tokenizer.apply_chat_template(messages, {
+      add_generation_prompt: true,
+      return_dict: true
+    });
+
+    const output = await loaded.model.generate({
+      ...inputs,
+      max_new_tokens: 1200,
+      do_sample: false
+    });
+
+    const promptLength = inputs.input_ids.dims[1];
+    const generatedTokens = output.slice(null, [promptLength, output.dims[1]]);
+    const content = loaded.tokenizer.batch_decode(generatedTokens, {
+      skip_special_tokens: true
+    })[0];
 
     self.postMessage({ type: "complete", content });
   } catch (error) {
