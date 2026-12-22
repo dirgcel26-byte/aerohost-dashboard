@@ -158,8 +158,44 @@ spawn("cube");spawn("sphere");spawn("pyramid");update();
     return {"index.html":html,"style.css":css,"script.js":script};
   }
 
+  function isRestaurantSim(prompt) {
+    const p = prompt.toLowerCase();
+    return /(serv(e|ing)|take|prepare|make|cook|deliver|hand).{0,45}(customer|order|food|burger|fries)|\b(customer|orders?)\b.{0,45}\b(serve|restaurant|mcdonald|burger|food)\b|mcdonald|fast[- ]?food simulator|restaurant simulator|work(ing)? at a restaurant/.test(p);
+  }
+
+  function generateRestaurantSim(name) {
+    const title = escapeHtml(name);
+    const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>`+title+` - Counter Shift</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="game">
+<header><div><small>QUICK SERVICE SIMULATOR</small><h1>🍔 Counter Shift</h1></div><div class="stats"><span>💵 CASH <b id="cash">$0</b></span><span>⭐ SCORE <b id="score">0</b></span><span>🕒 SHIFT <b id="shift">1</b></span></div></header>
+<section class="counter"><div class="counter-title"><span>ORDER COUNTER</span><span id="status">WAITING FOR CUSTOMERS</span></div><div class="customer"><div class="avatar" id="avatar">🙂</div><div class="speech"><small>CUSTOMER ORDER</small><h2 id="customer">Welcome! Can I get something?</h2><p id="order">Press Take Order to begin.</p></div></div>
+<div class="actions"><button id="take">📋 TAKE ORDER</button><button id="serve" disabled>🛎️ SERVE ORDER</button><button id="next" disabled>➡ NEXT CUSTOMER</button></div></section>
+<section class="kitchen"><div class="section-head"><h2>Kitchen station</h2><span>Prepare the items in the order</span></div><div class="stations"><button data-item="Burger">🍔<b>Make Burger</b><small>+1 item</small></button><button data-item="Fries">🍟<b>Cook Fries</b><small>+1 item</small></button><button data-item="Drink">🥤<b>Pour Drink</b><small>+1 item</small></button></div><div class="tray"><div><b>YOUR TRAY</b><p id="tray">Nothing prepared yet.</p></div><button class="clear" id="clear">Clear tray</button></div></section>
+<section class="receipt"><h2>Recent activity</h2><ol id="log"><li>Your shift is ready. Take your first order!</li></ol></section>
+<footer>TRAINING MODE · A FICTIONAL FAST-FOOD COUNTER SIMULATOR</footer></main><script src="script.js"></script></body></html>`;
+    const css = `*{box-sizing:border-box}body{margin:0;padding:24px;background:linear-gradient(145deg,#f7d8a6,#fff3df 55%,#f5c6a8);font-family:system-ui,sans-serif;color:#422b22}.game{max-width:950px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:20px;background:#b52c25;color:white;padding:20px 24px;border-radius:20px;box-shadow:0 8px 0 #79201d}header small{letter-spacing:2px;font-weight:800;color:#ffd9a1}h1{margin:5px 0 0;font-size:clamp(25px,5vw,38px)}.stats{display:flex;gap:10px;flex-wrap:wrap}.stats span{background:#ffffff20;padding:10px 12px;border-radius:12px;font-size:11px}.stats b{display:block;font-size:19px}.counter,.kitchen,.receipt{margin-top:20px;padding:20px;background:#fffaf2;border:2px solid #e8c99d;border-radius:18px;box-shadow:0 5px 15px #75411b12}.counter-title,.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#a3422b;font-size:12px;font-weight:850;letter-spacing:1px}.customer{display:flex;align-items:center;gap:18px;margin:20px 0}.avatar{width:85px;height:85px;display:grid;place-items:center;border-radius:50%;background:#ffe1b6;font-size:45px}.speech{flex:1;background:#fff0d9;padding:15px 18px;border-radius:15px}.speech small{color:#a3422b;font-weight:800;letter-spacing:1px}.speech h2{margin:5px 0;font-size:21px}.speech p{margin:0;color:#775c4d}.actions{display:flex;gap:10px;flex-wrap:wrap}button{border:0;border-radius:11px;padding:12px 16px;background:#b52c25;color:white;font-weight:800;cursor:pointer}button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed}.actions button:nth-child(2){background:#26764c}.actions button:nth-child(3){background:#426b91}.section-head h2,.receipt h2{margin:0;font-size:20px}.section-head span{font-size:12px;color:#94735e}.stations{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stations button{display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff0d9;color:#593b2b;border:2px solid #efd2a9;font-size:28px;padding:18px}.stations b{font-size:14px}.stations small{font-size:11px;color:#98745c}.tray{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;background:#f6ead7;border-radius:12px}.tray p{margin:5px 0 0;color:#795b49}.clear{background:#84634e;font-size:11px}.receipt ol{padding-left:22px;color:#785d4c;font-size:13px;line-height:1.8}footer{text-align:center;padding:22px 8px;color:#97725b;font-size:10px;letter-spacing:1.5px}@media(max-width:650px){body{padding:10px}.game{width:100%}header{align-items:flex-start;flex-direction:column}.customer{align-items:flex-start}.stations{grid-template-columns:1fr}.counter,.kitchen,.receipt{padding:15px}.section-head{align-items:flex-start;flex-direction:column}}`;
+    const script = `(() => {
+const $=id=>document.getElementById(id);
+const orders=[["Burger","Fries","Drink"],["Burger","Drink"],["Burger","Burger","Fries"],["Fries","Drink"],["Burger","Fries","Fries","Drink"]];
+const people=[["🙂","Alex"],["😎","Jordan"],["😊","Taylor"],["🤠","Casey"],["😄","Riley"]];
+let order=[],tray=[],cash=0,score=0,shift=1,active=false,customerIndex=0;
+function log(t){const li=document.createElement("li");li.textContent=t;$("log").prepend(li)}
+function update(){ $("tray").textContent=tray.length?tray.join(", "):"Nothing prepared yet."; $("cash").textContent="$"+cash; $("score").textContent=score; $("shift").textContent=shift}
+function take(){const p=people[customerIndex%people.length];order=orders[customerIndex%orders.length].slice();tray=[];active=true;$("avatar").textContent=p[0];$("customer").textContent=p[1]+" is ready to order!";$("order").textContent="I'd like: "+order.join(", ");$("status").textContent="ORDER IN PROGRESS";$("take").disabled=true;$("serve").disabled=false;$("next").disabled=true;update();log(p[1]+" placed an order for "+order.join(", ")+".")}
+document.querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",()=>{if(!active)return;tray.push(b.dataset.item);update();log("Prepared: "+b.dataset.item)}));
+$("take").addEventListener("click",take);
+$("serve").addEventListener("click",()=>{if(!active)return;const need=order.slice().sort().join("|"),made=tray.slice().sort().join("|");if(need!==made){$("status").textContent="ORDER DOESN'T MATCH";$("order").textContent="Check the order and your tray. You need exactly: "+order.join(", ")+". Remove extras with Clear tray.";log("Order not served: tray did not match.");return}cash+=order.length*5;score+=100;active=false;$("status").textContent="ORDER COMPLETE!";$("customer").textContent="Thank you! Have a great day!";$("order").textContent="Perfect order. You earned $"+(order.length*5)+"."; $("serve").disabled=true;$("next").disabled=false;log("Order served correctly. Earned $"+(order.length*5)+".");update()});
+$("next").addEventListener("click",()=>{customerIndex++;shift++;$("take").disabled=false;$("next").disabled=true;$("status").textContent="READY FOR NEXT CUSTOMER";$("customer").textContent="The next customer is waiting."; $("order").textContent="Press Take Order when you're ready.";tray=[];order=[];update()});
+$("clear").addEventListener("click",()=>{tray=[];update();log("Tray cleared.")});
+update();
+})();`;
+    return {"index.html":html,"style.css":css,"script.js":script};
+  }
+
   function generateSite(name, prompt) {
     if (isShapeGame(prompt)) return generateShapeGame(name);
+    if (isRestaurantSim(prompt)) return generateRestaurantSim(name);
     const safeName = escapeHtml(name);
     const kind = detectKind(prompt);
     const theme = detectTheme(prompt);
