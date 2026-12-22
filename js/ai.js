@@ -215,7 +215,7 @@ spawn("cube");spawn("sphere");spawn("pyramid");update();
     let html = files["index.html"];
     html = html.replace(/<link\b[^>]*href=["']style\.css["'][^>]*>/i, "<style>" + files["style.css"] + "</style>");
     html = html.replace(/<script\b[^>]*src=["']script\.js["'][^>]*><\/script>/i,
-      "<script>" + files["script.js"].replace(/<\/script/gi, "<\\/script") + "<\\/script>");
+      "<script>" + files["script.js"].replace(/<\/script/gi, "<\\/script") + "</script>");
     preview.srcdoc = html;
   }
 
