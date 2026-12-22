@@ -212,7 +212,7 @@
       updateLivePreview();
     }
   }
-  function previewProject(id) {
+  async function previewProject(id) {
     const project = getProject(id);
     if (!project) {
       showToast("Project not found. Open the project again and retry.");
