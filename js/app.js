@@ -117,6 +117,24 @@
     const project = { id:makeId(), name:name.trim(), type, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), files:starterFiles(name, type) };
     projects.unshift(project); if (saveProjects()) { render(); closeModal($("#project-modal .close-modal")); showToast("Project created in this browser."); }
   }
+  window.AeroHost = window.AeroHost || {};
+  window.AeroHost.addGeneratedProject = function(name, files) {
+    const now = new Date().toISOString();
+    const project = {
+      id: makeId(),
+      name: String(name || "AI Website").trim().slice(0, 48) || "AI Website",
+      type: "ai-generated",
+      createdAt: now,
+      updatedAt: now,
+      files
+    };
+    projects.unshift(project);
+    if (!saveProjects()) return false;
+    render();
+    showView("projects");
+    showToast("AI website added to My projects!");
+    return true;
+  };
   function projectCard(project) {
     const fileCount = Object.keys(project.files || {}).length;
     return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button edit-project-button" data-edit-project="${project.id}">✎ Edit Project</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div>${project.publishedUrl ? `<div class="published-link"><span>Published URL</span><a href="${escapeHtml(project.publishedUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.publishedUrl)}</a><button class="mini-button" data-copy-published="${project.id}">Copy link</button></div>` : ""}</article>`;
