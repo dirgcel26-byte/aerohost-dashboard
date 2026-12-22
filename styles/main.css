@@ -69,3 +69,10 @@
 .ai-disclaimer{margin:14px 2px 0;color:#8aa0ae;font-size:10px;line-height:1.6}
 @media(max-width:900px){.ai-layout{grid-template-columns:1fr}}
 @media(max-width:720px){.ai-prompt-card,.ai-result-card{padding:15px}.ai-local-badge{display:none}#ai-preview-frame{height:300px}}
+
+
+/* AI Builder background-worker controls */
+.ai-action-row{display:flex;gap:8px;align-items:center}
+.ai-action-row .ai-main-button{flex:1;width:auto}
+.ai-action-row #ai-cancel-button{white-space:nowrap}
+.ai-action-row #ai-cancel-button[hidden]{display:none}
