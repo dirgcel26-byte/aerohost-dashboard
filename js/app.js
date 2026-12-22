@@ -253,14 +253,61 @@
     if (!key) return;
     const slug = project.publishedSlug || (project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 35) + "-" + project.id.slice(-5));
     const files = {};
-    for (const [path, content] of Object.entries(project.files || {})) {
-      if (typeof content !== "string" || isBinaryRef(content)) {
-        showToast("This prototype can only publish text files. Remove binary files or use a text-only project.");
-        return;
-      }
-      files[path] = content;
+    const entries = Object.entries(project.files || {});
+    if (entries.length > 30) {
+      showToast("This prototype supports up to 30 files per published website.");
+      return;
     }
+
+    const imageExtensions = /\\.(png|jpe?g|gif|webp|avif|ico|svg)$/i;
+    const mediaChunkSize = 48 * 1024;
+    const mediaMarker = "__AEROHOST_MEDIA__:";
+
     try {
+      // Upload image assets first, then publish the text manifest.
+      for (const [path, content] of entries) {
+        if (isBinaryRef(content)) {
+          if (!imageExtensions.test(path)) {
+            throw new Error("Unsupported media file: " + path + ". This Worker currently supports image files only.");
+          }
+          const blob = await getAsset(assetKey(project.id, path));
+          if (!blob) throw new Error("Missing stored media file: " + path);
+          if (blob.size < 1 || blob.size > 2 * 1024 * 1024) {
+            throw new Error("Image " + path + " must be smaller than 2 MB.");
+          }
+
+          const total = Math.ceil(blob.size / mediaChunkSize);
+          if (total > 44) throw new Error("Image " + path + " exceeds the upload chunk limit.");
+
+          for (let index = 0; index < total; index++) {
+            const chunk = blob.slice(index * mediaChunkSize, Math.min((index + 1) * mediaChunkSize, blob.size));
+            const params = new URLSearchParams({
+              slug,
+              path,
+              index: String(index),
+              total: String(total)
+            });
+            const upload = await fetch(workerUrl + "/api/media-chunk?" + params.toString(), {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + key,
+                "Content-Type": "application/octet-stream"
+              },
+              body: chunk
+            });
+            const uploadData = await upload.json().catch(() => ({}));
+            if (!upload.ok) {
+              throw new Error(uploadData.error || "Media upload failed for " + path + " (HTTP " + upload.status + ").");
+            }
+          }
+          files[path] = mediaMarker + path;
+        } else if (typeof content === "string") {
+          files[path] = content;
+        } else {
+          throw new Error("Unsupported file content: " + path);
+        }
+      }
+
       const response = await fetch(workerUrl + "/api/sites", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
