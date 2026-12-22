@@ -103,7 +103,63 @@
     return { preset, features };
   }
 
+  function isShapeGame(prompt) {
+    return /(drag|drop|spawn|3d|three[- ]?d|shape|cube|sphere|pyramid|object)/i.test(prompt) &&
+      /(game|drag|drop|spawn|shape|object)/i.test(prompt);
+  }
+
+  function generateShapeGame(name) {
+    const title = escapeHtml(name);
+    const html = \`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>\${title} - Shape Lab 98</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="desktop">
+  <header class="topbar"><div class="brand"><span class="brand-icon">◆</span> \${title.toUpperCase()} <small>SHAPE LAB 98</small></div><div class="window-controls"><span>_</span><span>□</span><span>×</span></div></header>
+  <main class="window">
+    <div class="window-title"><span>▣  3D OBJECT PLAYGROUND</span><span>● READY</span></div>
+    <section class="toolbar">
+      <div class="tool-label">SPAWN OBJECT</div>
+      <button data-spawn="cube">＋ CUBE</button><button data-spawn="sphere">＋ SPHERE</button><button data-spawn="pyramid">＋ PYRAMID</button><button data-spawn="torus">＋ RING</button>
+      <span class="tool-divider"></span><button id="clear">CLEAR ALL</button><button id="reset">RESET VIEW</button>
+    </section>
+    <div class="workspace">
+      <aside class="side-panel"><h2>OBJECTS</h2><p>CLICK + DRAG TO MOVE</p><div id="object-list" class="object-list"></div><div class="help-box"><b>HOW TO PLAY</b><p>• Pick a shape from the toolbar.</p><p>• Drag shapes around the grid.</p><p>• Move your cursor to explore.</p><p>• Spawn as many as you like!</p></div></aside>
+      <section class="stage-wrap"><div class="stage-head"><span>◉ VIEWPORT / PERSPECTIVE</span><span id="count">OBJECTS: 0</span></div><div id="stage" class="stage" aria-label="3D shape playground"><div class="floor-grid"></div><div class="crosshair">+</div><div class="stage-hint" id="hint">SELECT A SHAPE TO BEGIN</div></div><div class="stage-foot"><span id="message">SYSTEM READY. LET'S PLAY.</span><span>MOUSE 1: DRAG</span></div></section>
+    </div>
+    <footer class="statusbar"><span>● ONLINE</span><span>SHAPE ENGINE 1.0</span><span>© 1998 - NOW</span></footer>
+  </main>
+  <div class="bottom-note">✦ AEROHOST RETRO INTERACTIVE LAB ✦</div>
+</div>
+<script src="script.js"></script>
+</body></html>\`;
+    const css = \`:root{--ink:#e7f6ff;--cyan:#52f3e5;--pink:#ff5dbb;--yellow:#ffe66d;--bg:#080b20}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#26346b 0,#101735 42%,#070916 100%);color:var(--ink);font-family:"Courier New",monospace}.desktop{max-width:1250px;margin:auto;padding:24px 22px}.topbar{height:52px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#1b3e72,#326b9b);border:2px solid #75d7ed;box-shadow:4px 4px 0 #03040b}.brand{font-weight:bold;letter-spacing:2px}.brand-icon{color:var(--yellow);font-size:20px}.brand small{margin-left:12px;color:#a9efff;font-size:10px}.window-controls{display:flex;gap:5px}.window-controls span{width:25px;height:22px;text-align:center;color:#07152b;background:#b5efff;border:2px outset #e6ffff;font-weight:bold}.window{margin-top:12px;border:2px solid #6ee6f5;background:#10182f;box-shadow:7px 7px 0 #03040b}.window-title{display:flex;justify-content:space-between;padding:10px 13px;background:#213d70;color:#c8f7ff;font-size:12px;font-weight:bold;letter-spacing:1px}.window-title span:last-child{color:var(--cyan)}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:#101c39;border-bottom:1px solid #385b8a}.tool-label{font-size:10px;color:#8eb6d8;letter-spacing:1px;margin-right:5px}.toolbar button{font: bold 11px "Courier New";color:#09213a;background:linear-gradient(#e5ffff,#8bd9ed);border:2px outset #eaffff;padding:9px 11px;cursor:pointer;text-shadow:0 1px white}.toolbar button:active{border-style:inset;transform:translate(1px,1px)}.tool-divider{height:26px;border-left:1px solid #42648d;margin:0 5px}.workspace{display:grid;grid-template-columns:220px 1fr;min-height:590px}.side-panel{padding:16px;background:#0c142b;border-right:1px solid #36547d}.side-panel h2{font-size:13px;color:var(--cyan);letter-spacing:2px}.side-panel>p{font-size:9px;color:#799cbd}.object-list{display:grid;gap:6px;margin-top:14px}.object-row{padding:8px;border:1px solid #2a4b72;background:#14213d;font-size:11px;color:#d7f4ff;display:flex;justify-content:space-between}.object-row.active{border-color:var(--yellow);color:var(--yellow)}.help-box{margin-top:28px;padding:12px;border:1px dashed #4b719c;background:#111e3a}.help-box b{font-size:10px;color:var(--yellow)}.help-box p{font-size:10px;line-height:1.6;color:#a5c4df}.stage-wrap{min-width:0;padding:13px;background:#0a1024}.stage-head,.stage-foot{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;background:#14284b;color:#8ed9f0;font-size:10px;letter-spacing:1px}.stage{height:510px;position:relative;overflow:hidden;touch-action:none;cursor:crosshair;background:radial-gradient(ellipse at 50% 42%,#263d70 0,#111b3c 55%,#080e20 100%);perspective:900px}.floor-grid{position:absolute;left:-30%;right:-30%;bottom:-34%;height:78%;transform:rotateX(65deg);transform-origin:top center;background-image:linear-gradient(#3b78a0aa 1px,transparent 1px),linear-gradient(90deg,#3b78a0aa 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 80%,transparent)}.crosshair{position:absolute;left:50%;top:50%;color:#6fffe8;opacity:.35;pointer-events:none}.stage-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;color:#89abc9;pointer-events:none;white-space:nowrap}.shape{position:absolute;width:76px;height:76px;left:calc(50% - 38px);top:calc(50% - 38px);cursor:grab;touch-action:none;transform-style:preserve-3d;filter:drop-shadow(0 12px 9px #0009);user-select:none}.shape:active{cursor:grabbing}.shape.selected{outline:1px dashed var(--yellow);outline-offset:13px}.cube{transform-style:preserve-3d;animation:turn 14s linear infinite}.cube .face{position:absolute;width:76px;height:76px;border:2px solid #b6ffffaa;background:linear-gradient(135deg,#39d9e7dd,#2454b9dd);box-shadow:inset 0 0 20px #b6ffff55}.cube .front{transform:translateZ(38px)}.cube .back{transform:rotateY(180deg) translateZ(38px)}.cube .right{transform:rotateY(90deg) translateZ(38px);background:#ff5dbbcc}.cube .left{transform:rotateY(-90deg) translateZ(38px);background:#4d6de0dd}.cube .top{transform:rotateX(90deg) translateZ(38px);background:#8cfff0dd}.cube .bottom{transform:rotateX(-90deg) translateZ(38px);background:#233c86dd}.sphere{border-radius:50%;background:radial-gradient(circle at 28% 22%,#fff 0 3%,#b7ffff 5%,#4bd9ed 18%,#3268c9 52%,#101d60 100%);box-shadow:inset -13px -14px 20px #070d38aa,inset 7px 7px 14px #ffffff88,0 0 22px #4ceaff66}.pyramid{width:0;height:0;border-left:43px solid transparent;border-right:43px solid transparent;border-bottom:82px solid #ff62b9;filter:drop-shadow(0 0 12px #ff62b988)}.torus{border:17px solid #62f5e2;border-radius:50%;box-shadow:inset 0 0 9px #fff,0 0 18px #43e8d899}.stage-foot{margin-top:1px;color:#9ab6d2}.statusbar{display:flex;justify-content:space-between;padding:10px 13px;background:#172b4b;border-top:1px solid #385b8a;color:#91c8e5;font-size:9px;letter-spacing:1px}.bottom-note{text-align:center;color:#5d86ad;font-size:10px;letter-spacing:3px;padding:22px}.shape-label{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);font-size:9px;color:#d9f8ff;white-space:nowrap;text-shadow:0 2px 4px #000}.shape.dragging{z-index:20;filter:drop-shadow(0 15px 12px #000b) brightness(1.2)}@keyframes turn{to{transform:rotateX(360deg) rotateY(360deg)}}@media(max-width:720px){.desktop{padding:10px 7px}.workspace{grid-template-columns:1fr}.side-panel{border-right:0;border-bottom:1px solid #36547d}.help-box{margin-top:12px}.stage{height:430px}.brand small{display:none}.toolbar{gap:6px}.toolbar button{font-size:9px;padding:8px}.tool-label{width:100%}.statusbar{font-size:8px}}\`;
+    const script = \`(() => {
+const stage=document.getElementById("stage"), list=document.getElementById("object-list"), count=document.getElementById("count"), message=document.getElementById("message"), hint=document.getElementById("hint");
+let objects=[], nextId=1, selected=null, drag=null;
+const names={cube:"CUBE",sphere:"SPHERE",pyramid:"PYRAMID",torus:"RING"};
+function update(){count.textContent="OBJECTS: "+objects.length;list.innerHTML="";objects.forEach(o=>{const row=document.createElement("div");row.className="object-row"+(selected===o.id?" active":"");row.textContent="#"+o.id+"  "+names[o.type];row.addEventListener("click",()=>select(o.id));list.appendChild(row)});hint.style.display=objects.length?"none":"block"}
+function select(id){selected=id;update()}
+function spawn(type,x,y){const el=document.createElement("div");el.className="shape "+type;el.dataset.id=nextId; if(type==="cube")el.innerHTML='<i class="face front"></i><i class="face back"></i><i class="face right"></i><i class="face left"></i><i class="face top"></i><i class="face bottom"></i>';const label=document.createElement("span");label.className="shape-label";label.textContent=names[type]+" "+nextId;el.appendChild(label);const o={id:nextId++,type,el,x:x??stage.clientWidth/2+(Math.random()-.5)*150,y:y??stage.clientHeight/2+(Math.random()-.5)*110,rx:0,ry:0};objects.push(o);stage.appendChild(el);position(o);select(o.id);message.textContent=names[type]+" SPAWNED. DRAG IT AROUND!";return o}
+function position(o){o.el.style.left=o.x+"px";o.el.style.top=o.y+"px";if(o.type==="cube")o.el.style.transform="rotateX("+o.rx+"deg) rotateY("+o.ry+"deg)";else if(o.type==="pyramid")o.el.style.transform="translateZ(20px) rotate("+o.ry+"deg)";else if(o.type==="torus")o.el.style.transform="rotateX(58deg) rotateY("+o.ry+"deg)";else o.el.style.transform="rotateY("+o.ry+"deg)"}
+stage.addEventListener("pointerdown",e=>{const el=e.target.closest(".shape");if(!el)return;const o=objects.find(v=>v.id===Number(el.dataset.id));if(!o)return;select(o.id);const rect=stage.getBoundingClientRect();drag={o,dx:e.clientX-rect.left-o.x,dy:e.clientY-rect.top-o.y,startX:e.clientX,startY:e.clientY};el.classList.add("dragging");el.setPointerCapture(e.pointerId);message.textContent="DRAGGING OBJECT #"+o.id});
+stage.addEventListener("pointermove",e=>{if(!drag)return;const rect=stage.getBoundingClientRect();drag.o.x=Math.max(0,Math.min(stage.clientWidth-76,e.clientX-rect.left-drag.dx));drag.o.y=Math.max(0,Math.min(stage.clientHeight-76,e.clientY-rect.top-drag.dy));drag.o.ry+=(e.clientX-drag.startX)*.7;drag.o.rx+=(e.clientY-drag.startY)*.45;drag.startX=e.clientX;drag.startY=e.clientY;position(drag.o)});
+function endDrag(){if(!drag)return;drag.o.el.classList.remove("dragging");message.textContent="OBJECT PLACED. NICE MOVE!";drag=null}
+stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
+document.querySelectorAll("[data-spawn]").forEach(b=>b.addEventListener("click",()=>spawn(b.dataset.spawn)));
+document.getElementById("clear").addEventListener("click",()=>{objects.forEach(o=>o.el.remove());objects=[];selected=null;update();message.textContent="PLAYGROUND CLEARED."});
+document.getElementById("reset").addEventListener("click",()=>{objects.forEach(o=>{o.x=stage.clientWidth/2-38;o.y=stage.clientHeight/2-38;o.rx=0;o.ry=0;position(o)});message.textContent="VIEW RESET."});
+window.addEventListener("resize",()=>objects.forEach(position));
+spawn("cube");spawn("sphere");spawn("pyramid");update();
+})();\`;
+    return {"index.html":html,"style.css":css,"script.js":script};
+  }
+
   function generateSite(name, prompt) {
+    if (isShapeGame(prompt)) return generateShapeGame(name);
     const safeName = escapeHtml(name);
     const kind = detectKind(prompt);
     const theme = detectTheme(prompt);
