@@ -1,4 +1,4 @@
-const MODEL_ID = "Qwen2-0.5B-Instruct-q4f16_1-MLC";
+const MODEL_ID = "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC";
 let engine = null;
 let generatedFiles = null;
 let webllmModule = null;
@@ -76,6 +76,7 @@ async function generateWebsite() {
         { role: "system", content: "You generate complete website files and follow the required JSON format exactly." },
         { role: "user", content: makePrompt(description, name) }
       ],
+      response_format: { type: "json_object" },
       temperature: 0.65,
       max_tokens: 2200
     });
