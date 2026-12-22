@@ -76,7 +76,7 @@ async function generateWebsite() {
         { role: "system", content: "You generate complete website files and follow the required JSON format exactly." },
         { role: "user", content: makePrompt(description, name) }
       ],
-      response_format: { type: "json_object" },
+      // Avoid WebLLM JSON grammar mode; the model is instructed to return JSON in the prompt.
       temperature: 0.65,
       max_tokens: 2200
     });
