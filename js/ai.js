@@ -422,7 +422,7 @@ update();
       }
     }
     if (!locationMatch && primaryAction) {
-      const exploredPlace = normalized.match(/\b(?:explor(?:e|es|ed|ing)|ventur(?:e|es|ed|ing)|wander(?:s|ed|ing)?)\s+(?:into|around|through|in)?\s+(?:a|an|the)?\s*([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/);
+      const exploredPlace = normalized.match(/\b(?:explor(?:e|es|ed|ing)|ventur(?:e|es|ed|ing)|wander(?:s|ed|ing)?)(?:\s+(?:into|around|through|in))?\s+(?:a|an|the)?\s*([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/);
       if (exploredPlace) locationMatch = {value:exploredPlace[1].trim(),evidence:exploredPlace[0],index:exploredPlace.index};
     }
     const destinationMatch = primaryAction
