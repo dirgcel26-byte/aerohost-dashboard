@@ -410,7 +410,7 @@ update();
       : {name:"player",icon:"🧑"};
 
     const locationPatterns = [
-      /\b(?:inside|within|around|through|across|in|at)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/,
+      /\b(?:inside|within|around|through|across|in|at|on)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/,
       /\b(?:inside|within|around|through|across|in|at)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/
     ];
     let locationMatch = null;
@@ -431,13 +431,14 @@ update();
     let object = "";
     if (primaryAction) {
       const tail = normalized.slice(primaryAction.index + primaryAction.length);
-      const beginsWithRelation = /^\s+(?:in|inside|around|through|across|within|at|to|toward|towards)\b/.test(tail);
+      const beginsWithRelation = /^\s+(?:in|inside|around|through|across|within|at|on|to|toward|towards)\b/.test(tail);
       const objectMatch = !beginsWithRelation
         ? tail.match(/^\s+(?:the |a |an )?([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:in|inside|around|at|to|toward|towards|with|for|while|and|but)|[,.!?]|$)/)
         : null;
       if (objectMatch) object = objectMatch[1].trim();
     }
     if (recipientValue !== "unspecified" && object === recipientValue) object = "";
+    if (locationMatch && object === locationMatch.value) object = "";
 
     const moodMatch = matchFirst([
       {pattern:/\b(cozy|cosy|warm|sleepy|calm|serene)\b/,value:"cozy"},
