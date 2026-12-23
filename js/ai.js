@@ -461,6 +461,43 @@ update();
     return { "index.html": html, "style.css": css, "script.js": script };
   }
 
+  function createFailureFallback(name, prompt, error) {
+    const safeName = escapeHtml(name || "My Website");
+    const safePrompt = escapeHtml(prompt || "No prompt was provided.");
+    const safeError = escapeHtml(error || "The generated result did not pass validation.");
+    const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AeroHost Recovery Studio</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="recovery">
+  <div class="badge">AEROHOST · RECOVERY MODE</div>
+  <h1>We're really sorry for the inconvenience!</h1>
+  <p class="lead">Our AI builder didn't complete <strong>${safeName}</strong> properly. Your idea is still here, and we're trying to fix our bugs.</p>
+  <section class="cat-card">
+    <div class="cat-scene"><div class="window-glow"></div><div class="cat">🐈</div><div class="keyboard">▰ ▰ ▰ ▰ ▰<br>▰ ▰ ▰ ▰ ▰</div><div class="typing">tap tap tap...</div></div>
+    <div class="cat-copy"><span class="status">OUR ENGINEERS' ASSISTANT</span><h2>Meanwhile, this cat is on bug duty.</h2><p id="typed" aria-live="polite"></p><div class="dots"><i></i><i></i><i></i></div></div>
+  </section>
+  <section class="details"><h3>Your original prompt is safe</h3><p class="prompt">${safePrompt}</p><details><summary>Technical note</summary><p>${safeError}</p></details></section>
+  <div class="actions"><button id="retry">↻ Try generating again</button><button class="secondary" id="save">Save recovery draft</button></div>
+  <footer>NO TOKENS WERE USED · AEROHOST IS STILL LEARNING</footer>
+</main><script>
+const line="We're checking the code, chasing the bugs, and asking this cat to keep typing.";
+const target=document.getElementById("typed");let i=0;
+(function type(){if(i<=line.length){target.textContent=line.slice(0,i++);setTimeout(type,34)}})();
+document.getElementById("retry").addEventListener("click",()=>parent.document.getElementById("ai-generate-button")?.click());
+document.getElementById("save").addEventListener("click",()=>parent.document.getElementById("ai-save-button")?.click());
+</script></body></html>`;
+    return { "index.html": html, "style.css": "", "script.js": "" };
+  }
+
+  function validateGeneratedFiles(files) {
+    if (!files || typeof files !== "object" || Array.isArray(files)) return false;
+    const html = files["index.html"];
+    return typeof html === "string" &&
+      html.trim().length > 100 &&
+      /<!doctype\s+html|<html[\s>]/i.test(html) &&
+      /<body[\s>]/i.test(html);
+  }
+
+  // Recovery styling is embedded in the fallback page so it works offline.
   function showPreview(files) {
     let html = files["index.html"];
     html = html.replace(/<link\b[^>]*href=["']style\.css["'][^>]*>/i, "<style>" + files["style.css"] + "</style>");
@@ -484,14 +521,20 @@ update();
 
     try {
       generatedFiles = generateSite(name.slice(0, 48), description);
+      if (!validateGeneratedFiles(generatedFiles)) {
+        throw new Error("The generator returned a filename or incomplete HTML instead of a complete website.");
+      }
       showPreview(generatedFiles);
       saveButton.disabled = false;
       if (resultLabel) resultLabel.textContent = "Your Quick Builder website is ready. Preview it, then add it to your projects.";
       setStatus("Website created locally. No AI model or tokens were used!");
     } catch (error) {
-      generatedFiles = null;
-      saveButton.disabled = true;
-      setStatus(error.message || "Could not build the website.");
+      const reason = error?.message || "The generated result could not be validated.";
+      generatedFiles = createFailureFallback(name.slice(0, 48), description, reason);
+      showPreview(generatedFiles);
+      saveButton.disabled = false;
+      if (resultLabel) resultLabel.textContent = "Recovery preview loaded. The original prompt is preserved; retry or save this recovery draft.";
+      setStatus("We're really sorry for the inconvenience! The builder didn't complete the website properly. A recovery page is ready.");
     }
   });
 
