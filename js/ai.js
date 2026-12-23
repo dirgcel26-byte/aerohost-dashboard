@@ -497,7 +497,7 @@ update();
       perspective:perspectiveMatch?.value || "undetermined",
       negated:!primaryAction && negatedActions.length>0,
       engine,
-      parser:{version:"3.1.0",languageHelper:languageAnalysis.available?"Compromise.js":"built-in fallback",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
+      parser:{version:"3.2.0",languageHelper:languageAnalysis.available?"Compromise.js":"built-in fallback",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
     };
   }
 
