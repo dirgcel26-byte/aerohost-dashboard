@@ -500,7 +500,8 @@ update();
       activity:interpreted.slots.action.value,object:interpreted.object.name,
       mood:interpreted.slots.mood.value,
       controls:{forward:"W",left:"A",backward:"S",right:"D",interact:"E"},
-      components,objective:blueprint.objective,gameplayLoop:blueprint.gameplayLoop,
+      components,eventFrames:interpreted.eventFrames || [],
+      objective:blueprint.objective,gameplayLoop:blueprint.gameplayLoop,
       mechanics:blueprint.mechanics,winCondition:blueprint.winCondition,
       progression:blueprint.progression
     };
@@ -519,7 +520,10 @@ update();
     panel.innerHTML="<h3 style='margin:0 0 10px;font-size:15px'>Prompt Interpreter Report</h3>"+
       row("Intent",interpreted.intent)+slot("Character",interpreted.slots.subject)+
       slot("Activity",interpreted.slots.action)+slot("Object",interpreted.slots.object)+
+      slot("Recipient",interpreted.slots.recipient || {value:"unspecified",source:"unknown"})+
+      slot("Destination",interpreted.slots.destination || {value:"unspecified",source:"unknown"})+
       slot("Location",interpreted.slots.location)+slot("Mood",interpreted.slots.mood)+
+      row("Detected event frames",String(plan.eventFrames.length))+
       row("Dimension",plan.dimension+" · "+plan.dimensionSource)+row("Perspective",plan.perspective)+
       row("Controls","W forward · A left · S backward · D right · E interact")+
       row("Components",plan.components.join(", "))+
