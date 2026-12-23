@@ -312,6 +312,24 @@ update();
       .replace(/[^a-z0-9\s'-]/g, " ")
       .replace(/\s+/g, " ").trim();
     const words = normalized.split(" ").filter(Boolean);
+    // Compromise adds lightweight part-of-speech analysis. If its CDN script
+    // is unavailable, the existing deterministic interpreter still works.
+    const languageAnalysis = (() => {
+      try {
+        if (typeof window.nlp !== "function") {
+          return { available:false, nouns:[], verbs:[], adjectives:[] };
+        }
+        const doc = window.nlp(raw);
+        return {
+          available:true,
+          nouns:doc.nouns().out("array").slice(0,12),
+          verbs:doc.verbs().out("array").slice(0,12),
+          adjectives:doc.adjectives().out("array").slice(0,12)
+        };
+      } catch (_) {
+        return { available:false, nouns:[], verbs:[], adjectives:[] };
+      }
+    })();
     const matchFirst = (patterns) => {
       for (const item of patterns) {
         const match = normalized.match(item.pattern);
@@ -470,12 +488,12 @@ update();
       role,activity:{name:engine,label:action},
       object:{name:object || "items",icon:"✨"},
       setting:locationMatch?{name:locationMatch.value,icon:"📍"}:{name:"world",icon:"🌤️"},
-      slots,eventFrames,
+      slots,eventFrames,languageAnalysis,
       dimension:dimensionMatch?.value || "undetermined",
       perspective:perspectiveMatch?.value || "undetermined",
       negated:!primaryAction && negatedActions.length>0,
       engine,
-      parser:{version:"3.0.0",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
+      parser:{version:"3.1.0",languageHelper:languageAnalysis.available?"Compromise.js":"built-in fallback",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
     };
   }
 
@@ -534,6 +552,9 @@ update();
       row("Selected engine",plan.engineId || "None available")+
       row("Engine status",plan.engineStatus || "not selected")+
       row("Blueprint version",String(plan.blueprintVersion || "unknown"))+
+      row("Language helper",interpreted.languageAnalysis?.available?"Compromise.js loaded":"Built-in fallback")+
+      row("NLP nouns",(interpreted.languageAnalysis?.nouns || []).join(", ") || "None detected")+
+      row("NLP verbs",(interpreted.languageAnalysis?.verbs || []).join(", ") || "None detected")+
       row("Dimension",plan.dimension+" · "+plan.dimensionSource)+row("Perspective",plan.perspective)+
       row("Controls","W forward · A left · S backward · D right · E interact")+
       row("Components",plan.components.join(", "))+
