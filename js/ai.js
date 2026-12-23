@@ -738,7 +738,10 @@ document.getElementById("save").addEventListener("click",()=>parent.document.get
     }
 
     try {
-      const interpreted = interpretPrompt(description);\n      const promptPlan = buildPromptPlan(interpreted);\n      renderPromptReport(interpreted, promptPlan);\n      generatedFiles = generateSite(name.slice(0, 48), description);
+      const interpreted = interpretPrompt(description);
+      const promptPlan = buildPromptPlan(interpreted);
+      renderPromptReport(interpreted, promptPlan);
+      generatedFiles = generateSite(name.slice(0, 48), description);
       if (!validateGeneratedFiles(generatedFiles)) {
         throw new Error("The generator returned a filename or incomplete HTML instead of a complete website.");
       }
