@@ -197,70 +197,74 @@ update();
   // Prompt Interpreter + Parametric Experience Engine.
   // It extracts a role, activity, object and setting, then configures a reusable
   // interactive experience. This is local deterministic NLP-lite, not an LLM.
+  // Lightweight Prompt Interpreter v2: deterministic NLP-lite, no model or network.
   function interpretPrompt(prompt) {
-    const p = prompt.toLowerCase().replace(/[’']/g, "");
-    const has = (re) => re.test(p);
-    const roleRules = [
-      [/seagull|gull|seabird/, "seagull", "🕊️"],
-      [/dragon/, "dragon", "🐉"],
-      [/cat|kitten/, "cat", "🐱"],
-      [/dog|puppy/, "dog", "🐶"],
-      [/bird|eagle|owl|parrot/, "bird", "🐦"],
-      [/astronaut|space explorer/, "astronaut", "🧑‍🚀"],
-      [/robot|android/, "robot", "🤖"],
-      [/farmer/, "farmer", "🧑‍🌾"],
-      [/bus driver|driver/, "driver", "🚌"],
-      [/fisher|fisherman|fisherwoman/, "fisher", "🎣"],
-      [/mail carrier|postman|postwoman|mailman/, "mail carrier", "📮"],
-      [/chef|cook/, "chef", "🧑‍🍳"],
-      [/cashier/, "cashier", "🧑‍💼"]
-    ];
-    const activityRules = [
-      [/deliver|delivery|mail|post office|letters?/, "delivery", "Deliver"],
-      [/fly|flying|soar|glide/, "flight", "Fly"],
-      [/catch|collect|gather|pick up|fishing|fish/, "collect", "Collect"],
-      [/explor|discover|adventure|walk around|wander/, "explore", "Explore"],
-      [/drive|driving|bus|passengers?|transport|ride/, "drive", "Drive"],
-      [/grow|farm|plant|harvest|crops?/, "farm", "Grow"],
-      [/serve|serving|customers?|orders?|restaurant|mcdonald/, "serve", "Serve"],
-      [/build|construct|spawn|drag|place|shapes?/, "build", "Build"],
-      [/manage|run|operat|station|business/, "manage", "Manage"]
-    ];
-    const objectRules = [
-      [/mail|letter|parcel|package/, "mail", "✉️"],
-      [/pizza/, "pizza", "🍕"],
-      [/burger/, "burger", "🍔"],
-      [/fish|fishing/, "fish", "🐟"],
-      [/star|stars/, "stars", "⭐"],
-      [/coin|coins|money/, "coins", "🪙"],
-      [/crop|wheat/, "crops", "🌾"],
-      [/passenger|people|customer/, "people", "🧍"],
-      [/shape|cube|sphere|pyramid|object/, "shapes", "🔷"]
-    ];
-    const settingRules = [
-      [/ocean|sea|beach|island/, "ocean", "🌊"],
-      [/space|planet|galaxy|moon/, "space", "🌌"],
-      [/forest|woods|jungle/, "forest", "🌲"],
-      [/city|town|street|house|houses/, "town", "🏘️"],
-      [/farm|field|garden/, "farm", "🌻"],
-      [/restaurant|kitchen|mcdonald/, "restaurant", "🍟"]
-    ];
-    const first = (rules, fallback) => {
-      for (const rule of rules) if (rule[0].test(p)) return {name:rule[1],icon:rule[2]};
-      return fallback;
-    };
-    const role=first(roleRules,{name:"player",icon:"🧑"});
-    const activity=first(activityRules,{name:"explore",label:"Explore"});
-    const object=first(objectRules,{name:"items",icon:"✨"});
-    const setting=first(settingRules,{name:"world",icon:"🌤️"});
+    const raw=String(prompt||"").trim();
+    const p=raw.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\\s-]/g," ").replace(/\\s+/g," ");
+    const pick=(rules,fallback)=>{for(const r of rules)if(r[0].test(p))return r[1];return fallback};
+    const role=pick([
+      [/\\b(seagull|sea gull|gull|seabird)\\b/,{name:"seagull",icon:"🕊️"}],
+      [/\\b(dragon|wyvern)\\b/,{name:"dragon",icon:"🐉"}],
+      [/\\b(cat|kitten|feline)\\b/,{name:"cat",icon:"🐱"}],
+      [/\\b(dog|puppy|canine)\\b/,{name:"dog",icon:"🐶"}],
+      [/\\b(eagle|owl|parrot|bird)\\b/,{name:"bird",icon:"🐦"}],
+      [/\\b(astronaut|space explorer)\\b/,{name:"astronaut",icon:"🧑‍🚀"}],
+      [/\\b(robot|android)\\b/,{name:"robot",icon:"🤖"}],
+      [/\\b(farmer|rancher|gardener)\\b/,{name:"farmer",icon:"🧑‍🌾"}],
+      [/\\b(bus driver|taxi driver|truck driver|driver)\\b/,{name:"driver",icon:"🚌"}],
+      [/\\b(fisher|fisherman|fisherwoman|fisherperson)\\b/,{name:"fisher",icon:"🎣"}],
+      [/\\b(mail carrier|postman|postwoman|mailman|postal worker)\\b/,{name:"mail carrier",icon:"📮"}],
+      [/\\b(chef|cook)\\b/,{name:"chef",icon:"🧑‍🍳"}],
+      [/\\b(cashier|shopkeeper|store clerk)\\b/,{name:"cashier",icon:"🧑‍💼"}],
+      [/\\b(waiter|waitress|server)\\b/,{name:"server",icon:"🧑‍🍳"}]
+    ],{name:"player",icon:"🧑"});
+    const activity=pick([
+      [/\\b(deliver|delivery|delivering|deliveries|mail|post office|letters?|parcels?|packages?)\\b/,{name:"delivery",label:"Deliver"}],
+      [/\\b(fly|flying|soar|glide|take off|airborne)\\b/,{name:"flight",label:"Fly"}],
+      [/\\b(catch|collect|gather|pick up|fishing|fish|forage)\\b/,{name:"collect",label:"Collect"}],
+      [/\\b(explore|exploring|discover|adventure|walk around|wander)\\b/,{name:"explore",label:"Explore"}],
+      [/\\b(drive|driving|bus|passengers?|transport|ride|route)\\b/,{name:"drive",label:"Drive"}],
+      [/\\b(grow|farm|plant|harvest|crops?|water plants)\\b/,{name:"farm",label:"Grow"}],
+      [/\\b(serve|serving|customers?|orders?|restaurant|mcdonald|fast food)\\b/,{name:"serve",label:"Serve"}],
+      [/\\b(build|construct|spawn|drag|place|shapes?|design)\\b/,{name:"build",label:"Build"}],
+      [/\\b(manage|run|operate|station|business)\\b/,{name:"manage",label:"Manage"}]
+    ],{name:"explore",label:"Explore"});
+    const object=pick([
+      [/\\b(mail|letter|parcel|package)\\b/,{name:"mail",icon:"✉️"}],
+      [/\\b(pizza)\\b/,{name:"pizza",icon:"🍕"}],
+      [/\\b(burger|hamburger)\\b/,{name:"burger",icon:"🍔"}],
+      [/\\b(fish|fishing)\\b/,{name:"fish",icon:"🐟"}],
+      [/\\b(star|stars)\\b/,{name:"stars",icon:"⭐"}],
+      [/\\b(coin|coins|money|cash)\\b/,{name:"coins",icon:"🪙"}],
+      [/\\b(crop|wheat|vegetables)\\b/,{name:"crops",icon:"🌾"}],
+      [/\\b(passenger|people|customer)\\b/,{name:"people",icon:"🧍"}],
+      [/\\b(shape|cube|sphere|pyramid|object)\\b/,{name:"shapes",icon:"🔷"}]
+    ],{name:"items",icon:"✨"});
+    let setting=pick([
+      [/\\b(ocean|sea|beach|island|coast)\\b/,{name:"ocean",icon:"🌊"}],
+      [/\\b(space|planet|galaxy|moon|mars|orbit)\\b/,{name:"space",icon:"🌌"}],
+      [/\\b(forest|woods|jungle)\\b/,{name:"forest",icon:"🌲"}],
+      [/\\b(city|town|street|house|houses|neighborhood)\\b/,{name:"town",icon:"🏘️"}],
+      [/\\b(farm|field|garden)\\b/,{name:"farm",icon:"🌻"}],
+      [/\\b(restaurant|kitchen|mcdonald|burger shop|fast food)\\b/,{name:"restaurant",icon:"🍟"}]
+    ],{name:"world",icon:"🌤️"});
+    if(role.name==="seagull"||activity.name==="flight")setting={name:"ocean",icon:"🌊"};
+    if(role.name==="astronaut")setting={name:"space",icon:"🌌"};
+    if(activity.name==="serve"||role.name==="chef"||role.name==="server")setting={name:"restaurant",icon:"🍟"};
+    if(activity.name==="farm"||role.name==="farmer")setting={name:"farm",icon:"🌻"};
     let engine="interactive_scene";
-    if (has(/deliver|delivery|mail|postman|postwoman|mail carrier|fly|flying|soar|glide|drive|driving|bus driver|ride/)) engine="sky_delivery";
-    else if (has(/catch|collect|gather|pick up|fishing|fish|harvest/)) engine="click_catcher";
-    else if (has(/explor|discover|adventure|wander|talk to|interact|build|construct|spawn|drag|place|shapes?/)) engine="interactive_scene";
-    else if (has(/serve|serving|customer|orders?|restaurant|mcdonald/)) engine="interactive_scene";
-    return {engine,role,activity,object,setting,raw:prompt};
+    if(["delivery","flight","drive"].includes(activity.name))engine="sky_delivery";
+    else if(activity.name==="collect")engine="click_catcher";
+    const roleFound=role.name!=="player";
+    const actionFound=activity.name!=="explore"||/\\b(explore|exploring|discover|adventure|wander)\\b/.test(p);
+    const intent=/\\b(game|simulator|simulation|roleplay|role play|play as|pretend to be|i am|im|you are|become|act as)\\b/.test(p)||
+      (roleFound&&actionFound)||
+      (/\\b(deliver|delivery|fly|flying|soar|glide|catch|collect|gather|explore|exploring|discover|drive|driving|grow|harvest|serve|serving|build|spawn|drag|manage|operate)\\b/.test(p)&&/\\b(game|play|player|customers?|orders?|mail|crops?|shapes?)\\b/.test(p));
+    return {engine,role,activity,object,setting,raw,intent:intent?"interactive_experience":"website"};
   }
-
+  function shouldGenerateExperience(prompt) {
+    return interpretPrompt(prompt).intent==="interactive_experience";
+  }
 
   // Game Designer Engine v1: turns extracted prompt meaning into a playable
   // design brief before any experience code is generated.
@@ -409,16 +413,7 @@ update();
   function generateSite(name, prompt) {
     if (isShapeGame(prompt)) return generateShapeGame(name);
     if (isRestaurantSim(prompt)) return generateRestaurantSim(name);
-    if (/\b(i am|im|i\x27m|i am a|im a|i\x27m a|i am an|im an|i\x27m an)\b|\b(simulator|simulation|roleplay|role-play)\b/i.test(prompt) || /\b(deliver mail|collect|catch|explore|drive|grow crops|fly around)\b/i.test(prompt)) return generateExperience(name, prompt);
-    const safeName = escapeHtml(name);
-    const kind = detectKind(prompt);
-    const theme = detectTheme(prompt);
-    const t = themeStyles(theme);
-    const { preset, features } = buildSections(kind, safeName, prompt);
-    const aeroDecor = theme === "aero" ? '<div class="bubble bubble-one"></div><div class="bubble bubble-two"></div><div class="bubble bubble-three"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>' : "";
-    const cards = features.map(([icon, heading, copy]) =>
-      '<article class="feature-card"><span class="feature-icon">' + icon + '</span><h3>' + heading + '</h3><p>' + copy + '</p></article>'
-    ).join("\n");
+    if (shouldGenerateExperience(prompt)) return generateExperience(name, prompt);\n");
 
     const html = `<!doctype html>
 <html lang="en">
