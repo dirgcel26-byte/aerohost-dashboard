@@ -433,7 +433,7 @@ update();
       const tail = normalized.slice(primaryAction.index + primaryAction.length);
       const beginsWithRelation = /^\s+(?:in|inside|around|through|across|within|at|on|to|toward|towards)\b/.test(tail);
       const objectMatch = !beginsWithRelation
-        ? tail.match(/^\s+(?:the |a |an )?([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:in|inside|around|at|to|toward|towards|with|for|while|and|but)|[,.!?]|$)/)
+        ? tail.match(/^\s+(?:the |a |an )?([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:in|inside|around|at|on|to|toward|towards|with|for|while|and|but)\b|[,.!?]|$)/)
         : null;
       if (objectMatch) object = objectMatch[1].trim();
     }
