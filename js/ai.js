@@ -398,6 +398,10 @@ update();
       primaryAction && item.index > actionIndex &&
       /\b(?:to|for|toward|towards)\s+(?:a|an|the)?\s*$/.test(normalized.slice(Math.max(0,item.index-24),item.index))
     ) || null;
+    const genericRecipientMatch = primaryAction ? normalized.match(
+      /\b(?:to|for|toward|towards)\s+(?:a|an|the)?\s*(children|kids|customers|clients|passengers|visitors|guests|residents|neighbors|neighbours|students|patients|families|people|villagers|citizens|tourists|workers|teachers|friends|animals|pets)\b/
+    ) : null;
+    const recipientValue = recipientMatch?.name || genericRecipientMatch?.[1] || "unspecified";
     const role = actorMatch
       ? {name:actorMatch.name,icon:actorMatch.icon}
       : {name:"player",icon:"🧑"};
@@ -426,7 +430,7 @@ update();
         : null;
       if (objectMatch) object = objectMatch[1].trim();
     }
-    if (recipientMatch && object === recipientMatch.name) object = "";
+    if (recipientValue !== "unspecified" && object === recipientValue) object = "";
 
     const moodMatch = matchFirst([
       {pattern:/\b(cozy|cosy|warm|sleepy|calm|serene)\b/,value:"cozy"},
@@ -465,7 +469,7 @@ update();
       actor:role.name,
       action:primaryAction.value,
       object:object || "unspecified",
-      recipient:recipientMatch?.name || "unspecified",
+      recipient:recipientValue,
       destination:destinationMatch?.[1]?.trim() || "unspecified",
       negated:false,
       evidence:primaryAction.evidence
@@ -477,7 +481,7 @@ update();
       subject:{value:role.name,source:source(actorMatch,"unknown"),evidence:actorMatch?.evidence || "No clear player character found"},
       action:{value:action,source:primaryAction?"explicit":negatedActions.length?"negated":"unknown",evidence:primaryAction?.evidence || negatedActions[0]?.evidence || "No clear activity phrase found"},
       object:{value:object || "unspecified",source:object?"explicit":"unknown",evidence:object || "No clear action object found"},
-      recipient:{value:recipientMatch?.name || "unspecified",source:recipientMatch?"explicit":"unknown",evidence:recipientMatch?.evidence || "No clear recipient found"},
+      recipient:{value:recipientValue,source:recipientMatch || genericRecipientMatch?"explicit":"unknown",evidence:recipientMatch?.evidence || genericRecipientMatch?.[0] || "No clear recipient found"},
       destination:{value:destinationMatch?.[1]?.trim() || "unspecified",source:destinationMatch?"explicit":"unknown",evidence:destinationMatch?.[0] || "No clear destination found"},
       location:{value:locationMatch?.value || "unspecified",source:locationMatch?"explicit":"unknown",evidence:locationMatch?.evidence || "No clear location phrase found"},
       mood:{value:moodMatch?.value || "neutral",source:moodMatch?"explicit":"default",evidence:moodMatch?.evidence || "No mood word found"},
