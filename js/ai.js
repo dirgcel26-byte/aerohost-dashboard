@@ -892,17 +892,18 @@ function generateCanvasAdventure(name, prompt, blueprint = null) {
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
 const spec=window.AEROHOST_BUILD_SPEC||{},activity=String(spec.activity||"exploration").toLowerCase(),role=String(spec.character||"adventurer"),setting=String(spec.setting||"world"),icon=({seagull:"🐦",bird:"🐦",dragon:"🐉",fox:"🦊",cat:"🐱",dog:"🐶",astronaut:"🧑‍🚀",robot:"🤖","toy robot":"🤖",farmer:"🧑‍🌾",driver:"🚌","mail carrier":"📮",chef:"🧑‍🍳",server:"🧑‍🍳"}[role]||"🧑");
 const mode=activity==="delivery"?"delivery":activity==="flight"?"flight":activity==="driving"?"driving":activity==="swimming"?"swimming":activity==="collecting"?"collect":"explore";
-const W=1600,H=1000,keys=Object.create(null),player={x:150,y:500,vx:0,vy:0,a:0,r:19},world=[],particles=[];
+$("game-title").textContent=(role==="player"?"FIELD":role.toUpperCase())+" "+(mode==="delivery"?"DELIVERY RUN":mode==="flight"?"SKY FLIGHT":mode==="driving"?"ROUTE RUN":mode==="swimming"?"REEF QUEST":mode==="collect"?"TREASURE HUNT":"EXPLORATION");
+const W=2400,H=1600,VIEW_W=1600,VIEW_H=900,keys=Object.create(null),player={x:150,y:800,vx:0,vy:0,a:0,r:19},world=[],particles=[];
 let score=0,progress=0,level=1,paused=false,done=false,carrying=false,toastTimer=0,last=0,cam={x:0,y:0},audio=null;
 const goal=mode==="delivery"?3:mode==="flight"?7:mode==="driving"?5:mode==="collect"?9:6;
 const palette=setting.includes("space")?{sky:"#172c50",ground:"#263d60",path:"#405c79",accent:"#8af3df"}:setting.includes("ocean")||mode==="swimming"?{sky:"#65c9df",ground:"#198ca5",path:"#43b8c4",accent:"#d8fff0"}:{sky:"#8ed7f1",ground:"#72c78b",path:"#d7c28c",accent:"#fff0a8"};
-function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.6),rect=canvas.getBoundingClientRect();canvas.width=Math.max(640,Math.round(rect.width*dpr));canvas.height=Math.max(360,Math.round(rect.height*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.35),rect=canvas.getBoundingClientRect();canvas.width=Math.max(640,Math.round(rect.width*dpr));canvas.height=Math.max(360,Math.round(rect.height*dpr));ctx.setTransform(canvas.width/VIEW_W,0,0,canvas.height/VIEW_H,0,0)}
 function say(msg){$("toast").textContent=msg;$("toast").classList.add("show");toastTimer=2.2}
 function hud(){$("score").textContent=score;$("progress").textContent=progress+" / "+goal;$("level").textContent=level}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function add(kind,x,y,label){world.push({kind,x,y,label,active:true,phase:Math.random()*6})}
 function resetWorld(){
- world.length=0;particles.length=0;score=0;progress=0;level=1;carrying=false;done=false;paused=false;player.x=150;player.y=500;player.vx=0;player.vy=0;player.a=0;
+ world.length=0;particles.length=0;score=0;progress=0;level=1;carrying=false;done=false;paused=false;player.x=150;player.y=800;player.vx=0;player.vy=0;player.a=0;
  if(mode==="delivery"){add("hub",150,500,"POST OFFICE");for(let i=0;i<goal;i++)add("house",360+(i%3)*390,230+Math.floor(i/3)*480,"DELIVERY "+(i+1))}
  else if(mode==="flight"){for(let i=0;i<goal;i++)add("ring",300+(i%3)*430,180+Math.floor(i/3)*290,"SKY RING "+(i+1));for(let i=0;i<9;i++)add("cloud",220+(i*173)%1320,100+(i*227)%800,"CLOUD")}
  else if(mode==="driving"){for(let i=0;i<goal;i++)add("checkpoint",300+i*245,260+(i%2)*470,"STOP "+(i+1));for(let i=0;i<12;i++)add("cone",180+(i*113)%1350,130+(i*197)%760,"ROAD CONE")}
@@ -925,11 +926,11 @@ function update(dt){
  if(mode==="driving"){for(const o of world){if(o.active&&o.kind==="cone"&&dist(player,o)<34){o.active=false;player.vx*=.45;say("Careful! You bumped a road cone.");}}}
  if(mode==="delivery"&&carrying){const target=world.find(o=>o.active&&o.kind==="house");if(target&&dist(player,target)<34){target.glow=true}}
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
- cam.x=Math.max(0,Math.min(W-canvas.width*W/canvas.width,player.x-W/2));cam.y=Math.max(0,Math.min(H-canvas.height*H/canvas.height,player.y-H/2));
+ cam.x=Math.max(0,Math.min(W-VIEW_W,player.x-VIEW_W/2));cam.y=Math.max(0,Math.min(H-VIEW_H,player.y-VIEW_H/2));
 }
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function drawWorld(){
- ctx.fillStyle=palette.sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=palette.sky;ctx.fillRect(0,0,VIEW_W,VIEW_H);
  ctx.save();ctx.translate(-cam.x,-cam.y);
  ctx.fillStyle=palette.ground;ctx.fillRect(0,0,W,H);
  for(let x=0;x<W;x+=80)for(let y=0;y<H;y+=80){ctx.fillStyle=(x/80+y/80)%2?"#ffffff0b":"#0b47600b";ctx.fillRect(x,y,78,78)}
