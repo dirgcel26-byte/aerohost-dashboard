@@ -904,7 +904,7 @@ function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function add(kind,x,y,label){world.push({kind,x,y,label,active:true,phase:Math.random()*6})}
 function resetWorld(){
  world.length=0;particles.length=0;score=0;progress=0;level=1;carrying=false;done=false;paused=false;player.x=150;player.y=800;player.vx=0;player.vy=0;player.a=0;
- if(mode==="delivery"){add("hub",150,500,"POST OFFICE");for(let i=0;i<goal;i++)add("house",360+(i%3)*390,230+Math.floor(i/3)*480,"DELIVERY "+(i+1))}
+ if(mode==="delivery"){add("hub",150,800,"POST OFFICE");for(let i=0;i<goal;i++)add("house",360+(i%3)*390,230+Math.floor(i/3)*480,"DELIVERY "+(i+1))}
  else if(mode==="flight"){for(let i=0;i<goal;i++)add("ring",300+(i%3)*430,180+Math.floor(i/3)*290,"SKY RING "+(i+1));for(let i=0;i<9;i++)add("cloud",220+(i*173)%1320,100+(i*227)%800,"CLOUD")}
  else if(mode==="driving"){for(let i=0;i<goal;i++)add("checkpoint",300+i*245,260+(i%2)*470,"STOP "+(i+1));for(let i=0;i<12;i++)add("cone",180+(i*113)%1350,130+(i*197)%760,"ROAD CONE")}
  else {for(let i=0;i<goal;i++)add(mode==="swimming"?"pearl":"gem",260+(i%3)*430,180+Math.floor(i/3)*280,(mode==="swimming"?"PEARL ":"DISCOVERY ")+(i+1));for(let i=0;i<13;i++)add("tree",100+(i*127)%1400,90+(i*191)%820,"TREE")}
