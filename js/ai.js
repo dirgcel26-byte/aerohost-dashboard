@@ -358,8 +358,9 @@ update();
     ]);
     let location = locationMatch?.evidence?.replace(/^(in|inside|around|through|across|within|at)\s+/,"").replace(/^(a|an|the)\s+/,"").trim() || "";
     if (location.length > 48) location = location.split(" ").slice(0,5).join(" ");
-    const objectMatch = actionMatch ? normalized.slice(actionMatch.index + actionMatch.evidence.length)
-      .match(/^\s+(?:the |a |an )?([a-z][a-z -]{1,35}?)(?=\s+(?:in|inside|around|at|with|for|while|and|but)|[,.!?]|$)/) : null;
+    const actionTail = actionMatch ? normalized.slice(actionMatch.index + actionMatch.evidence.length) : "";
+    const objectMatch = actionMatch && !/^\s+(?:in|inside|around|through|across|within|at)\b/.test(actionTail)
+      ? actionTail.match(/^\s+(?:the |a |an )?([a-z][a-z' -]{1,35}?)(?=\s+(?:in|inside|around|at|with|for|while|and|but)|[,.!?]|$)/) : null;
     const object = objectMatch?.[1]?.trim() || "";
     const moodMatch = matchFirst([
       {pattern:/\b(cozy|cosy|warm|sleepy|calm|serene)\b/,value:"cozy"},
