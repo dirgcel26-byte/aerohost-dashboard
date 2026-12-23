@@ -616,7 +616,7 @@ update();
   function designGame(interpreted) {
     const c = interpreted || {};
     const role = c.role?.name || 'player';
-    const activity = c.activity?.name || 'explore';
+    const activity = c.slots?.action?.value || c.activity?.name || 'explore';
     const setting = c.setting?.name || 'world';
     const object = c.object?.name && c.object.name !== 'items' ? c.object.name : 'unspecified';
     const recipient = c.slots?.recipient?.value || 'unspecified';
@@ -637,7 +637,7 @@ update();
       serving:{genre:'service simulation',verbs:['greet','listen','prepare','check','serve'],loop:['Meet a customer','Understand the request','Prepare the items','Check the result','Serve and receive a response'],objective:'Help '+(recipient!=='unspecified'?recipient:'customers')+' by completing requests accurately.',challenge:'Requests vary and require understanding, preparation, and checking.',primary:['customer interaction','request matching','preparation and serving'],secondary:['request variety','service quality','task sequencing'],props:['customers','request cards','preparation stations','service counter'],landmarks:['entrance','queue','preparation area','service counter'],progression:['More varied requests','New items','More simultaneous tasks'],win:'Complete the shift requests accurately.'},
       exploration:{genre:'character-driven exploration adventure',verbs:['move','look','inspect','interact','discover'],loop:['Enter an area','Notice something interesting','Approach and interact','Discover information or an item','Use the discovery to explore further'],objective:'Experience being '+role+' in '+setting+' through meaningful exploration.',challenge:'Curiosity is rewarded through landmarks, interactive objects, and optional discoveries.',primary:['character movement','world interaction','discovery'],secondary:['environmental storytelling','optional paths','hidden points of interest'],props:['interactive objects','landmarks','environmental details','discovery markers'],landmarks:['starting point','main point of interest','optional discovery areas'],progression:['New areas','New interactions','Optional discoveries'],win:'Discover the main points of interest.'}
     };
-    const key = activity === 'explore' ? 'exploration' : activity;
+    const key = activity === 'explore' || activity === 'movement' ? 'exploration' : activity;
     const plan = designs[key] || designs.exploration;
     const playerFantasy = 'Play as '+role+' in '+setting+', where the player can '+plan.verbs.slice(0,4).join(', ')+'.';
     const designPillars = ['Make the role feel real through actions that fit '+role+'.','Make '+setting+' feel like a place with recognizable landmarks and useful objects.','Make player choices produce visible consequences.'];
