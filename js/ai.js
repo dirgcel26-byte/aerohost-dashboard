@@ -435,7 +435,7 @@ update();
 
     const engineByAction = {
       delivery:"delivery",flight:"flight",baking:"bake",cooking:"cook",farming:"farm",
-      driving:"drive",building:"build",collecting:"collecting",serving:"serve",
+      driving:"drive",building:"build",collecting:"collect",serving:"serve",
       management:"manage",exploration:"explore",movement:"movement"
     };
     const engine = engineByAction[action] || "explore";
