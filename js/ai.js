@@ -402,8 +402,11 @@ update();
     let object = "";
     if (primaryAction) {
       const tail = normalized.slice(primaryAction.index + primaryAction.length);
-      const objectMatch = tail.match(/^\s+(?:the |a |an )?([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:in|inside|around|at|to|toward|towards|with|for|while|and|but)|[,.!?]|$)/);
-      if (objectMatch && !/^(?:in|inside|around|at|to|toward|towards)\b/.test(objectMatch[1])) object = objectMatch[1].trim();
+      const beginsWithRelation = /^\s+(?:in|inside|around|through|across|within|at|to|toward|towards)\b/.test(tail);
+      const objectMatch = !beginsWithRelation
+        ? tail.match(/^\s+(?:the |a |an )?([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:in|inside|around|at|to|toward|towards|with|for|while|and|but)|[,.!?]|$)/)
+        : null;
+      if (objectMatch) object = objectMatch[1].trim();
     }
     if (recipientMatch && object === recipientMatch.name) object = "";
 
