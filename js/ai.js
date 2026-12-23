@@ -410,8 +410,8 @@ update();
       : {name:"player",icon:"🧑"};
 
     const locationPatterns = [
-      /\b(?:inside|within|around|through|across|in|at)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)|[,.!?]|$)/,
-      /\b(?:inside|within|around|through|across|in|at)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)|[,.!?]|$)/
+      /\b(?:inside|within|around|through|across|in|at)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/,
+      /\b(?:inside|within|around|through|across|in|at)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/
     ];
     let locationMatch = null;
     for (const pattern of locationPatterns) {
@@ -421,8 +421,12 @@ update();
         break;
       }
     }
+    if (!locationMatch && primaryAction) {
+      const exploredPlace = normalized.match(/\b(?:explor(?:e|es|ed|ing)|ventur(?:e|es|ed|ing)|wander(?:s|ed|ing)?)\s+(?:into|around|through|in)?\s+(?:a|an|the)?\s*([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)\b|[,.!?]|$)/);
+      if (exploredPlace) locationMatch = {value:exploredPlace[1].trim(),evidence:exploredPlace[0],index:exploredPlace.index};
+    }
     const destinationMatch = primaryAction
-      ? normalized.match(/\b(?:to|toward|towards)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:while|where|with|and|but)|[,.!?]|$)/)
+      ? normalized.match(/\b(?:to|toward|towards)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:while|where|with|and|but)\b|[,.!?]|$)/)
       : null;
     let object = "";
     if (primaryAction) {
