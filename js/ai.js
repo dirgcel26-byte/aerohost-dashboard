@@ -749,6 +749,12 @@ update();
       renderer: "generateToyRobotRoom",
       capabilities: ["top-down-movement","proximity-interaction","room-discovery"]
     },
+    canvas_adventure_2d: {
+      id:"canvas_adventure_2d", label:"2D Canvas Adventure", status:"available",
+      match: c => c.dimension !== "3D" && ["delivery","flight","driving","collect","explore","movement","swimming"].includes(c.engine),
+      renderer:"generateCanvasAdventure",
+      capabilities:["camera-follow","keyboard-and-touch-controls","collision-events","collectibles","mission-progress","particles","pause-and-restart"]
+    },
     flight: { id:"flight", label:"Flight", status:"planned", capabilities:["flight-controls","altitude","air-obstacles"] },
     delivery: { id:"delivery", label:"Delivery", status:"planned", capabilities:["pickup","destination-matching","delivery-progress"] },
     driving: { id:"driving", label:"Driving", status:"planned", capabilities:["vehicle-physics","steering","route-stops"] },
@@ -869,6 +875,92 @@ update();
     return {"index.html":html,"style.css":css,"script.js":script};
   }
 
+function generateCanvasAdventure(name, prompt, blueprint = null) {
+  const title = escapeHtml(name);
+  const spec = JSON.stringify(blueprint || {}).replace(/</g, "\\u003c");
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · AeroHost Adventure</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="shell"><header class="top"><div><small>AEROHOST ARCADE ENGINE · 2D</small><h1 id="game-title">FIELD ADVENTURE</h1><p id="prompt-line">${escapeHtml(prompt)}</p></div><div class="stats"><span>SCORE <b id="score">0</b></span><span>PROGRESS <b id="progress">0 / 5</b></span><span>LEVEL <b id="level">1</b></span></div></header>
+<section class="bar"><div><b id="objective">OBJECTIVE</b><small id="mission">Explore the world and complete your mission.</small></div><div class="actions"><button id="pause">Ⅱ PAUSE</button><button id="restart">↻ RESTART</button></div></section>
+<div class="game-wrap"><canvas id="game" aria-label="Playable two-dimensional adventure game"></canvas><div class="toast" id="toast" aria-live="polite"></div><div class="complete" id="complete" hidden><div class="complete-card"><small>MISSION COMPLETE</small><h2 id="complete-title">Great work!</h2><p id="complete-copy">You completed the adventure.</p><button id="play-again">PLAY AGAIN</button></div></div></div>
+<footer><span id="controls">WASD / ARROWS MOVE · E INTERACT · SHIFT BOOST</span><span>LOCAL GAME · NO AI TOKENS</span></footer>
+<div class="mobile-controls"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="mobile-action">ACTION</button></div>
+</main><script>window.AEROHOST_BUILD_SPEC=${spec};</script><script src="script.js"></script></body></html>`;
+  const css = `*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px;background:linear-gradient(145deg,#d8f2ff,#f5fcff 55%,#c9eee2);font-family:system-ui,sans-serif;color:#173f59}.shell{max-width:1120px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 4px 18px}.top small,.complete-card small{font-size:10px;font-weight:900;letter-spacing:2px;color:#168bb5}.top h1{font-size:clamp(25px,4vw,40px);margin:5px 0}.top p{margin:0;color:#67879a;font-size:12px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stats span{min-width:75px;padding:10px 12px;background:#ffffffb8;border:1px solid #fff;border-radius:12px;color:#6a8798;font-size:9px;font-weight:800}.stats b{display:block;margin-top:3px;color:#087eaa;font-size:19px}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 10px;padding:12px 15px;background:#ffffffc9;border:1px solid white;border-radius:13px}.bar b,.bar small{display:block}.bar b{font-size:12px;color:#1c678b}.bar small{margin-top:4px;color:#718d9d;font-size:10px}.actions{display:flex;gap:7px}button{border:0;border-radius:9px;padding:10px 13px;background:#168abd;color:white;font-weight:800;font-size:10px;cursor:pointer}button:hover{filter:brightness(1.06)}.game-wrap{position:relative;overflow:hidden;border:5px solid white;border-radius:17px;background:#9cdbef;box-shadow:0 12px 34px #287c9b22}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}.toast{position:absolute;left:50%;top:15px;transform:translate(-50%,-8px);padding:9px 13px;border-radius:30px;background:#123c56eF;color:white;font-size:11px;font-weight:750;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.complete{position:absolute;inset:0;display:grid;place-items:center;background:#0b263b99;backdrop-filter:blur(5px)}.complete[hidden]{display:none}.complete-card{width:min(360px,90%);padding:25px;text-align:center;border:1px solid white;border-radius:18px;background:#f7fdff;box-shadow:0 20px 60px #05283a55}.complete-card h2{margin:9px 0;color:#164d6b}.complete-card p{color:#66879a;font-size:12px;line-height:1.6}footer{display:flex;justify-content:space-between;gap:10px;padding:12px 3px;color:#6d8fa3;font-size:9px;font-weight:800;letter-spacing:.5px}.mobile-controls{display:none;justify-content:space-between;align-items:center;padding-top:10px}.mobile-controls>div{display:flex;gap:7px}.mobile-controls button{min-width:43px;min-height:40px;font-size:13px;touch-action:none}@media(max-width:720px){body{padding:9px}.top{align-items:flex-start;flex-direction:column}.stats{width:100%}.stats span{flex:1}.bar{align-items:flex-start}.mobile-controls{display:flex}.game-wrap canvas{aspect-ratio:4/3}footer{font-size:8px}.top p{max-width:100%}}`;
+  const script = `(() => {
+"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
+const spec=window.AEROHOST_BUILD_SPEC||{},activity=String(spec.activity||"exploration").toLowerCase(),role=String(spec.character||"adventurer"),setting=String(spec.setting||"world"),icon=({seagull:"🐦",bird:"🐦",dragon:"🐉",fox:"🦊",cat:"🐱",dog:"🐶",astronaut:"🧑‍🚀",robot:"🤖","toy robot":"🤖",farmer:"🧑‍🌾",driver:"🚌","mail carrier":"📮",chef:"🧑‍🍳",server:"🧑‍🍳"}[role]||"🧑");
+const mode=activity==="delivery"?"delivery":activity==="flight"?"flight":activity==="driving"?"driving":activity==="swimming"?"swimming":activity==="collecting"?"collect":"explore";
+const W=1600,H=1000,keys=Object.create(null),player={x:150,y:500,vx:0,vy:0,a:0,r:19},world=[],particles=[];
+let score=0,progress=0,level=1,paused=false,done=false,carrying=false,toastTimer=0,last=0,cam={x:0,y:0},audio=null;
+const goal=mode==="delivery"?3:mode==="flight"?7:mode==="driving"?5:mode==="collect"?9:6;
+const palette=setting.includes("space")?{sky:"#172c50",ground:"#263d60",path:"#405c79",accent:"#8af3df"}:setting.includes("ocean")||mode==="swimming"?{sky:"#65c9df",ground:"#198ca5",path:"#43b8c4",accent:"#d8fff0"}:{sky:"#8ed7f1",ground:"#72c78b",path:"#d7c28c",accent:"#fff0a8"};
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.6),rect=canvas.getBoundingClientRect();canvas.width=Math.max(640,Math.round(rect.width*dpr));canvas.height=Math.max(360,Math.round(rect.height*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+function say(msg){$("toast").textContent=msg;$("toast").classList.add("show");toastTimer=2.2}
+function hud(){$("score").textContent=score;$("progress").textContent=progress+" / "+goal;$("level").textContent=level}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function add(kind,x,y,label){world.push({kind,x,y,label,active:true,phase:Math.random()*6})}
+function resetWorld(){
+ world.length=0;particles.length=0;score=0;progress=0;level=1;carrying=false;done=false;paused=false;player.x=150;player.y=500;player.vx=0;player.vy=0;player.a=0;
+ if(mode==="delivery"){add("hub",150,500,"POST OFFICE");for(let i=0;i<goal;i++)add("house",360+(i%3)*390,230+Math.floor(i/3)*480,"DELIVERY "+(i+1))}
+ else if(mode==="flight"){for(let i=0;i<goal;i++)add("ring",300+(i%3)*430,180+Math.floor(i/3)*290,"SKY RING "+(i+1));for(let i=0;i<9;i++)add("cloud",220+(i*173)%1320,100+(i*227)%800,"CLOUD")}
+ else if(mode==="driving"){for(let i=0;i<goal;i++)add("checkpoint",300+i*245,260+(i%2)*470,"STOP "+(i+1));for(let i=0;i<12;i++)add("cone",180+(i*113)%1350,130+(i*197)%760,"ROAD CONE")}
+ else {for(let i=0;i<goal;i++)add(mode==="swimming"?"pearl":"gem",260+(i%3)*430,180+Math.floor(i/3)*280,(mode==="swimming"?"PEARL ":"DISCOVERY ")+(i+1));for(let i=0;i<13;i++)add("tree",100+(i*127)%1400,90+(i*191)%820,"TREE")}
+ $("complete").hidden=true;$("pause").textContent="Ⅱ PAUSE";$("objective").textContent=mode==="delivery"?"DELIVER THE MAIL":mode==="flight"?"FLY THROUGH THE SKY RINGS":mode==="driving"?"COMPLETE THE ROUTE":mode==="collect"?"COLLECT THE TREASURES":mode==="swimming"?"FIND THE PEARLS":"EXPLORE AND DISCOVER";
+ $("mission").textContent=mode==="delivery"?"Pick up a letter at the post office, then deliver it to the glowing house.":mode==="flight"?"Fly through every glowing ring. Avoid drifting clouds.":mode==="driving"?"Drive to each route checkpoint. Steer carefully around road cones.":mode==="collect"?"Find the glowing treasures scattered around the world.":mode==="swimming"?"Swim through the reef and collect every pearl.":"Explore the area and discover every glowing landmark.";hud()
+}
+function nearest(){let best=null,bd=65;for(const o of world){if(!o.active)continue;const d=dist(player,o);if(d<bd){bd=d;best=o}}return best}
+function finish(){done=true;$("complete").hidden=false;$("complete-title").textContent=mode==="delivery"?"All mail delivered!":"Adventure complete!";$("complete-copy").textContent="You finished the mission with "+score+" points. Nice work, "+role+"!";say("MISSION COMPLETE")}
+function interact(){if(done||paused)return;const o=nearest();if(mode==="delivery"){if(!carrying&&o?.kind==="hub"){carrying=true;say("Letter picked up! Find the glowing house.");$("mission").textContent="Deliver the letter to the glowing house."}else if(carrying&&o?.kind==="house"){o.active=false;carrying=false;progress++;score+=100;say("Delivery complete! +100 points");if(progress>=goal)finish();else $("mission").textContent="Return to the post office for the next letter."}else if(!o)say("Move closer to the post office or destination.");else say(carrying?"Find the glowing delivery address.":"Pick up your next letter at the post office.");}
+else if(mode==="explore"&&o&&o.kind!=="tree"){o.active=false;progress++;score+=75;say("Discovery recorded! +75 points");if(progress>=goal)finish()}else if(mode==="explore")say("Explore closer to a glowing landmark.");}
+function burst(x,y,color){for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*170,vy:(Math.random()-.5)*170,life:.65,color})}
+function update(dt){
+ if(paused||done)return;const up=keys.w||keys.arrowup,down=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright,boost=keys.shift;
+ if(mode==="driving"){if(up)player.vx+=Math.cos(player.a)*310*dt;if(down)player.vx-=Math.cos(player.a)*190*dt;if(left)player.a-=2.3*dt*(Math.abs(player.vx)>.2?1:.35);if(right)player.a+=2.3*dt*(Math.abs(player.vx)>.2?1:.35);player.vx*=Math.pow(.985,dt*60);player.vx=Math.max(-190,Math.min(350,player.vx));player.x+=Math.cos(player.a)*player.vx*dt;player.y+=Math.sin(player.a)*player.vx*dt;}
+ else {let speed=mode==="flight"?boost?390:265:mode==="swimming"?190:235;let dx=(right?1:0)-(left?1:0),dy=(down?1:0)-(up?1:0),len=Math.hypot(dx,dy)||1;player.vx=dx/len*speed;player.vy=dy/len*speed;player.x+=player.vx*dt;player.y+=player.vy*dt;}
+ player.x=Math.max(28,Math.min(W-28,player.x));player.y=Math.max(28,Math.min(H-28,player.y));
+ for(const o of world){if(!o.active)continue;const d=dist(player,o);if((mode==="flight"&&o.kind==="ring"&&d<38)||(mode==="driving"&&o.kind==="checkpoint"&&d<54)||((mode==="collect"||mode==="swimming")&&(o.kind==="gem"||o.kind==="pearl")&&d<38)){o.active=false;progress++;score+=mode==="driving"?120:100;burst(o.x,o.y,palette.accent);say(mode==="driving"?"Checkpoint reached! +120":"Collected! +100");if(progress>=goal)finish();}}
+ if(mode==="flight"){for(const o of world){if(o.active&&o.kind==="cloud"&&dist(player,o)<42){player.x-=player.vx*dt*.75;player.y-=player.vy*dt*.75;score=Math.max(0,score-1)}}}
+ if(mode==="driving"){for(const o of world){if(o.active&&o.kind==="cone"&&dist(player,o)<34){o.active=false;player.vx*=.45;say("Careful! You bumped a road cone.");}}}
+ if(mode==="delivery"&&carrying){const target=world.find(o=>o.active&&o.kind==="house");if(target&&dist(player,target)<34){target.glow=true}}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
+ cam.x=Math.max(0,Math.min(W-canvas.width*W/canvas.width,player.x-W/2));cam.y=Math.max(0,Math.min(H-canvas.height*H/canvas.height,player.y-H/2));
+}
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function drawWorld(){
+ ctx.fillStyle=palette.sky;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(-cam.x,-cam.y);
+ ctx.fillStyle=palette.ground;ctx.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=80)for(let y=0;y<H;y+=80){ctx.fillStyle=(x/80+y/80)%2?"#ffffff0b":"#0b47600b";ctx.fillRect(x,y,78,78)}
+ ctx.fillStyle=palette.path;ctx.globalAlpha=.7;ctx.fillRect(0,455,W,90);ctx.fillRect(730,0,90,H);ctx.globalAlpha=1;
+ for(const o of world){if(!o.active)continue;const pulse=1+Math.sin(performance.now()/260+o.phase)*.09;ctx.save();ctx.translate(o.x,o.y);ctx.scale(pulse,pulse);
+ if(o.kind==="hub"){rounded(-40,-35,80,70,15,"#f7fbff");ctx.font="34px system-ui";ctx.textAlign="center";ctx.fillText("📮",0,12)}
+ else if(o.kind==="house"){rounded(-33,-26,66,55,9,o.glow?"#fff1a5":"#fff");ctx.fillStyle="#d9785c";ctx.beginPath();ctx.moveTo(-42,-22);ctx.lineTo(0,-58);ctx.lineTo(42,-22);ctx.fill();ctx.fillStyle="#8bc9e8";ctx.fillRect(-8,0,16,29)}
+ else if(o.kind==="ring"){ctx.strokeStyle="#fff4a0";ctx.lineWidth=10;ctx.shadowColor="#fff0a0";ctx.shadowBlur=22;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke()}
+ else if(o.kind==="checkpoint"){ctx.fillStyle="#fff1a2";ctx.shadowColor="#fff1a2";ctx.shadowBlur=20;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#267ba0";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.fillText("✓",0,5)}
+ else if(o.kind==="gem"||o.kind==="pearl"){ctx.fillStyle=o.kind==="pearl"?"#f8ffff":"#9cfff0";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(20,0);ctx.lineTo(0,24);ctx.lineTo(-20,0);ctx.closePath();ctx.fill()}
+ else if(o.kind==="cloud"){ctx.fillStyle="#ffffffc9";ctx.beginPath();ctx.arc(-15,0,18,0,7);ctx.arc(5,-10,23,0,7);ctx.arc(25,2,16,0,7);ctx.fill()}
+ else if(o.kind==="cone"){ctx.fillStyle="#ffad62";ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(15,18);ctx.lineTo(-15,18);ctx.fill()}
+ else if(o.kind==="tree"){ctx.fillStyle="#287c58";ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();ctx.fillStyle="#5bbf80";ctx.beginPath();ctx.arc(-9,-8,13,0,7);ctx.fill()}
+ ctx.restore();if(o.label&&["hub","house","checkpoint"].includes(o.kind)){ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillStyle="#123e54";ctx.fillText(o.label,o.x,o.y+54)}}
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/.65);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.save();ctx.translate(player.x,player.y);if(mode==="driving"){ctx.rotate(player.a);rounded(-25,-14,50,28,8,"#ef8354");rounded(-12,-17,24,34,7,"#f6c98a");ctx.fillStyle="#163e54";ctx.fillRect(-17,-19,10,5);ctx.fillRect(8,-19,10,5);ctx.fillRect(-17,14,10,5);ctx.fillRect(8,14,10,5)}else{ctx.font="38px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="#143b55aa";ctx.shadowBlur=8;ctx.fillText(mode==="flight"?"🕊️":mode==="swimming"?"🐠":icon,0,0)}ctx.restore();
+ ctx.restore();
+}
+function render(){drawWorld();if(mode==="delivery"&&carrying){ctx.fillStyle="#fff";ctx.font="bold 14px system-ui";ctx.fillText("✉ LETTER IN BAG",22,34)}}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.032,(t-last)/1000||0);last=t;if(!paused&&!done)update(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$("toast").classList.remove("show")}render()}
+function togglePause(){if(done)return;paused=!paused;$("pause").textContent=paused?"▶ RESUME":"Ⅱ PAUSE";say(paused?"Paused":"Back to adventure")}
+function keyDown(e){const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true;if(k==="e"||k===" "){interact()}if(k==="escape")togglePause()}
+function keyUp(e){keys[e.key.toLowerCase()]=false}
+window.addEventListener("keydown",keyDown,{passive:false});window.addEventListener("keyup",keyUp);window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
+$("pause").addEventListener("click",togglePause);$("restart").addEventListener("click",()=>{resetWorld();say("New adventure started!")});$("play-again").addEventListener("click",()=>{resetWorld();say("Let's go again!")});$("mobile-action").addEventListener("click",interact);
+document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;const start=e=>{e.preventDefault();keys[k]=true},end=e=>{e.preventDefault();keys[k]=false};b.addEventListener("pointerdown",start);b.addEventListener("pointerup",end);b.addEventListener("pointerleave",end);b.addEventListener("pointercancel",end)});
+function resizeCanvas(){resize();render()}window.addEventListener("resize",resizeCanvas);resetWorld();resize();say("Your adventure is ready!");requestAnimationFrame(loop);
+})();`;
+  return {"index.html":html,"style.css":css,"script.js":script};
+}
+
   function generateExperience(name, prompt) {
     const c=interpretPrompt(prompt);
     const compiled=compileExperienceBlueprint(c);
@@ -882,6 +974,7 @@ update();
     c.builderInstructions=blueprint.builderInstructions;
     if (compiled.engine?.renderer === "generateSpaceExplorer") return generateSpaceExplorer(name, prompt, blueprint);
     if (compiled.engine?.renderer === "generateToyRobotRoom") return generateToyRobotRoom(name, prompt, blueprint);
+    if (compiled.engine?.renderer === "generateCanvasAdventure") return generateCanvasAdventure(name, prompt, blueprint);
     throw new Error("Unsupported experience: AeroHost does not have an implemented engine for this activity yet.");
     const title=escapeHtml(name);
     const cfg=JSON.stringify(c).replace(/</g,"\\u003c");
