@@ -303,42 +303,49 @@ update();
   }
 
 
-  // AeroHost Prompt Interpreter v1: local slot extraction with explicit provenance.
-  // No model, API, network request, or external dependency.
+  // AeroHost Prompt Interpreter v3: deterministic phrase and event-frame parser.
+  // Local-only: no model, API, network request, or external dependency.
   function interpretPrompt(prompt) {
     const raw = String(prompt || "").trim();
     const normalized = raw.normalize("NFKC").toLowerCase()
-      .replace(/[’']/g, "'").replace(/[^a-z0-9\s'-]/g, " ")
+      .replace(/[’']/g, "'")
+      .replace(/[^a-z0-9\s'-]/g, " ")
       .replace(/\s+/g, " ").trim();
-    const has = (pattern) => pattern.test(normalized);
+    const words = normalized.split(" ").filter(Boolean);
     const matchFirst = (patterns) => {
       for (const item of patterns) {
         const match = normalized.match(item.pattern);
-        if (match) return { value: item.value, evidence: match[0], index: match.index };
+        if (match) return { value:item.value, evidence:match[0], index:match.index, length:match[0].length };
       }
       return null;
     };
-    const roleMatch = matchFirst([
-      {pattern:/\btoy robot\b/,value:{name:"toy robot",icon:"🤖"}},
-      {pattern:/\b(seagull|sea gull|gull)\b/,value:{name:"seagull",icon:"🕊️"}},
-      {pattern:/\b(dragon|wyvern)\b/,value:{name:"dragon",icon:"🐉"}},
-      {pattern:/\b(fox|foxes)\b/,value:{name:"fox",icon:"🦊"}},
-      {pattern:/\b(cat|kitten|feline)\b/,value:{name:"cat",icon:"🐱"}},
-      {pattern:/\b(dog|puppy|canine)\b/,value:{name:"dog",icon:"🐶"}},
-      {pattern:/\b(eagle|owl|parrot|bird)\b/,value:{name:"bird",icon:"🐦"}},
-      {pattern:/\b(astronaut|space explorer)\b/,value:{name:"astronaut",icon:"🧑‍🚀"}},
-      {pattern:/\b(robot|android)\b/,value:{name:"robot",icon:"🤖"}},
-      {pattern:/\b(farmer|rancher|gardener)\b/,value:{name:"farmer",icon:"🧑‍🌾"}},
-      {pattern:/\b(bus driver|taxi driver|truck driver|driver)\b/,value:{name:"driver",icon:"🚌"}},
-      {pattern:/\b(mail carrier|postman|postwoman|mailman|postal worker)\b/,value:{name:"mail carrier",icon:"📮"}},
-      {pattern:/\b(chef|cook)\b/,value:{name:"chef",icon:"🧑‍🍳"}},
-      {pattern:/\b(cashier|shopkeeper|store clerk)\b/,value:{name:"cashier",icon:"🧑‍💼"}},
-      {pattern:/\b(waiter|waitress|server)\b/,value:{name:"server",icon:"🧑‍🍳"}}
-    ]);
-    const role = roleMatch?.value || {name:"player",icon:"🧑"};
-    const actionMatch = matchFirst([
+    const roles = [
+      {pattern:/\btoy robot\b/,name:"toy robot",icon:"🤖"},
+      {pattern:/\b(seagull|sea gull|gull)\b/,name:"seagull",icon:"🕊️"},
+      {pattern:/\b(dragon|wyvern)\b/,name:"dragon",icon:"🐉"},
+      {pattern:/\b(fox|foxes)\b/,name:"fox",icon:"🦊"},
+      {pattern:/\b(cat|kitten|feline)\b/,name:"cat",icon:"🐱"},
+      {pattern:/\b(dog|puppy|canine)\b/,name:"dog",icon:"🐶"},
+      {pattern:/\b(eagle|owl|parrot|bird)\b/,name:"bird",icon:"🐦"},
+      {pattern:/\b(astronaut|space explorer)\b/,name:"astronaut",icon:"🧑‍🚀"},
+      {pattern:/\b(robot|android)\b/,name:"robot",icon:"🤖"},
+      {pattern:/\b(farmer|rancher|gardener)\b/,name:"farmer",icon:"🧑‍🌾"},
+      {pattern:/\b(bus driver|taxi driver|truck driver|driver)\b/,name:"driver",icon:"🚌"},
+      {pattern:/\b(mail carrier|postman|postwoman|mailman|postal worker)\b/,name:"mail carrier",icon:"📮"},
+      {pattern:/\b(chef|cook)\b/,name:"chef",icon:"🧑‍🍳"},
+      {pattern:/\b(cashier|shopkeeper|store clerk)\b/,name:"cashier",icon:"🧑‍💼"},
+      {pattern:/\b(waiter|waitress|server)\b/,name:"server",icon:"🧑‍🍳"}
+    ];
+    const roleMatches = [];
+    for (const item of roles) {
+      const match = normalized.match(item.pattern);
+      if (match) roleMatches.push({name:item.name,icon:item.icon,evidence:match[0],index:match.index});
+    }
+    roleMatches.sort((a,b)=>a.index-b.index);
+    const actionPatterns = [
       {pattern:/\b(deliver(?:s|ed|ing)?|make deliveries)\b/,value:"delivery"},
       {pattern:/\b(fly|flies|flying|soar(?:s|ing)?|glid(?:e|es|ing))\b/,value:"flight"},
+      {pattern:/\b(swim|swims|swimming|swam)\b/,value:"swimming"},
       {pattern:/\b(bak(?:e|es|ed|ing))\b/,value:"baking"},
       {pattern:/\b(cook(?:s|ed|ing)?|prepar(?:e|es|ed|ing) food)\b/,value:"cooking"},
       {pattern:/\b(plant(?:s|ed|ing)?|harvest(?:s|ed|ing)?|farm(?:s|ed|ing)?)\b/,value:"farming"},
@@ -349,19 +356,57 @@ update();
       {pattern:/\b(manag(?:e|es|ed|ing)|operat(?:e|es|ed|ing))\b/,value:"management"},
       {pattern:/\b(explor(?:e|es|ed|ing)|ventur(?:e|es|ed|ing)|wander(?:s|ed|ing)?|discover(?:s|ed|ing)?)\b/,value:"exploration"},
       {pattern:/\b(run(?:s|ning)?|walk(?:s|ed|ing)?|jump(?:s|ed|ing)?)\b/,value:"movement"}
-    ]);
-    const negationPrefix = actionMatch ? normalized.slice(Math.max(0,actionMatch.index-18),actionMatch.index) : "";
-    const negated = !!actionMatch && /\b(not|never|don't|do not|without)\s+(?:\w+\s+){0,2}$/.test(negationPrefix);
-    const action = negated ? "unspecified" : (actionMatch?.value || "exploration");
-    const locationMatch = matchFirst([
-      {pattern:/\b(?:in|inside|around|through|across|within|at) (?:a |an |the )?([a-z0-9' -]{2,48}?)(?=\s+(?:while|where|with|and|but|that|who|which)|[,.!?]|$)/,value:null}
-    ]);
-    let location = locationMatch?.evidence?.replace(/^(in|inside|around|through|across|within|at)\s+/,"").replace(/^(a|an|the)\s+/,"").trim() || "";
-    if (location.length > 48) location = location.split(" ").slice(0,5).join(" ");
-    const actionTail = actionMatch ? normalized.slice(actionMatch.index + actionMatch.evidence.length) : "";
-    const objectMatch = actionMatch && !/^\s+(?:in|inside|around|through|across|within|at)\b/.test(actionTail)
-      ? actionTail.match(/^\s+(?:the |a |an )?([a-z][a-z' -]{1,35}?)(?=\s+(?:in|inside|around|at|with|for|while|and|but)|[,.!?]|$)/) : null;
-    const object = objectMatch?.[1]?.trim() || "";
+    ];
+    const actionMatches = [];
+    for (const item of actionPatterns) {
+      const match = normalized.match(item.pattern);
+      if (match) actionMatches.push({value:item.value,evidence:match[0],index:match.index,length:match[0].length});
+    }
+    actionMatches.sort((a,b)=>a.index-b.index);
+    const negationBefore = (index) => {
+      const prefix = normalized.slice(Math.max(0,index-42),index);
+      return /\b(?:not|never|don't|do not|doesn't|does not|without|cannot|can't)\s+(?:(?:really|actually|currently|ever)\s+)?(?:\w+(?:\s+|$)){0,2}$/.test(prefix);
+    };
+    const activeActions = actionMatches.filter(item=>!negationBefore(item.index));
+    const primaryAction = activeActions[0] || null;
+    const negatedActions = actionMatches.filter(item=>negationBefore(item.index));
+    const action = primaryAction?.value || (negatedActions.length ? "unspecified" : "unspecified");
+    const actionIndex = primaryAction?.index ?? -1;
+
+    const actorMatch = roleMatches.find(item =>
+      actionIndex < 0 || item.index < actionIndex
+    ) || null;
+    const recipientMatch = roleMatches.find(item =>
+      primaryAction && item.index > actionIndex &&
+      /\b(?:to|for|toward|towards)\s+(?:a|an|the)?\s*$/.test(normalized.slice(Math.max(0,item.index-24),item.index))
+    ) || null;
+    const role = actorMatch
+      ? {name:actorMatch.name,icon:actorMatch.icon}
+      : {name:"player",icon:"🧑"};
+
+    const locationPatterns = [
+      /\b(?:inside|within|around|through|across|in|at)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)|[,.!?]|$)/,
+      /\b(?:inside|within|around|through|across|in|at)\s+([a-z][a-z0-9' -]{1,42}?)(?=\s+(?:while|where|with|and|but|that|who|which|to|for)|[,.!?]|$)/
+    ];
+    let locationMatch = null;
+    for (const pattern of locationPatterns) {
+      const match = normalized.match(pattern);
+      if (match) {
+        locationMatch = {value:match[1].trim(),evidence:match[0],index:match.index};
+        break;
+      }
+    }
+    const destinationMatch = primaryAction
+      ? normalized.match(/\b(?:to|toward|towards)\s+(?:a|an|the)\s+([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:while|where|with|and|but)|[,.!?]|$)/)
+      : null;
+    let object = "";
+    if (primaryAction) {
+      const tail = normalized.slice(primaryAction.index + primaryAction.length);
+      const objectMatch = tail.match(/^\s+(?:the |a |an )?([a-z][a-z0-9' -]{1,35}?)(?=\s+(?:in|inside|around|at|to|toward|towards|with|for|while|and|but)|[,.!?]|$)/);
+      if (objectMatch && !/^(?:in|inside|around|at|to|toward|towards)\b/.test(objectMatch[1])) object = objectMatch[1].trim();
+    }
+    if (recipientMatch && object === recipientMatch.name) object = "";
+
     const moodMatch = matchFirst([
       {pattern:/\b(cozy|cosy|warm|sleepy|calm|serene)\b/,value:"cozy"},
       {pattern:/\b(chaotic|wild|crazy|energetic)\b/,value:"energetic"},
@@ -381,29 +426,53 @@ update();
       {pattern:/\b(third[- ]person)\b/,value:"third-person"}
     ]);
     const features = ["gallery","guestbook","music player","timer","shop","journal","inventory","map","leaderboard"]
-      .filter(word => normalized.includes(word));
-    const websiteIntent = has(/\b(website|web site|landing page|portfolio|homepage|blog|online store)\b/);
-    const gameIntent = has(/\b(game|gaming|platformer|simulator|simulation|playable|gameplay)\b/) ||
-      (!!roleMatch && !!actionMatch && !websiteIntent) ||
-      has(/\b(i am|i'm|im|play as|pretend to be|act as)\b/);
-    const intent = websiteIntent && !has(/\b(game|playable|platformer|simulator)\b/) ? "website" :
-      gameIntent ? "interactive_experience" : "website";
+      .filter(word=>normalized.includes(word));
+    const websiteIntent = /\b(website|web site|landing page|portfolio|homepage|blog|online store)\b/.test(normalized);
+    const explicitGameIntent = /\b(game|gaming|platformer|simulator|simulation|playable|gameplay|interactive game)\b/.test(normalized);
+    const roleAsPlayer = !!actorMatch && /\b(i am|i'm|im|play as|pretend to be|act as|you are|become)\b/.test(normalized);
+    const intent = websiteIntent && !explicitGameIntent ? "website" :
+      explicitGameIntent || roleAsPlayer || (!!primaryAction && !!actorMatch) ? "interactive_experience" : "website";
+
+    const engineByAction = {
+      delivery:"delivery",flight:"flight",baking:"bake",cooking:"cook",farming:"farm",
+      driving:"drive",building:"build",collecting:"collecting",serving:"serve",
+      management:"manage",exploration:"explore",movement:"movement"
+    };
+    const engine = engineByAction[action] || "explore";
+    const source = (match, fallback) => match ? "explicit" : fallback;
+    const eventFrames = (primaryAction ? [{
+      actor:role.name,
+      action:primaryAction.value,
+      object:object || "unspecified",
+      recipient:recipientMatch?.name || "unspecified",
+      destination:destinationMatch?.[1]?.trim() || "unspecified",
+      negated:false,
+      evidence:primaryAction.evidence
+    }] : []).concat(negatedActions.map(item=>({
+      actor:role.name,action:item.value,object:"unspecified",recipient:"unspecified",
+      destination:"unspecified",negated:true,evidence:item.evidence
+    })));
     const slots = {
-      subject:{value:role.name,source:roleMatch?"explicit":"unknown",evidence:roleMatch?.evidence || "No clear character phrase found"},
-      action:{value:action,source:negated?"negated":actionMatch?"explicit":"suggested",evidence:actionMatch?.evidence || "No clear activity phrase found"},
+      subject:{value:role.name,source:source(actorMatch,"unknown"),evidence:actorMatch?.evidence || "No clear player character found"},
+      action:{value:action,source:primaryAction?"explicit":negatedActions.length?"negated":"unknown",evidence:primaryAction?.evidence || negatedActions[0]?.evidence || "No clear activity phrase found"},
       object:{value:object || "unspecified",source:object?"explicit":"unknown",evidence:object || "No clear action object found"},
-      location:{value:location || "unspecified",source:location?"explicit":"unknown",evidence:locationMatch?.evidence || "No location phrase found"},
+      recipient:{value:recipientMatch?.name || "unspecified",source:recipientMatch?"explicit":"unknown",evidence:recipientMatch?.evidence || "No clear recipient found"},
+      destination:{value:destinationMatch?.[1]?.trim() || "unspecified",source:destinationMatch?"explicit":"unknown",evidence:destinationMatch?.[0] || "No clear destination found"},
+      location:{value:locationMatch?.value || "unspecified",source:locationMatch?"explicit":"unknown",evidence:locationMatch?.evidence || "No clear location phrase found"},
       mood:{value:moodMatch?.value || "neutral",source:moodMatch?"explicit":"default",evidence:moodMatch?.evidence || "No mood word found"},
       features
     };
-    const engine = action==="baking"?"bake":action==="cooking"?"cook":action==="delivery"?"delivery":action==="flight"?"flight":
-      action==="collecting"?"collect":action==="farming"?"farm":action==="serving"?"serve":
-      action==="building"?"build":action==="management"?"manage":"explore";
     return {
-      raw,normalized,intent,role,activity:{name:engine,label:action},object:{name:object||"items",icon:"✨"},
-      setting:location?{name:location,icon:"📍"}:{name:"world",icon:"🌤️"},
-      slots,dimension:dimensionMatch?.value||"undetermined",
-      perspective:perspectiveMatch?.value||"undetermined",negated,engine
+      raw,normalized,intent,
+      role,activity:{name:engine,label:action},
+      object:{name:object || "items",icon:"✨"},
+      setting:locationMatch?{name:locationMatch.value,icon:"📍"}:{name:"world",icon:"🌤️"},
+      slots,eventFrames,
+      dimension:dimensionMatch?.value || "undetermined",
+      perspective:perspectiveMatch?.value || "undetermined",
+      negated:!primaryAction && negatedActions.length>0,
+      engine,
+      parser:{version:"3.0.0",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
     };
   }
 
