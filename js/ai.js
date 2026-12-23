@@ -303,62 +303,160 @@ update();
   }
 
 
-  // Prompt Interpreter + Parametric Experience Engine.
-  // It extracts a role, activity, object and setting, then configures a reusable
-  // interactive experience. This is local deterministic NLP-lite, not an LLM.
-  // Lightweight Prompt Interpreter v2: deterministic NLP-lite, no model or network.
+  // AeroHost Prompt Interpreter v1: local slot extraction with explicit provenance.
+  // No model, API, network request, or external dependency.
   function interpretPrompt(prompt) {
-    const raw=String(prompt||"").trim();
-    const p=raw.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ");
-    const pick=(rules,fallback)=>{for(const r of rules)if(r[0].test(p))return r[1];return fallback};
-    const role=pick([
-      [/\b(seagull|sea gull|gull|seabird)\b/,{name:"seagull",icon:"🕊️"}],[/\b(dragon|wyvern)\b/,{name:"dragon",icon:"🐉"}],
-      [/\b(cat|kitten|feline)\b/,{name:"cat",icon:"🐱"}],[/\b(dog|puppy|canine)\b/,{name:"dog",icon:"🐶"}],
-      [/\b(eagle|owl|parrot|bird)\b/,{name:"bird",icon:"🐦"}],[/\b(astronaut|space explorer)\b/,{name:"astronaut",icon:"🧑‍🚀"}],
-      [/\b(robot|android)\b/,{name:"robot",icon:"🤖"}],[/\b(farmer|rancher|gardener)\b/,{name:"farmer",icon:"🧑‍🌾"}],
-      [/\b(bus driver|taxi driver|truck driver|driver)\b/,{name:"driver",icon:"🚌"}],
-      [/\b(fisher|fisherman|fisherwoman|fisherperson)\b/,{name:"fisher",icon:"🎣"}],
-      [/\b(mail carrier|postman|postwoman|mailman|postal worker)\b/,{name:"mail carrier",icon:"📮"}],
-      [/\b(chef|cook)\b/,{name:"chef",icon:"🧑‍🍳"}],[/\b(cashier|shopkeeper|store clerk)\b/,{name:"cashier",icon:"🧑‍💼"}],
-      [/\b(waiter|waitress|server)\b/,{name:"server",icon:"🧑‍🍳"}]
-    ],{name:"player",icon:"🧑"});
-    const activity=pick([
-      [/\b(deliver|delivery|delivering|deliveries|mail|post office|letters?|parcels?|packages?)\b/,{name:"delivery",label:"Deliver"}],
-      [/\b(fly|flying|soar|glide|take off|airborne)\b/,{name:"flight",label:"Fly"}],
-      [/\b(catch|collect|gather|pick up|fishing|fish|forage)\b/,{name:"collect",label:"Collect"}],
-      [/\b(explore|exploring|discover|adventure|walk around|wander)\b/,{name:"explore",label:"Explore"}],
-      [/\b(drive|driving|bus|passengers?|transport|ride|route)\b/,{name:"drive",label:"Drive"}],
-      [/\b(grow|farm|plant|harvest|crops?|water plants)\b/,{name:"farm",label:"Grow"}],
-      [/\b(serve|serving|customers?|orders?|restaurant|mcdonald|fast food)\b/,{name:"serve",label:"Serve"}],
-      [/\b(build|construct|spawn|drag|place|shapes?|design)\b/,{name:"build",label:"Build"}],
-      [/\b(manage|run|operate|station|business)\b/,{name:"manage",label:"Manage"}]
-    ],{name:"explore",label:"Explore"});
-    const object=pick([
-      [/\b(mail|letter|parcel|package)\b/,{name:"mail",icon:"✉️"}],[/\b(pizza)\b/,{name:"pizza",icon:"🍕"}],
-      [/\b(burger|hamburger)\b/,{name:"burger",icon:"🍔"}],[/\b(fish|fishing)\b/,{name:"fish",icon:"🐟"}],
-      [/\b(star|stars)\b/,{name:"stars",icon:"⭐"}],[/\b(coin|coins|money|cash)\b/,{name:"coins",icon:"🪙"}],
-      [/\b(crop|wheat|vegetables)\b/,{name:"crops",icon:"🌾"}],[/\b(passenger|people|customer)\b/,{name:"people",icon:"🧍"}],
-      [/\b(shape|cube|sphere|pyramid|object)\b/,{name:"shapes",icon:"🔷"}]
-    ],{name:"items",icon:"✨"});
-    let setting=pick([
-      [/\b(ocean|sea|beach|island|coast)\b/,{name:"ocean",icon:"🌊"}],[/\b(space|planet|galaxy|moon|mars|orbit)\b/,{name:"space",icon:"🌌"}],
-      [/\b(forest|woods|jungle)\b/,{name:"forest",icon:"🌲"}],[/\b(city|town|street|house|houses|neighborhood)\b/,{name:"town",icon:"🏘️"}],
-      [/\b(farm|field|garden)\b/,{name:"farm",icon:"🌻"}],[/\b(restaurant|kitchen|mcdonald|burger shop|fast food)\b/,{name:"restaurant",icon:"🍟"}]
-    ],{name:"world",icon:"🌤️"});
-    if(role.name==="seagull"||activity.name==="flight")setting={name:"ocean",icon:"🌊"};
-    if(role.name==="astronaut")setting={name:"space",icon:"🌌"};
-    if(activity.name==="serve"||role.name==="chef"||role.name==="server")setting={name:"restaurant",icon:"🍟"};
-    if(activity.name==="farm"||role.name==="farmer")setting={name:"farm",icon:"🌻"};
-    let engine="interactive_scene";
-    if(["delivery","flight","drive"].includes(activity.name))engine="sky_delivery";
-    else if(activity.name==="collect")engine="click_catcher";
-    const roleFound=role.name!=="player";
-    const actionFound=activity.name!=="explore"||/\b(explore|exploring|discover|adventure|wander)\b/.test(p);
-    const intent=/\b(game|simulator|simulation|roleplay|role play|play as|pretend to be|i am|im|you are|become|act as)\b/.test(p)||
-      (roleFound&&actionFound)||
-      (/\b(deliver|delivery|fly|flying|soar|glide|catch|collect|gather|explore|exploring|discover|drive|driving|grow|harvest|serve|serving|build|spawn|drag|manage|operate)\b/.test(p)&&/\b(game|play|player|customers?|orders?|mail|crops?|shapes?)\b/.test(p));
-    return {engine,role,activity,object,setting,raw,intent:intent?"interactive_experience":"website"};
+    const raw = String(prompt || "").trim();
+    const normalized = raw.normalize("NFKC").toLowerCase()
+      .replace(/[’']/g, "'").replace(/[^a-z0-9\s'-]/g, " ")
+      .replace(/\s+/g, " ").trim();
+    const has = (pattern) => pattern.test(normalized);
+    const matchFirst = (patterns) => {
+      for (const item of patterns) {
+        const match = normalized.match(item.pattern);
+        if (match) return { value: item.value, evidence: match[0], index: match.index };
+      }
+      return null;
+    };
+    const roleMatch = matchFirst([
+      {pattern:/\btoy robot\b/,value:{name:"toy robot",icon:"🤖"}},
+      {pattern:/\b(seagull|sea gull|gull)\b/,value:{name:"seagull",icon:"🕊️"}},
+      {pattern:/\b(dragon|wyvern)\b/,value:{name:"dragon",icon:"🐉"}},
+      {pattern:/\b(fox|foxes)\b/,value:{name:"fox",icon:"🦊"}},
+      {pattern:/\b(cat|kitten|feline)\b/,value:{name:"cat",icon:"🐱"}},
+      {pattern:/\b(dog|puppy|canine)\b/,value:{name:"dog",icon:"🐶"}},
+      {pattern:/\b(eagle|owl|parrot|bird)\b/,value:{name:"bird",icon:"🐦"}},
+      {pattern:/\b(astronaut|space explorer)\b/,value:{name:"astronaut",icon:"🧑‍🚀"}},
+      {pattern:/\b(robot|android)\b/,value:{name:"robot",icon:"🤖"}},
+      {pattern:/\b(farmer|rancher|gardener)\b/,value:{name:"farmer",icon:"🧑‍🌾"}},
+      {pattern:/\b(bus driver|taxi driver|truck driver|driver)\b/,value:{name:"driver",icon:"🚌"}},
+      {pattern:/\b(mail carrier|postman|postwoman|mailman|postal worker)\b/,value:{name:"mail carrier",icon:"📮"}},
+      {pattern:/\b(chef|cook)\b/,value:{name:"chef",icon:"🧑‍🍳"}},
+      {pattern:/\b(cashier|shopkeeper|store clerk)\b/,value:{name:"cashier",icon:"🧑‍💼"}},
+      {pattern:/\b(waiter|waitress|server)\b/,value:{name:"server",icon:"🧑‍🍳"}}
+    ]);
+    const role = roleMatch?.value || {name:"player",icon:"🧑"};
+    const actionMatch = matchFirst([
+      {pattern:/\b(deliver(?:s|ed|ing)?|make deliveries)\b/,value:"delivery"},
+      {pattern:/\b(fly|flies|flying|soar(?:s|ing)?|glid(?:e|es|ing))\b/,value:"flight"},
+      {pattern:/\b(bak(?:e|es|ed|ing))\b/,value:"baking"},
+      {pattern:/\b(cook(?:s|ed|ing)?|prepar(?:e|es|ed|ing) food)\b/,value:"cooking"},
+      {pattern:/\b(plant(?:s|ed|ing)?|harvest(?:s|ed|ing)?|farm(?:s|ed|ing)?)\b/,value:"farming"},
+      {pattern:/\b(driv(?:e|es|en|ing)|steer(?:s|ed|ing)?)\b/,value:"driving"},
+      {pattern:/\b(build(?:s|ing)?|construct(?:s|ed|ing)?|spawn(?:s|ed|ing)?|craft(?:s|ed|ing)?)\b/,value:"building"},
+      {pattern:/\b(collect(?:s|ed|ing)?|gather(?:s|ed|ing)?|pick(?:s|ed|ing)? up)\b/,value:"collecting"},
+      {pattern:/\b(serve(?:s|d|ing)?|help(?:s|ed|ing)? customers)\b/,value:"serving"},
+      {pattern:/\b(manag(?:e|es|ed|ing)|operat(?:e|es|ed|ing))\b/,value:"management"},
+      {pattern:/\b(explor(?:e|es|ed|ing)|ventur(?:e|es|ed|ing)|wander(?:s|ed|ing)?|discover(?:s|ed|ing)?)\b/,value:"exploration"},
+      {pattern:/\b(run(?:s|ning)?|walk(?:s|ed|ing)?|jump(?:s|ed|ing)?)\b/,value:"movement"}
+    ]);
+    const negationPrefix = actionMatch ? normalized.slice(Math.max(0,actionMatch.index-18),actionMatch.index) : "";
+    const negated = !!actionMatch && /\b(not|never|don't|do not|without)\s+(?:\w+\s+){0,2}$/.test(negationPrefix);
+    const action = negated ? "unspecified" : (actionMatch?.value || "exploration");
+    const locationMatch = matchFirst([
+      {pattern:/\b(?:in|inside|around|through|across|within|at) (?:a |an |the )?([a-z0-9 -]{2,48}?)(?=\s+(?:while|where|with|and|but|that|who|which)|[,.!?]|$)/,value:null}
+    ]);
+    let location = locationMatch?.evidence?.replace(/^(in|inside|around|through|across|within|at)\s+/,"").replace(/^(a|an|the)\s+/,"").trim() || "";
+    if (location.length > 48) location = location.split(" ").slice(0,5).join(" ");
+    const objectMatch = actionMatch ? normalized.slice(actionMatch.index + actionMatch.evidence.length)
+      .match(/^\s+(?:the |a |an )?([a-z][a-z -]{1,35}?)(?=\s+(?:in|inside|around|at|with|for|while|and|but)|[,.!?]|$)/) : null;
+    const object = objectMatch?.[1]?.trim() || "";
+    const moodMatch = matchFirst([
+      {pattern:/\b(cozy|cosy|warm|sleepy|calm|serene)\b/,value:"cozy"},
+      {pattern:/\b(chaotic|wild|crazy|energetic)\b/,value:"energetic"},
+      {pattern:/\b(dreamy|magical|whimsical)\b/,value:"dreamy"},
+      {pattern:/\b(retro|pixel|vintage|nostalgic)\b/,value:"retro"},
+      {pattern:/\b(spooky|scary|eerie|haunted)\b/,value:"spooky"},
+      {pattern:/\b(dark|moody)\b/,value:"dark"}
+    ]);
+    const dimensionMatch = matchFirst([
+      {pattern:/\b(2d|two dimensional|two-dimensional)\b/,value:"2D"},
+      {pattern:/\b(3d|three dimensional|three-dimensional)\b/,value:"3D"}
+    ]);
+    const perspectiveMatch = matchFirst([
+      {pattern:/\b(top[- ]down|overhead)\b/,value:"top-down"},
+      {pattern:/\b(side[- ]view|side scrolling|side-scrolling)\b/,value:"side-view"},
+      {pattern:/\b(first[- ]person)\b/,value:"first-person"},
+      {pattern:/\b(third[- ]person)\b/,value:"third-person"}
+    ]);
+    const features = ["gallery","guestbook","music player","timer","shop","journal","inventory","map","leaderboard"]
+      .filter(word => normalized.includes(word));
+    const websiteIntent = has(/\b(website|web site|landing page|portfolio|homepage|blog|online store)\b/);
+    const gameIntent = has(/\b(game|gaming|platformer|simulator|simulation|playable|gameplay)\b/) ||
+      (!!roleMatch && !!actionMatch && !websiteIntent) ||
+      has(/\b(i am|i'm|im|play as|pretend to be|act as)\b/);
+    const intent = websiteIntent && !has(/\b(game|playable|platformer|simulator)\b/) ? "website" :
+      gameIntent ? "interactive_experience" : "website";
+    const slots = {
+      subject:{value:role.name,source:roleMatch?"explicit":"unknown",evidence:roleMatch?.evidence || "No clear character phrase found"},
+      action:{value:action,source:negated?"negated":actionMatch?"explicit":"suggested",evidence:actionMatch?.evidence || "No clear activity phrase found"},
+      object:{value:object || "unspecified",source:object?"explicit":"unknown",evidence:object || "No clear action object found"},
+      location:{value:location || "unspecified",source:location?"explicit":"unknown",evidence:locationMatch?.evidence || "No location phrase found"},
+      mood:{value:moodMatch?.value || "neutral",source:moodMatch?"explicit":"default",evidence:moodMatch?.evidence || "No mood word found"},
+      features
+    };
+    const engine = action==="delivery"?"delivery":action==="flight"?"flight":action==="driving"?"drive":
+      action==="collecting"?"collect":action==="farming"?"farm":action==="serving"?"serve":
+      action==="building"?"build":action==="management"?"manage":"explore";
+    return {
+      raw,normalized,intent,role,activity:{name:engine,label:action},object:{name:object||"items",icon:"✨"},
+      setting:location?{name:location,icon:"📍"}:{name:"world",icon:"🌤️"},
+      slots,dimension:dimensionMatch?.value||"undetermined",
+      perspective:perspectiveMatch?.value||"undetermined",negated,engine
+    };
   }
+
+  function buildPromptPlan(interpreted) {
+    const blueprint = designGame(interpreted);
+    const explicitDimension = interpreted.dimension !== "undetermined";
+    const perspective = interpreted.perspective !== "undetermined" ? interpreted.perspective :
+      (interpreted.engine === "platformer" ? "side-view" : "top-down");
+    const components = [...new Set([
+      "movement",
+      ...(interpreted.engine === "platformer" ? ["physics","collision"] : []),
+      ...(interpreted.engine === "flight" ? ["flight-controls"] : []),
+      ...(interpreted.engine === "delivery" ? ["pickup","delivery-targets"] : []),
+      ...(interpreted.engine === "collect" ? ["collectibles","inventory"] : []),
+      ...(interpreted.engine === "build" ? ["object-spawning","drag-and-drop"] : []),
+      ...(interpreted.engine === "serve" ? ["customer-orders","task-state"] : []),
+      "camera","interaction"
+    ])];
+    return {
+      projectType:interpreted.intent,
+      dimension:explicitDimension?interpreted.dimension:"2D",
+      dimensionSource:explicitDimension?"explicit":"suggested",
+      perspective,character:interpreted.role.name,setting:interpreted.setting.name,
+      activity:interpreted.slots.action.value,object:interpreted.object.name,
+      mood:interpreted.slots.mood.value,
+      controls:{forward:"W",left:"A",backward:"S",right:"D",interact:"E"},
+      components,objective:blueprint.objective,gameplayLoop:blueprint.gameplayLoop,
+      mechanics:blueprint.mechanics,winCondition:blueprint.winCondition,
+      progression:blueprint.progression
+    };
+  }
+
+  function renderPromptReport(interpreted, plan) {
+    let panel=document.getElementById("ai-interpretation-report");
+    if(!panel){
+      panel=document.createElement("section");
+      panel.id="ai-interpretation-report";
+      panel.style.cssText="margin-top:16px;padding:16px;border:1px solid #c8e7f3;border-radius:16px;background:linear-gradient(135deg,#f5fcff,#eaf8ff);color:#174764;font:13px/1.5 system-ui,sans-serif";
+      document.getElementById("ai-progress")?.insertAdjacentElement("afterend",panel);
+    }
+    const row=(label,value)=>"<div style='display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #d8edf5'><span style='color:#648398'>"+escapeHtml(label)+"</span><strong style='text-align:right'>"+escapeHtml(value)+"</strong></div>";
+    const slot=(label,item)=>row(label,item.value+" · "+item.source);
+    panel.innerHTML="<h3 style='margin:0 0 10px;font-size:15px'>Prompt Interpreter Report</h3>"+
+      row("Intent",interpreted.intent)+slot("Character",interpreted.slots.subject)+
+      slot("Activity",interpreted.slots.action)+slot("Object",interpreted.slots.object)+
+      slot("Location",interpreted.slots.location)+slot("Mood",interpreted.slots.mood)+
+      row("Dimension",plan.dimension+" · "+plan.dimensionSource)+row("Perspective",plan.perspective)+
+      row("Controls","W forward · A left · S backward · D right · E interact")+
+      row("Components",plan.components.join(", "))+
+      "<h3 style='margin:13px 0 6px;font-size:14px'>Prompt Builder Blueprint</h3>"+
+      row("Objective",plan.objective)+row("Gameplay loop",plan.gameplayLoop.join(" → "))+
+      row("Mechanics",plan.mechanics.join(", "));
+  }
+
   function shouldGenerateExperience(prompt) {
     return interpretPrompt(prompt).intent==="interactive_experience";
   }
@@ -621,7 +719,7 @@ document.getElementById("save").addEventListener("click",()=>parent.document.get
     }
 
     try {
-      generatedFiles = generateSite(name.slice(0, 48), description);
+      const interpreted = interpretPrompt(description);\n      const promptPlan = buildPromptPlan(interpreted);\n      renderPromptReport(interpreted, promptPlan);\n      generatedFiles = generateSite(name.slice(0, 48), description);
       if (!validateGeneratedFiles(generatedFiles)) {
         throw new Error("The generator returned a filename or incomplete HTML instead of a complete website.");
       }
