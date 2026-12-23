@@ -531,6 +531,9 @@ update();
       slot("Destination",interpreted.slots.destination || {value:"unspecified",source:"unknown"})+
       slot("Location",interpreted.slots.location)+slot("Mood",interpreted.slots.mood)+
       row("Detected event frames",String(plan.eventFrames.length))+
+      row("Selected engine",plan.engineId || "None available")+
+      row("Engine status",plan.engineStatus || "not selected")+
+      row("Blueprint version",String(plan.blueprintVersion || "unknown"))+
       row("Dimension",plan.dimension+" · "+plan.dimensionSource)+row("Perspective",plan.perspective)+
       row("Controls","W forward · A left · S backward · D right · E interact")+
       row("Components",plan.components.join(", "))+
@@ -849,29 +852,41 @@ update();
     return { "index.html": html, "style.css": css, "script.js": script };
   }
 
-  function createFailureFallback(name, prompt, error) {
+  function classifyBuilderError(error) {
+    const message = String(error?.message || error || "");
+    if (/unsupported experience|no compatible implemented engine/i.test(message)) {
+      return { code:"UNSUPPORTED_ENGINE", label:"UNSUPPORTED EXPERIENCE", explanation:"AeroHost does not have a compatible game engine for this activity yet." };
+    }
+    if (/blueprint|validation|incomplete html|filename|did not pass/i.test(message)) {
+      return { code:"VALIDATION_FAILED", label:"BUILD VALIDATION FAILED", explanation:"The generated blueprint or project files did not pass the builder checks." };
+    }
+    return { code:"GENERATION_ERROR", label:"GENERATION ERROR", explanation:"Something went wrong while AeroHost was assembling the project." };
+  }
+
+  function createFailureFallback(name, prompt, error, failure) {
     const safeName = escapeHtml(name || "My Website");
     const safePrompt = escapeHtml(prompt || "No prompt was provided.");
     const safeError = escapeHtml(error || "The generated result did not pass validation.");
     const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AeroHost Recovery Studio</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px;background:radial-gradient(circle at 15% 5%,#fff 0,#dff7ff 38%,#a8dff2 100%);font-family:system-ui,sans-serif;color:#174764}.recovery{max-width:850px;margin:20px auto;padding:clamp(22px,5vw,48px);border:1px solid #fff;background:#ffffffc9;border-radius:28px;box-shadow:0 22px 70px #267ba333}.badge,.status{font-size:11px;font-weight:850;letter-spacing:2px;color:#0789b8}.badge{display:inline-block;padding:8px 12px;border:1px solid #a9e7f7;border-radius:30px;background:#e8faff}h1{font-size:clamp(28px,5vw,43px);line-height:1.1;margin:22px 0 12px}.lead{font-size:16px;line-height:1.7;color:#527487}.cat-card{display:grid;grid-template-columns: minmax(150px, .8fr) 1.2fr;gap:22px;align-items:center;margin:28px 0;padding:22px;border:1px solid #c6edf7;border-radius:22px;background:linear-gradient(135deg,#e8fbff,#fff)}.cat-scene{position:relative;min-height:190px;display:grid;place-items:center;overflow:hidden;border-radius:17px;background:linear-gradient(#a4e6ff,#e8fbff 70%,#b5e4d9)}.window-glow{position:absolute;inset:14px;border:5px solid #ffffff99;border-radius:12px}.cat{z-index:1;font-size:76px;animation:bob .8s ease-in-out infinite alternate}.keyboard{position:absolute;bottom:12px;padding:8px 14px;border-radius:8px;background:#387b9c;color:#eaffff;font:12px monospace;line-height:1.5;box-shadow:0 5px 0 #20516c}.typing{position:absolute;right:9px;top:10px;padding:5px 8px;border-radius:8px;background:#fff;color:#27708d;font-size:10px;animation:blink .7s steps(2) infinite}.cat-copy h2{margin:10px 0;font-size:23px}.cat-copy p{min-height:48px;color:#527487;line-height:1.6}.dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#159bc5;animation:blink .8s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}.details{padding:18px;border-radius:16px;background:#f2fbff}.details h3{margin-top:0}.prompt{padding:12px;background:white;border-radius:10px;color:#45677a;line-height:1.5}.details details{font-size:12px;color:#668293}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}button{border:0;border-radius:12px;padding:12px 17px;background:#087fae;color:white;font-weight:800;cursor:pointer}.secondary{background:#dff5fb;color:#17617f}footer{margin-top:28px;text-align:center;color:#6b91a3;font-size:10px;letter-spacing:1.5px}@keyframes bob{to{transform:translateY(-8px) rotate(-4deg)}}@keyframes blink{50%{opacity:.35}}@media(max-width:600px){.cat-card{grid-template-columns:1fr}.cat-scene{min-height:160px}}</style></head>
 <body><main class="recovery">
-  <div class="badge">AEROHOST · RECOVERY MODE</div>
-  <h1>We're really sorry for the inconvenience!</h1>
+  <div class="badge">AEROHOST · ${escapeHtml(failure?.label || "RECOVERY MODE")}</div>
+  <h1>Oops! Our builder got a little confused.</h1>
+  <p class="lead"><strong>Sorry for your inconvenience!</strong> ${escapeHtml(failure?.explanation || "The requested experience could not be completed.")}</p>
   <p class="lead">Our AI builder didn't complete <strong>${safeName}</strong> properly. Your idea is still here, and we're trying to fix our bugs.</p>
   <section class="cat-card">
     <div class="cat-scene"><div class="window-glow"></div><div class="cat">🐈</div><div class="keyboard">▰ ▰ ▰ ▰ ▰<br>▰ ▰ ▰ ▰ ▰</div><div class="typing">tap tap tap...</div></div>
     <div class="cat-copy"><span class="status">OUR ENGINEERS' ASSISTANT</span><h2>Meanwhile, this cat is on bug duty.</h2><p id="typed" aria-live="polite"></p><div class="dots"><i></i><i></i><i></i></div></div>
   </section>
   <section class="details"><h3>Your original prompt is safe</h3><p class="prompt">${safePrompt}</p><details><summary>Technical note</summary><p>${safeError}</p></details></section>
-  <div class="actions"><button id="retry">↻ Try generating again</button><button class="secondary" id="save">Save recovery draft</button></div>
+  <div class="actions"><button id="retry">↻ Try generating again</button></div>
   <footer>NO TOKENS WERE USED · AEROHOST IS STILL LEARNING</footer>
 </main><script>
 const line="We're checking the code, chasing the bugs, and asking this cat to keep typing.";
 const target=document.getElementById("typed");let i=0;
 (function type(){if(i<=line.length){target.textContent=line.slice(0,i++);setTimeout(type,34)}})();
 document.getElementById("retry").addEventListener("click",()=>parent.document.getElementById("ai-generate-button")?.click());
-document.getElementById("save").addEventListener("click",()=>parent.document.getElementById("ai-save-button")?.click());
+
 </script></body></html>`;
     return { "index.html": html, "style.css": "", "script.js": "" };
   }
@@ -921,11 +936,12 @@ document.getElementById("save").addEventListener("click",()=>parent.document.get
       setStatus("Website created locally. No AI model or tokens were used!");
     } catch (error) {
       const reason = error?.message || "The generated result could not be validated.";
-      generatedFiles = createFailureFallback(name.slice(0, 48), description, reason);
-      showPreview(generatedFiles);
-      saveButton.disabled = false;
-      if (resultLabel) resultLabel.textContent = "Recovery preview loaded. The original prompt is preserved; retry or save this recovery draft.";
-      setStatus("We're really sorry for the inconvenience! The builder didn't complete the website properly. A recovery page is ready.");
+      const failure = classifyBuilderError(error);
+      generatedFiles = null;
+      showPreview(createFailureFallback(name.slice(0, 48), description, reason, failure));
+      saveButton.disabled = true;
+      if (resultLabel) resultLabel.textContent = "Build failed. Your original prompt is preserved; retry after the issue is addressed.";
+      setStatus("Sorry for your inconvenience! The builder could not complete this experience. Your existing projects are safe.");
     }
   });
 
