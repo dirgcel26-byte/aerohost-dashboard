@@ -450,6 +450,20 @@ update();
       {pattern:/\b(first[- ]person)\b/,value:"first-person"},
       {pattern:/\b(third[- ]person)\b/,value:"third-person"}
     ]);
+    const dimensionDecision = (() => {
+      if (dimensionMatch) return { value:dimensionMatch.value, source:"explicit", confidence:1, reason:"The prompt explicitly names a dimension." };
+      if (perspectiveMatch?.value === "first-person" || perspectiveMatch?.value === "third-person") {
+        return { value:"3D", source:"inferred", confidence:0.82, reason:"First-person and third-person viewpoints usually imply a 3D world." };
+      }
+      if (perspectiveMatch?.value === "top-down" || perspectiveMatch?.value === "side-view" ||
+          /\b(pixel art|pixel game|sprite|2d platformer|side scroller|side-scroller|top down game|top-down game)\b/.test(normalized)) {
+        return { value:"2D", source:"inferred", confidence:0.9, reason:"The requested visual style or camera is commonly implemented in 2D." };
+      }
+      if (/\b(3d model|3d world|3d environment|three dimensional world|immersive 3d|realistic 3d|walk around in 3d|3d objects)\b/.test(normalized)) {
+        return { value:"3D", source:"inferred", confidence:0.86, reason:"The prompt describes a spatial 3D environment or objects." };
+      }
+      return { value:"2D", source:"default", confidence:0.55, reason:"2D is the lightweight default for AeroHost's currently implemented game engines." };
+    })();
     const features = ["gallery","guestbook","music player","timer","shop","journal","inventory","map","leaderboard"]
       .filter(word=>normalized.includes(word));
     const websiteIntent = /\b(website|web site|landing page|portfolio|homepage|blog|online store)\b/.test(normalized);
@@ -493,18 +507,22 @@ update();
       object:{name:object || "items",icon:"✨"},
       setting:locationMatch?{name:locationMatch.value,icon:"📍"}:{name:"world",icon:"🌤️"},
       slots,eventFrames,languageAnalysis,
-      dimension:dimensionMatch?.value || "undetermined",
+      dimension:dimensionDecision.value,
+      dimensionDecision,
       perspective:perspectiveMatch?.value || "undetermined",
       negated:!primaryAction && negatedActions.length>0,
       engine,
-      parser:{version:"3.2.0",languageHelper:languageAnalysis.available?"Compromise.js":"built-in fallback",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
+      parser:{version:"3.3.0",languageHelper:languageAnalysis.available?"Compromise.js":"built-in fallback",tokens:words.length,recognizedActions:actionMatches.length,activeActions:activeActions.length}
     };
   }
 
   function buildPromptPlan(interpreted) {
     const compiled = compileExperienceBlueprint(interpreted);
     const blueprint = compiled.blueprint;
-    const explicitDimension = interpreted.dimension !== "undetermined";
+    const dimensionDecision = interpreted.dimensionDecision || {
+      value:interpreted.dimension || "2D", source:"default", confidence:0.55,
+      reason:"2D is the lightweight default."
+    };
     const perspective = interpreted.perspective !== "undetermined" ? interpreted.perspective :
       (interpreted.engine === "platformer" ? "side-view" : "top-down");
     const components = [...new Set([
@@ -520,8 +538,10 @@ update();
     ])];
     return {
       projectType:interpreted.intent,
-      dimension:explicitDimension?interpreted.dimension:"2D",
-      dimensionSource:explicitDimension?"explicit":"suggested",
+      dimension:dimensionDecision.value,
+      dimensionSource:dimensionDecision.source,
+      dimensionConfidence:dimensionDecision.confidence,
+      dimensionReason:dimensionDecision.reason,
       perspective,character:interpreted.role.name,setting:interpreted.setting.name,
       activity:interpreted.slots.action.value,object:interpreted.object.name,
       mood:interpreted.slots.mood.value,
@@ -560,11 +580,15 @@ update();
       row("Language helper",interpreted.languageAnalysis?.available?"Compromise.js loaded":"Built-in fallback")+
       row("NLP nouns",(interpreted.languageAnalysis?.nouns || []).join(", ") || "None detected")+
       row("NLP verbs",(interpreted.languageAnalysis?.verbs || []).join(", ") || "None detected")+
-      row("Dimension",plan.dimension+" · "+plan.dimensionSource)+row("Perspective",plan.perspective)+
+      row("Selected dimension",plan.dimension+" · "+plan.dimensionSource+" · "+Math.round((plan.dimensionConfidence||0)*100)+"% confidence")+
+      row("Dimension reasoning",plan.dimensionReason || "No reason recorded")+
+      row("Perspective",plan.perspective)+
       row("Controls","W forward · A left · S backward · D right · E interact")+
       row("Components",plan.components.join(", "))+
       "<h3 style='margin:13px 0 6px;font-size:14px'>Instructions sent to Builder</h3>"+
       row("Player fantasy",plan.builderInstructions?.playerFantasy || "Not defined")+
+      row("World dimension",plan.builderInstructions?.dimension || plan.dimension)+
+      row("Dimension guidance",plan.builderInstructions?.dimensionReason || plan.dimensionReason)+
       row("Builder directive",plan.builderInstructions?.implementationDirective || "Not defined")+
       row("Required details",(plan.builderInstructions?.requiredDetails || []).join(" · "))+
       row("Unspecified details",(plan.builderInstructions?.unknowns || []).join(" · ") || "None")+
@@ -708,20 +732,20 @@ update();
   // AeroHost Builder v2 foundation: explicit schema and honest engine capabilities.
   const BUILDER_BLUEPRINT_SCHEMA = Object.freeze({
     id: "aerohost.experience-blueprint",
-    version: 2,
-    required: ["projectType","character","activity","setting","objective","gameplayLoop","mechanics","controls","winCondition","progression","engineId","components"]
+    version: 3,
+    required: ["projectType","character","activity","setting","dimension","objective","gameplayLoop","mechanics","controls","winCondition","progression","engineId","components"]
   });
 
   const EXPERIENCE_ENGINE_REGISTRY = Object.freeze({
     space_exploration: {
       id: "space_exploration", label: "Space Exploration", status: "available",
-      match: c => c.setting?.name === "space" || c.role?.name === "astronaut",
+      match: c => c.dimension !== "3D" && (c.setting?.name === "space" || c.role?.name === "astronaut"),
       renderer: "generateSpaceExplorer",
       capabilities: ["walking","space-environment","scanning","collecting-samples","mission-progress"]
     },
     toy_robot_exploration: {
       id: "toy_robot_exploration", label: "Toy Robot Room Exploration", status: "available",
-      match: c => c.role?.name === "toy robot" && c.engine === "explore",
+      match: c => c.dimension !== "3D" && c.role?.name === "toy robot" && c.engine === "explore",
       renderer: "generateToyRobotRoom",
       capabilities: ["top-down-movement","proximity-interaction","room-discovery"]
     },
@@ -754,11 +778,13 @@ update();
       ...(destination !== "unspecified" ? ["Destination: " + destination] : [])
     ];
     const builderInstructions = {
-      version: "1.0",
+      version: "1.1",
+      dimension: interpreted.dimension || "2D",
+      dimensionReason: interpreted.dimensionDecision?.reason || "Defaulted to 2D.",
       playerFantasy: "The user is portraying " + character + " who is " + activity + " in " + setting + ".",
       scenario: interpreted.raw,
       role: { character, purpose: activity },
-      world: { setting, relevantObject: object, destination },
+      world: { setting, relevantObject: object, destination, dimension: interpreted.dimension || "2D" },
       target: recipient,
       objective: design.objective,
       gameplayLoop: design.gameplayLoop,
@@ -780,6 +806,8 @@ update();
       version: BUILDER_BLUEPRINT_SCHEMA.version,
       projectType: interpreted.intent,
       character, activity, setting, object, recipient, destination,
+      dimension: interpreted.dimension || "2D",
+      dimensionDecision: interpreted.dimensionDecision || null,
       objective: design.objective,
       gameplayLoop: design.gameplayLoop,
       mechanics: design.mechanics,
