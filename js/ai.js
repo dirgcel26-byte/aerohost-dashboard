@@ -1,6 +1,115 @@
 (() => {
   "use strict";
 
+  // AeroHost Game Component Library: lightweight 2D movement and physics.
+  // Browser-native JavaScript only. No API, model, GPU, or external dependency.
+  const GameComponents = (() => {
+    class PhysicsWorld {
+      constructor(options = {}) {
+        this.gravity = Number.isFinite(options.gravity) ? options.gravity : 0.55;
+        this.friction = Number.isFinite(options.friction) ? options.friction : 0.84;
+        this.maxVelocity = Number.isFinite(options.maxVelocity) ? options.maxVelocity : 12;
+        this.bodies = [];
+        this.keys = Object.create(null);
+        this.boundKeys = false;
+      }
+      createBody(options = {}) {
+        const body = {
+          x: options.x || 0, y: options.y || 0,
+          width: options.width || 32, height: options.height || 32,
+          vx: 0, vy: 0, speed: options.speed || 3,
+          jumpStrength: options.jumpStrength || 10,
+          gravityScale: options.gravityScale ?? 1,
+          grounded: false, flying: !!options.flying,
+          controls: options.controls !== false,
+          onGround: typeof options.onGround === "function" ? options.onGround : null
+        };
+        this.bodies.push(body);
+        return body;
+      }
+      bindKeyboard(target = window) {
+        if (this.boundKeys || !target?.addEventListener) return;
+        this.boundKeys = true;
+        target.addEventListener("keydown", event => {
+          const key = event.key.toLowerCase();
+          if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) event.preventDefault();
+          this.keys[key] = true;
+        }, { passive: false });
+        target.addEventListener("keyup", event => { this.keys[event.key.toLowerCase()] = false; });
+        target.addEventListener("blur", () => { this.keys = Object.create(null); });
+      }
+      jump(body, strength = body.jumpStrength) {
+        if (body.grounded || body.flying) {
+          body.vy = -Math.abs(strength);
+          body.grounded = false;
+          return true;
+        }
+        return false;
+      }
+      move(body, dx, dy = 0) {
+        body.vx += dx;
+        body.vy += dy;
+      }
+      update(platforms = [], bounds = null) {
+        for (const body of this.bodies) {
+          if (body.controls) {
+            const left = this.keys.arrowleft || this.keys.a;
+            const right = this.keys.arrowright || this.keys.d;
+            const up = this.keys.arrowup || this.keys.w;
+            const down = this.keys.arrowdown || this.keys.s;
+            if (left) body.vx -= body.speed * 0.22;
+            if (right) body.vx += body.speed * 0.22;
+            if (body.flying) {
+              if (up) body.vy -= body.speed * 0.22;
+              if (down) body.vy += body.speed * 0.22;
+            } else if ((up || this.keys[" "]) && body.grounded) this.jump(body);
+          }
+          if (!body.flying) body.vy += this.gravity * body.gravityScale;
+          body.vx = Math.max(-this.maxVelocity, Math.min(this.maxVelocity, body.vx));
+          body.vy = Math.max(-this.maxVelocity, Math.min(this.maxVelocity, body.vy));
+          body.x += body.vx;
+          body.y += body.vy;
+          body.vx *= this.friction;
+          if (body.flying) body.vy *= this.friction;
+          body.grounded = false;
+          for (const p of platforms) {
+            const overlapsX = body.x < p.x + p.width && body.x + body.width > p.x;
+            const wasAbove = body.y - body.vy + body.height <= p.y + 2;
+            if (overlapsX && wasAbove && body.y + body.height >= p.y && body.vy >= 0) {
+              body.y = p.y - body.height;
+              body.vy = 0;
+              body.grounded = true;
+            }
+          }
+          if (bounds) {
+            if (body.x < bounds.x) { body.x = bounds.x; body.vx = 0; }
+            if (body.y < bounds.y) { body.y = bounds.y; body.vy = 0; }
+            if (body.x + body.width > bounds.x + bounds.width) {
+              body.x = bounds.x + bounds.width - body.width; body.vx = 0;
+            }
+            if (body.y + body.height > bounds.y + bounds.height) {
+              body.y = bounds.y + bounds.height - body.height; body.vy = 0; body.grounded = true;
+            }
+          }
+          if (body.grounded && body.onGround) body.onGround(body);
+        }
+      }
+      overlaps(a, b) {
+        return a.x < b.x + b.width && a.x + a.width > b.x &&
+          a.y < b.y + b.height && a.y + a.height > b.y;
+      }
+      removeBody(body) {
+        const index = this.bodies.indexOf(body);
+        if (index >= 0) this.bodies.splice(index, 1);
+      }
+      clear() { this.bodies.length = 0; this.keys = Object.create(null); }
+    }
+    return Object.freeze({ PhysicsWorld, version: "1.0.0" });
+  })();
+  window.AeroHostGameComponents = Object.assign(window.AeroHostGameComponents || {}, {
+    movement: GameComponents
+  });
+
   // AeroHost Quick Builder: deterministic template engine.
   // This file does not call an AI service, Worker endpoint, or external API.
 
