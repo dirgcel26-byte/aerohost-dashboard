@@ -480,7 +480,8 @@ update();
   }
 
   function buildPromptPlan(interpreted) {
-    const blueprint = designGame(interpreted);
+    const compiled = compileExperienceBlueprint(interpreted);
+    const blueprint = compiled.blueprint;
     const explicitDimension = interpreted.dimension !== "undetermined";
     const perspective = interpreted.perspective !== "undetermined" ? interpreted.perspective :
       (interpreted.engine === "platformer" ? "side-view" : "top-down");
@@ -503,10 +504,13 @@ update();
       activity:interpreted.slots.action.value,object:interpreted.object.name,
       mood:interpreted.slots.mood.value,
       controls:{forward:"W",left:"A",backward:"S",right:"D",interact:"E"},
-      components,eventFrames:interpreted.eventFrames || [],
+      components:[...new Set([...components,...blueprint.components])],
+      engineId:blueprint.engineId,engineStatus:blueprint.engineStatus,
+      eventFrames:interpreted.eventFrames || [],
       objective:blueprint.objective,gameplayLoop:blueprint.gameplayLoop,
       mechanics:blueprint.mechanics,winCondition:blueprint.winCondition,
-      progression:blueprint.progression
+      progression:blueprint.progression,
+      blueprintVersion:blueprint.version
     };
   }
 
@@ -667,10 +671,83 @@ update();
     return blueprint;
   }
 
+  // AeroHost Builder v2 foundation: explicit schema and honest engine capabilities.
+  const BUILDER_BLUEPRINT_SCHEMA = Object.freeze({
+    id: "aerohost.experience-blueprint",
+    version: 2,
+    required: ["projectType","character","activity","setting","objective","gameplayLoop","mechanics","controls","winCondition","progression","engineId","components"]
+  });
+
+  const EXPERIENCE_ENGINE_REGISTRY = Object.freeze({
+    space_exploration: {
+      id: "space_exploration", label: "Space Exploration", status: "available",
+      match: c => c.setting?.name === "space" || c.role?.name === "astronaut",
+      renderer: "generateSpaceExplorer",
+      capabilities: ["walking","space-environment","scanning","collecting-samples","mission-progress"]
+    },
+    toy_robot_exploration: {
+      id: "toy_robot_exploration", label: "Toy Robot Room Exploration", status: "available",
+      match: c => c.role?.name === "toy robot" && c.engine === "explore",
+      renderer: "generateToyRobotRoom",
+      capabilities: ["top-down-movement","proximity-interaction","room-discovery"]
+    },
+    flight: { id:"flight", label:"Flight", status:"planned", capabilities:["flight-controls","altitude","air-obstacles"] },
+    delivery: { id:"delivery", label:"Delivery", status:"planned", capabilities:["pickup","destination-matching","delivery-progress"] },
+    driving: { id:"driving", label:"Driving", status:"planned", capabilities:["vehicle-physics","steering","route-stops"] },
+    farming: { id:"farming", label:"Farming", status:"planned", capabilities:["planting","watering","growth","harvesting"] },
+    cooking: { id:"cooking", label:"Cooking and Service", status:"planned", capabilities:["ingredients","recipes","task-sequencing","orders"] },
+    building: { id:"building", label:"Creative Sandbox", status:"planned", capabilities:["object-spawning","drag-and-drop","placement"] },
+    collecting: { id:"collecting", label:"Collection Quest", status:"planned", capabilities:["collectibles","inventory","progress"] }
+  });
+
+  function compileExperienceBlueprint(interpreted) {
+    const design = designGame(interpreted);
+    const selected = Object.values(EXPERIENCE_ENGINE_REGISTRY).find(engine =>
+      engine.status === "available" && engine.match(interpreted)
+    ) || null;
+    const blueprint = {
+      schema: BUILDER_BLUEPRINT_SCHEMA.id,
+      version: BUILDER_BLUEPRINT_SCHEMA.version,
+      projectType: interpreted.intent,
+      character: interpreted.role?.name || "player",
+      activity: interpreted.slots?.action?.value || "unspecified",
+      setting: interpreted.setting?.name || "world",
+      object: interpreted.object?.name || "unspecified",
+      recipient: interpreted.slots?.recipient?.value || "unspecified",
+      destination: interpreted.slots?.destination?.value || "unspecified",
+      objective: design.objective,
+      gameplayLoop: design.gameplayLoop,
+      mechanics: design.mechanics,
+      controls: design.controls,
+      winCondition: design.winCondition,
+      progression: design.progression,
+      engineId: selected?.id || null,
+      engineStatus: selected ? "available" : "unsupported",
+      components: selected?.capabilities || [],
+      eventFrames: interpreted.eventFrames || [],
+      qualityRequirements: design.qualityRequirements || []
+    };
+    return { blueprint, engine:selected, validation:validateGameBlueprint(blueprint) };
+  }
+
+  function selectExperienceEngine(interpreted) {
+    return Object.values(EXPERIENCE_ENGINE_REGISTRY).find(engine =>
+      engine.status === "available" && engine.match(interpreted)
+    ) || null;
+  }
+
   function validateGameBlueprint(blueprint) {
-    const required = ["objective", "gameplayLoop", "mechanics", "controls", "winCondition", "progression"];
-    const missing = required.filter(key => !blueprint[key] || (Array.isArray(blueprint[key]) && !blueprint[key].length));
-    return { valid: missing.length === 0, missing };
+    const required = BUILDER_BLUEPRINT_SCHEMA.required;
+    const missing = required.filter(key => {
+      const value = blueprint?.[key];
+      return value === undefined || value === null || value === "" ||
+        (Array.isArray(value) && value.length === 0);
+    });
+    const errors = [];
+    if (blueprint?.schema !== BUILDER_BLUEPRINT_SCHEMA.id) errors.push("Unknown blueprint schema");
+    if (blueprint?.version !== BUILDER_BLUEPRINT_SCHEMA.version) errors.push("Unsupported blueprint version");
+    if (blueprint?.engineStatus !== "available" || !blueprint?.engineId) errors.push("No compatible implemented engine");
+    return { valid: missing.length === 0 && errors.length === 0, missing, errors };
   }
 
   function generateSpaceExplorer(name, prompt) {
@@ -698,12 +775,17 @@ update();
 
   function generateExperience(name, prompt) {
     const c=interpretPrompt(prompt);
-    const blueprint=designGame(c);
-    const quality=validateGameBlueprint(blueprint);
-    if (!quality.valid) throw new Error("The game design is incomplete: " + quality.missing.join(", "));
+    const compiled=compileExperienceBlueprint(c);
+    const blueprint=compiled.blueprint;
+    const quality=compiled.validation;
+    if (!quality.valid) {
+      const detail=[...quality.missing,...quality.errors].join(", ");
+      throw new Error("Builder could not compile this experience: " + detail);
+    }
     c.blueprint=blueprint;
-    if (c.setting.name === "space" || /astronaut|space explorer|exploring space/i.test(prompt)) return generateSpaceExplorer(name, prompt);
-    if (c.role.name === "toy robot" && c.engine === "explore") return generateToyRobotRoom(name, prompt);
+    if (compiled.engine?.renderer === "generateSpaceExplorer") return generateSpaceExplorer(name, prompt);
+    if (compiled.engine?.renderer === "generateToyRobotRoom") return generateToyRobotRoom(name, prompt);
+    throw new Error("Unsupported experience: AeroHost does not have an implemented engine for this activity yet.");
     const title=escapeHtml(name);
     const cfg=JSON.stringify(c).replace(/</g,"\\u003c");
     const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - AeroHost Experience</title><link rel="stylesheet" href="style.css"></head><body><main class="shell"><header><div><small>AEROHOST EXPERIENCE ENGINE</small><h1 id="heading"></h1><p id="sub"></p></div><div class="score">SCORE <b id="score">0</b></div></header><section class="toolbar"><span id="instruction"></span><button id="restart">↻ RESTART</button></section><section class="playfield" id="playfield"><div class="sky"></div><div class="ground"></div><div id="actor" class="actor" role="img"></div><div id="items"></div><div id="toast" class="toast">Ready!</div></section><footer><span id="controls"></span><span>LOCAL EXPERIENCE · NO AI TOKENS</span></footer></main><script>window.EXPERIENCE_CONFIG=${cfg};</script><script src="script.js"></script></body></html>`;
