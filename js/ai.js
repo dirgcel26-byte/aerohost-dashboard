@@ -556,6 +556,7 @@ update();
       mechanics:blueprint.mechanics,winCondition:blueprint.winCondition,
       progression:blueprint.progression,
       builderInstructions:blueprint.builderInstructions,
+      gameDesign:blueprint.gameDesign,
       blueprintVersion:blueprint.version
     };
   }
@@ -580,6 +581,12 @@ update();
       row("Selected engine",plan.engineId || "None available")+
       row("Engine status",plan.engineStatus || "not selected")+
       row("Blueprint version",String(plan.blueprintVersion || "unknown"))+
+      row("Game genre",plan.gameDesign?.genre || "Not determined")+
+      row("Player fantasy",plan.gameDesign?.playerFantasy || "Not determined")+
+      row("Design pillars",(plan.gameDesign?.designPillars || []).join(" · "))+
+      row("Core player verbs",(plan.gameDesign?.coreVerbs || []).join(", "))+
+      row("Challenge design",plan.gameDesign?.challengeModel?.source || "Not determined")+
+      row("World landmarks",(plan.gameDesign?.worldPlan?.landmarks || []).join(", "))+
       row("Language helper",interpreted.languageAnalysis?.available?"Compromise.js loaded":"Built-in fallback")+
       row("NLP nouns",(interpreted.languageAnalysis?.nouns || []).join(", ") || "None detected")+
       row("NLP verbs",(interpreted.languageAnalysis?.verbs || []).join(", ") || "None detected")+
@@ -607,131 +614,36 @@ update();
   // Game Designer Engine v1: turns extracted prompt meaning into a playable
   // design brief before any experience code is generated.
   function designGame(interpreted) {
-    const c = interpreted;
-    const role = c.role?.name || "player";
-    const activity = c.activity?.name || "explore";
-    const setting = c.setting?.name || "world";
-    const object = c.object?.name || "items";
-    const plans = {
-      bake: {
-        title: "Baking Workshop",
-        goal: "Prepare baked goods by choosing ingredients and completing the baking steps.",
-        loop: ["Choose a recipe", "Gather ingredients", "Prepare the mixture", "Bake the recipe", "Serve the finished result"],
-        mechanics: ["recipe selection", "ingredient collection", "step sequencing", "progress feedback"],
-        controls: ["Select ingredients and recipe steps", "Use the action buttons to prepare and bake"],
-        win: "Complete the selected recipe",
-        progression: "Unlock additional recipes and ingredients"
-      },
-      cook: {
-        title: "Cooking Challenge",
-        goal: "Prepare the requested food by completing the cooking steps.",
-        loop: ["Choose a dish", "Gather ingredients", "Prepare ingredients", "Cook the dish", "Serve the result"],
-        mechanics: ["ingredient selection", "preparation", "cooking steps", "order completion"],
-        controls: ["Select ingredients", "Choose preparation and cooking actions"],
-        win: "Complete the requested dish",
-        progression: "Unlock more dishes and cooking challenges"
-      },
-      delivery: {
-        title: "Delivery Run",
-        goal: "Complete deliveries and reach every destination.",
-        loop: ["Collect a delivery", "Navigate to its destination", "Deliver the item", "Receive a reward", "Take the next delivery"],
-        mechanics: ["movement", "pickup", "destination matching", "delivery", "score"],
-        controls: ["Move with WASD or arrow keys", "Interact with nearby objects using E"],
-        win: "Complete all assigned deliveries",
-        progression: "Unlock longer routes and additional destinations"
-      },
-      flight: {
-        title: "Flight Adventure",
-        goal: "Explore the area, reach landmarks, and complete flight challenges.",
-        loop: ["Take off", "Navigate through the environment", "Reach a landmark or target", "Complete the challenge", "Continue to the next destination"],
-        mechanics: ["directional movement", "flight", "landmarks", "navigation", "challenge completion"],
-        controls: ["Move with WASD or arrow keys", "Use Shift for a speed boost"],
-        win: "Reach all required landmarks",
-        progression: "Open new areas and more challenging routes"
-      },
-      collect: {
-        title: "Collection Quest",
-        goal: "Find and collect the required objects in the world.",
-        loop: ["Explore the area", "Find an object", "Move close and collect it", "Update collection progress", "Unlock the next objective"],
-        mechanics: ["exploration", "object detection", "collection", "inventory progress", "scoring"],
-        controls: ["Move with WASD or arrow keys", "Press E near an object to collect it"],
-        win: "Collect all required objects",
-        progression: "Reveal new collectible types and areas"
-      },
-      explore: {
-        title: "Exploration Adventure",
-        goal: "Explore the environment and discover its points of interest.",
-        loop: ["Explore the environment", "Find a point of interest", "Interact with it", "Record the discovery", "Continue exploring"],
-        mechanics: ["movement", "discovery", "interaction", "world navigation", "progress tracking"],
-        controls: ["Move with WASD or arrow keys", "Press E near an object to interact"],
-        win: "Discover all marked points of interest",
-        progression: "Unlock new locations and discoveries"
-      },
-      drive: {
-        title: "Driving Route",
-        goal: "Travel between destinations and complete the route.",
-        loop: ["Start the vehicle", "Follow the route", "Stop at each destination", "Complete the stop objective", "Continue to the next stop"],
-        mechanics: ["vehicle movement", "route navigation", "stopping", "destination checks", "route progress"],
-        controls: ["Use WASD or arrow keys to steer and move", "Use Space to brake"],
-        win: "Complete every route stop",
-        progression: "Unlock longer routes and new destinations"
-      },
-      farm: {
-        title: "Farm Day",
-        goal: "Grow crops and harvest them when they are ready.",
-        loop: ["Prepare a plot", "Plant a seed", "Water the crop", "Wait for it to grow", "Harvest and replant"],
-        mechanics: ["plot selection", "planting", "watering", "growth stages", "harvesting"],
-        controls: ["Click a plot to select it", "Choose an action to plant, water, or harvest"],
-        win: "Harvest the required number of crops",
-        progression: "Unlock new seeds and larger plots"
-      },
-      serve: {
-        title: "Service Shift",
-        goal: "Complete customer requests accurately and keep the queue moving.",
-        loop: ["Welcome a customer", "Take their request", "Prepare the requested items", "Check the order", "Serve and earn a reward"],
-        mechanics: ["customer queue", "order taking", "item preparation", "order matching", "cash and score"],
-        controls: ["Take the customer's order", "Prepare the requested items", "Serve only when the order matches"],
-        win: "Complete the shift's customer orders",
-        progression: "Unlock more complex orders and faster shifts"
-      },
-      build: {
-        title: "Creative Builder",
-        goal: "Create and arrange objects to complete a build challenge.",
-        loop: ["Choose an object", "Spawn it into the workspace", "Move and arrange it", "Review the build", "Complete or start another challenge"],
-        mechanics: ["object spawning", "drag and drop", "placement", "selection", "workspace editing"],
-        controls: ["Choose an object to spawn it", "Drag objects to move them", "Use the clear and reset tools"],
-        win: "Complete the requested arrangement",
-        progression: "Unlock more objects and creative challenges"
-      },
-      manage: {
-        title: "Management Challenge",
-        goal: "Keep the operation running while completing its objectives.",
-        loop: ["Review the current situation", "Choose an action", "Spend or assign available resources", "Check the result", "Respond to the next event"],
-        mechanics: ["resource tracking", "decision making", "task management", "progress feedback"],
-        controls: ["Select an available action", "Review the result before choosing the next action"],
-        win: "Meet the operation's main targets",
-        progression: "Introduce new tasks and more demanding targets"
-      }
+    const c = interpreted || {};
+    const role = c.role?.name || 'player';
+    const activity = c.activity?.name || 'explore';
+    const setting = c.setting?.name || 'world';
+    const object = c.object?.name && c.object.name !== 'items' ? c.object.name : 'unspecified';
+    const recipient = c.slots?.recipient?.value || 'unspecified';
+    const destination = c.slots?.destination?.value || 'unspecified';
+    const mood = c.slots?.mood?.value || 'neutral';
+    const dimension = c.dimension || '2D';
+    const perspective = c.perspective && c.perspective !== 'undetermined' ? c.perspective : (dimension === '3D' ? 'third-person' : 'top-down');
+    const designs = {
+      delivery:{genre:'delivery adventure',verbs:['navigate','pick up','carry','deliver'],loop:['Find a delivery','Collect the item','Choose a route','Reach the recipient','Deliver and see the result'],objective:'Deliver items to '+(recipient!=='unspecified'?recipient:'people in the world')+(destination!=='unspecified'?' at '+destination:''),challenge:'Route choices, recognizable destinations, and varied delivery situations.',primary:['pickup and carrying','destination matching','route navigation'],secondary:['optional shortcuts','landmarks','delivery bonuses'],props:['delivery item','pickup point','recipient locations','route markers'],landmarks:['pickup point','recipient homes or stations','route landmarks'],progression:['Farther destinations','Optional route challenges','New delivery areas'],win:'Complete the requested deliveries.'},
+      flight:{genre:'flight adventure',verbs:['take off','steer','change altitude','navigate'],loop:['Take off','Read the environment','Navigate the airspace','Respond to obstacles','Reach the destination'],objective:'Explore and navigate the airspace around '+setting+'.',challenge:'Momentum, altitude, turning, and obstacle spacing make flight distinct.',primary:['flight movement','altitude control','air navigation'],secondary:['wind zones','route markers','landing zones'],props:['takeoff area','air markers','obstacles','landing area'],landmarks:['launch point','air route markers','landing area'],progression:['More complex routes','Environmental conditions','New flight areas'],win:'Reach the destination or complete the flight route.'},
+      driving:{genre:'driving adventure',verbs:['accelerate','steer','brake','navigate'],loop:['Receive a route','Drive through the environment','React to road features','Reach a stop','Complete the route'],objective:'Drive through '+setting+(destination!=='unspecified'?' toward '+destination:'')+'.',challenge:'Vehicle momentum, turning space, and safe stopping matter.',primary:['vehicle steering','acceleration and braking','route navigation'],secondary:['road conditions','route choices','checkpoints'],props:['vehicle','road network','route signs','checkpoints'],landmarks:['starting point','road junctions','route stops'],progression:['Longer routes','New road layouts','Handling challenges'],win:'Reach the final destination and complete required stops.'},
+      swimming:{genre:'underwater exploration',verbs:['swim','dive','surface','discover'],loop:['Enter the water','Explore an area','Find points of interest','Navigate currents','Reach a destination'],objective:'Explore the underwater world of '+setting+'.',challenge:'Buoyancy, depth, and currents make movement feel aquatic.',primary:['swimming movement','depth or buoyancy','underwater discovery'],secondary:['currents','hidden discoveries','safe resting areas'],props:['underwater landmarks','plants or coral','discoverable objects'],landmarks:['water entry','reef structures','deeper discovery areas'],progression:['New underwater sections','New discoveries','Optional challenges'],win:'Discover the important places or objects.'},
+      baking:{genre:'creative baking simulation',verbs:['choose','gather','prepare','combine','bake'],loop:['Choose a recipe','Gather ingredients','Prepare the mixture','Bake','Present the result'],objective:'Create a baked item through choices and preparation steps.',challenge:'Ingredient choices and step order affect the final result.',primary:['ingredient selection','preparation','recipe sequencing'],secondary:['quality scoring','recipe variations','kitchen tools'],props:['ingredients','mixing tools','oven','recipe instructions'],landmarks:['ingredient station','preparation counter','oven','serving area'],progression:['New recipes','More combinations','Advanced steps'],win:'Complete the recipe and present the result.'},
+      cooking:{genre:'creative cooking simulation',verbs:['choose','prepare','cook','plate','serve'],loop:['Choose a dish','Gather ingredients','Prepare ingredients','Cook','Plate and serve'],objective:'Prepare a dish that matches the requested result.',challenge:'Ingredient selection and cooking method change the result.',primary:['ingredient selection','food preparation','cooking actions'],secondary:['recipe quality','kitchen equipment','customer preferences'],props:['ingredients','cooking stations','utensils','serving plates'],landmarks:['pantry','preparation counter','cooking station','serving counter'],progression:['New dishes','More ingredients','Complex methods'],win:'Prepare and serve the requested dish.'},
+      farming:{genre:'farming simulation',verbs:['prepare soil','plant','water','tend','harvest'],loop:['Choose a plot','Prepare soil','Plant a crop','Care for it','Harvest the result'],objective:'Build a thriving farm in '+setting+'.',challenge:'Growth responds to care, time, and resource choices.',primary:['plot interaction','planting','crop growth','harvesting'],secondary:['weather','soil quality','crop variety'],props:['farm plots','seeds','water source','growing crops'],landmarks:['farmhouse','planting plots','water source','harvest area'],progression:['New crops','More plots','New farm goals'],win:'Grow and harvest the requested crops.'},
+      building:{genre:'creative construction sandbox',verbs:['choose parts','place','move','rotate','combine'],loop:['Choose a piece','Place it','Adjust it','Combine pieces','Inspect the creation'],objective:'Construct a creation that expresses the players idea.',challenge:'Spatial placement and combining pieces invite experimentation.',primary:['object placement','transform and rotation','piece combination'],secondary:['snap points','material choices','optional goals'],props:['build pieces','placement surface','selection controls'],landmarks:['build area','parts area','inspection area'],progression:['More pieces','Optional construction goals','Complex structures'],win:'Complete a construction goal or create freely.'},
+      collecting:{genre:'exploration and collection adventure',verbs:['explore','spot','approach','collect','organize'],loop:['Explore an area','Notice an object','Reach and collect it','Update the collection','Unlock more exploration'],objective:'Discover and collect meaningful objects throughout '+setting+'.',challenge:'Clues, optional routes, and hidden areas reward curiosity.',primary:['world exploration','object discovery','inventory'],secondary:['hidden areas','collection sets','environmental clues'],props:['collectibles','discovery clues','inventory','hidden spots'],landmarks:['starting area','exploration routes','hidden spaces'],progression:['New areas','Themed collection sets','Hidden discoveries'],win:'Complete the collection or discover the main secrets.'},
+      serving:{genre:'service simulation',verbs:['greet','listen','prepare','check','serve'],loop:['Meet a customer','Understand the request','Prepare the items','Check the result','Serve and receive a response'],objective:'Help '+(recipient!=='unspecified'?recipient:'customers')+' by completing requests accurately.',challenge:'Requests vary and require understanding, preparation, and checking.',primary:['customer interaction','request matching','preparation and serving'],secondary:['request variety','service quality','task sequencing'],props:['customers','request cards','preparation stations','service counter'],landmarks:['entrance','queue','preparation area','service counter'],progression:['More varied requests','New items','More simultaneous tasks'],win:'Complete the shift requests accurately.'},
+      exploration:{genre:'character-driven exploration adventure',verbs:['move','look','inspect','interact','discover'],loop:['Enter an area','Notice something interesting','Approach and interact','Discover information or an item','Use the discovery to explore further'],objective:'Experience being '+role+' in '+setting+' through meaningful exploration.',challenge:'Curiosity is rewarded through landmarks, interactive objects, and optional discoveries.',primary:['character movement','world interaction','discovery'],secondary:['environmental storytelling','optional paths','hidden points of interest'],props:['interactive objects','landmarks','environmental details','discovery markers'],landmarks:['starting point','main point of interest','optional discovery areas'],progression:['New areas','New interactions','Optional discoveries'],win:'Discover the main points of interest.'}
     };
-    const plan = plans[activity] || plans.explore;
-    const blueprint = {
-      version: 1,
-      title: plan.title,
-      playerRole: role,
-      setting,
-      mainObject: object,
-      objective: plan.goal,
-      gameplayLoop: plan.loop,
-      mechanics: plan.mechanics,
-      controls: plan.controls,
-      winCondition: plan.win,
-      progression: plan.progression,
-      feedback: ["Show the result of every player action", "Update objective progress immediately", "Explain why an action succeeds or fails"],
-      qualityRequirements: ["The player can control the character or game state", "At least one meaningful interaction exists", "Actions change game state", "Progress is visible", "The objective can be completed or restarted"]
-    };
-    return blueprint;
+    const key = activity === 'explore' ? 'exploration' : activity;
+    const plan = designs[key] || designs.exploration;
+    const playerFantasy = 'Play as '+role+' in '+setting+', where the player can '+plan.verbs.slice(0,4).join(', ')+'.';
+    const designPillars = ['Make the role feel real through actions that fit '+role+'.','Make '+setting+' feel like a place with recognizable landmarks and useful objects.','Make player choices produce visible consequences.'];
+    const worldPlan = {setting,dimension,perspective,mood,landmarks:plan.landmarks,interactiveObjects:plan.props,ambientDetails:mood==='cozy'?['warm lighting','gentle ambient motion','welcoming details']:mood==='spooky'?['low visibility','subtle environmental movement','mysterious landmarks']:mood==='dreamy'?['soft lighting','floating details','unusual silhouettes']:['ambient movement','environmental decoration','distinct visual landmarks']};
+    return {version:2,title:role+' - '+plan.genre,genre:plan.genre,playerFantasy,designPillars,coreVerbs:plan.verbs,gameplayLoop:plan.loop,objective:plan.objective,challengeModel:{source:plan.challenge,earlyChallenge:'Teach the main action clearly in a safe situation.',laterChallenge:'Combine familiar actions in a new situation instead of only increasing speed or quantity.'},worldPlan,mechanics:{primary:plan.primary,secondary:plan.secondary},props:plan.props,controls:['Use WASD or arrow keys to move where movement is relevant.','Use E or a clear on-screen action to interact.','Use pointer or touch for selection and object manipulation.'],winCondition:plan.win,progression:plan.progression,feedback:{action:'Every important action produces immediate feedback.',progress:'Show what changed and what remains.',success:'Celebrate meaningful milestones without interrupting play.'},qualityRequirements:['The main player fantasy appears in actual gameplay, not only the title.','Support at least three meaningful player verbs where the concept requires them.','World objects have distinct purposes and respond to player actions.','The core loop includes meaningful interaction or choice.','Challenge develops through new situations, not only larger score targets.','Give immediate feedback and visible progress.','Provide a complete start, playable middle, and satisfying completion or open-ended mode.']};
   }
-
   // AeroHost Builder v2 foundation: explicit schema and honest engine capabilities.
   const BUILDER_BLUEPRINT_SCHEMA = Object.freeze({
     id: "aerohost.experience-blueprint",
@@ -808,9 +720,11 @@ update();
         ...(recipient === "unspecified" ? ["No recipient was explicitly identified."] : []),
         ...(destination === "unspecified" ? ["No destination was explicitly identified."] : [])
       ],
-      sourceEventFrames: interpreted.eventFrames || []
+      sourceEventFrames: interpreted.eventFrames || [],
+      designBrief: design
     };
     const blueprint = {
+      gameDesign: design,
       schema: BUILDER_BLUEPRINT_SCHEMA.id,
       version: BUILDER_BLUEPRINT_SCHEMA.version,
       projectType: interpreted.intent,
