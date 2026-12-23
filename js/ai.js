@@ -213,8 +213,11 @@
   }
 
   function isShapeGame(prompt) {
-    return /(drag|drop|spawn|3d|three[- ]?d|shape|cube|sphere|pyramid|object)/i.test(prompt) &&
-      /(game|drag|drop|spawn|shape|object)/i.test(prompt);
+    const p = String(prompt || "").toLowerCase();
+    const shapeIntent = /\b(shape|shapes|cube|cubes|sphere|spheres|pyramid|torus)\b/.test(p);
+    const manipulationIntent = /\b(drag|drop|spawn|move|arrange|playground|sandbox)\b/.test(p);
+    return (shapeIntent && (manipulationIntent || /\b(playground|sandbox|3d|three[- ]?d)\b/.test(p))) ||
+      /\b(3d shape playground|object playground|shape sandbox)\b/.test(p);
   }
 
   function generateShapeGame(name) {
@@ -890,7 +893,7 @@ function generateCanvasAdventure(name, prompt, blueprint = null) {
   const script = `(() => {
 "use strict";
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
-const spec=window.AEROHOST_BUILD_SPEC||{},activity=String(spec.activity||"exploration").toLowerCase(),role=String(spec.character||"adventurer"),setting=String(spec.setting||"world"),icon=({seagull:"🐦",bird:"🐦",dragon:"🐉",fox:"🦊",cat:"🐱",dog:"🐶",astronaut:"🧑‍🚀",robot:"🤖","toy robot":"🤖",farmer:"🧑‍🌾",driver:"🚌","mail carrier":"📮",chef:"🧑‍🍳",server:"🧑‍🍳"}[role]||"🧑");
+const spec=window.AEROHOST_BUILD_SPEC||{},activity=String(spec.activity||"exploration").toLowerCase(),role=String(spec.character||"adventurer"),setting=String(spec.setting||"world"),recipient=String(spec.recipient||"unspecified"),destination=String(spec.destination||"unspecified"),icon=({seagull:"🐦",bird:"🐦",dragon:"🐉",fox:"🦊",cat:"🐱",dog:"🐶",astronaut:"🧑‍🚀",robot:"🤖","toy robot":"🤖",farmer:"🧑‍🌾",driver:"🚌","mail carrier":"📮",chef:"🧑‍🍳",server:"🧑‍🍳"}[role]||"🧑");
 const mode=activity==="delivery"?"delivery":activity==="flight"?"flight":activity==="driving"?"driving":activity==="swimming"?"swimming":activity==="collecting"?"collect":"explore";
 $("game-title").textContent=(role==="player"?"FIELD":role.toUpperCase())+" "+(mode==="delivery"?"DELIVERY RUN":mode==="flight"?"SKY FLIGHT":mode==="driving"?"ROUTE RUN":mode==="swimming"?"REEF QUEST":mode==="collect"?"TREASURE HUNT":"EXPLORATION");
 const W=2400,H=1600,VIEW_W=1600,VIEW_H=900,keys=Object.create(null),player={x:150,y:800,vx:0,vy:0,a:0,r:19},world=[],particles=[];
@@ -904,12 +907,12 @@ function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function add(kind,x,y,label){world.push({kind,x,y,label,active:true,phase:Math.random()*6})}
 function resetWorld(){
  world.length=0;particles.length=0;score=0;progress=0;level=1;carrying=false;done=false;paused=false;player.x=150;player.y=800;player.vx=0;player.vy=0;player.a=0;
- if(mode==="delivery"){add("hub",150,800,"POST OFFICE");for(let i=0;i<goal;i++)add("house",360+(i%3)*390,230+Math.floor(i/3)*480,"DELIVERY "+(i+1))}
+ if(mode==="delivery"){add("hub",150,800,"POST OFFICE");for(let i=0;i<goal;i++)add("house",360+(i%3)*390,230+Math.floor(i/3)*480,recipient!=="unspecified"?"TO "+recipient.toUpperCase():"DELIVERY "+(i+1))}
  else if(mode==="flight"){for(let i=0;i<goal;i++)add("ring",300+(i%3)*430,180+Math.floor(i/3)*290,"SKY RING "+(i+1));for(let i=0;i<9;i++)add("cloud",220+(i*173)%1320,100+(i*227)%800,"CLOUD")}
  else if(mode==="driving"){for(let i=0;i<goal;i++)add("checkpoint",300+i*245,260+(i%2)*470,"STOP "+(i+1));for(let i=0;i<12;i++)add("cone",180+(i*113)%1350,130+(i*197)%760,"ROAD CONE")}
  else {for(let i=0;i<goal;i++)add(mode==="swimming"?"pearl":"gem",260+(i%3)*430,180+Math.floor(i/3)*280,(mode==="swimming"?"PEARL ":"DISCOVERY ")+(i+1));for(let i=0;i<13;i++)add("tree",100+(i*127)%1400,90+(i*191)%820,"TREE")}
  $("complete").hidden=true;$("pause").textContent="Ⅱ PAUSE";$("objective").textContent=mode==="delivery"?"DELIVER THE MAIL":mode==="flight"?"FLY THROUGH THE SKY RINGS":mode==="driving"?"COMPLETE THE ROUTE":mode==="collect"?"COLLECT THE TREASURES":mode==="swimming"?"FIND THE PEARLS":"EXPLORE AND DISCOVER";
- $("mission").textContent=mode==="delivery"?"Pick up a letter at the post office, then deliver it to the glowing house.":mode==="flight"?"Fly through every glowing ring. Avoid drifting clouds.":mode==="driving"?"Drive to each route checkpoint. Steer carefully around road cones.":mode==="collect"?"Find the glowing treasures scattered around the world.":mode==="swimming"?"Swim through the reef and collect every pearl.":"Explore the area and discover every glowing landmark.";hud()
+ $("mission").textContent=mode==="delivery"?"Pick up a letter at the post office, then deliver it to "+(recipient!=="unspecified"?recipient:destination!=="unspecified"?destination:"the glowing house")+".":mode==="flight"?"Fly through every glowing ring. Avoid drifting clouds.":mode==="driving"?"Drive to each route checkpoint. Steer carefully around road cones.":mode==="collect"?"Find the glowing treasures scattered around the world.":mode==="swimming"?"Swim through the reef and collect every pearl.":"Explore the area and discover every glowing landmark.";hud()
 }
 function nearest(){let best=null,bd=65;for(const o of world){if(!o.active)continue;const d=dist(player,o);if(d<bd){bd=d;best=o}}return best}
 function finish(){done=true;$("complete").hidden=false;$("complete-title").textContent=mode==="delivery"?"All mail delivered!":"Adventure complete!";$("complete-copy").textContent="You finished the mission with "+score+" points. Nice work, "+role+"!";say("MISSION COMPLETE")}
