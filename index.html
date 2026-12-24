@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles/main.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="https://unpkg.com/compromise@14.21.0/builds/compromise.min.js" defer></script>
+  <script src="js/experience-brain.js?v=1" defer></script>
   <script src="js/app.js?v=ai-1" defer></script>
   <script type="module" src="js/website-builder-v1.js?v=5"></script>
   <script type="module" src="js/ai.js?v=quick-5"></script>
@@ -92,6 +93,7 @@
             <div class="ai-model-note"><strong>Quick Builder:</strong> Local website layouts and a procedural game engine · no AI model · no token usage.</div>
             <div class="ai-action-row"><button class="button button-primary ai-main-button" id="ai-generate-button">✧ Interpret & build</button><button class="button button-quiet" id="ai-cancel-button" type="button" hidden>Cancel</button></div>
             <div class="ai-progress" id="ai-progress" role="status">Ready to build locally. No AI tokens required.</div>
+            <section class="experience-understanding" id="experience-understanding" aria-live="polite"><div class="experience-inspector-head"><strong>What AeroHost understood</strong><span>Brain initializing</span></div><p>Describe an idea to see how AeroHost interprets it.</p></section>
           </section>
           <section class="ai-result-card">
             <div class="ai-card-heading"><span class="ai-preview-icon">▣</span><div><h2>Project preview</h2><p id="ai-result-label">Your generated project will appear here.</p></div></div>
