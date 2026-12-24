@@ -924,7 +924,7 @@ function resizeCanvas(){resize();render()}window.addEventListener("resize",resiz
       ["Festive ornaments","photo-1512909006721-3d6018887383"],
       ["A holiday table","photo-1513883049090-d0b7439799bf"],
       ["Wrapped Christmas gifts","photo-1510798831971-661eb04b3739"],
-      ["Winter holiday lights","photo-148251有"]
+      ["Winter holiday lights","photo-1543589077-47d81606c1bf"]
     ];
     const gallery = photos.map((p,i) => '<button class="photo" type="button" data-photo="'+i+'" aria-label="View '+p[0]+'"><img loading="lazy" src="https://images.unsplash.com/'+p[1]+'?auto=format&fit=crop&w=1000&q=85" alt="'+p[0]+'"><span>'+p[0]+'</span></button>').join("");
     const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b2d"><title>'+title+'</title><link rel="stylesheet" href="style.css"></head><body>' +
