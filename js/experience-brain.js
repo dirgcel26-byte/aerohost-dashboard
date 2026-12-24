@@ -90,7 +90,7 @@
   function inferModality(text, ranked) {
     const gameExplicit = /\b(game|gameplay|playable|video game|arcade|platformer|simulator|simulation)\b/.test(text);
     const siteExplicit = /\b(website|web site|webpage|web page|homepage|landing page|online site|travel guide|portfolio|encyclopedia|research center)\b/.test(text);
-    const gameSignals = /\\b(player|character|move around|walk around|run around|jump|dodge|collect|deliver|survive|quest|level|boss|enemy|venturing|exploring|wandering)\\b/.test(text);
+    const gameSignals = /\b(player|character|move around|walk around|run around|jump|dodge|collect|deliver|survive|quest|level|boss|enemy|venturing|exploring|wandering)\b/.test(text);
     const siteSignals = /\b(menu|gallery|homepage|visitors|customers|articles|opening hours|about us|destinations|species profiles)\b/.test(text);
     if (gameExplicit && siteExplicit) return "hybrid";
     if (gameExplicit) return "game";
