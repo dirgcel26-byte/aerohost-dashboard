@@ -1127,6 +1127,30 @@ document.getElementById("retry").addEventListener("click",()=>parent.document.ge
         setStatus("Bakery website created locally. No AI model or tokens were used!");
         return;
       }
+      const universal = window.AeroHostUniversalWebsite;
+      if (universal?.isWebsitePrompt?.(description) &&
+          !universal.isGamePrompt(description) &&
+          !universal.isDedicatedPrompt(description)) {
+        const result = universal.makeFiles(description, name.slice(0, 48));
+        generatedFiles = result.files;
+        if (!validateGeneratedFiles(generatedFiles)) {
+          throw new Error("The universal website architect returned incomplete website files.");
+        }
+        renderPromptReport({
+          intent: "Universal website architecture",
+          subject: result.plan.subject,
+          entities: [],
+          features: result.plan.features
+        }, {
+          siteType: result.plan.archetype,
+          sections: result.plan.features
+        });
+        showPreview(generatedFiles);
+        saveButton.disabled = false;
+        if (resultLabel) resultLabel.textContent = "Your custom " + result.plan.archetype.toLowerCase() + " website is ready. Preview it, then add it to your projects.";
+        setStatus("Universal website architect completed the build locally. No AI model, API, or tokens were used!");
+        return;
+      }
       const interpreted = interpretPrompt(description);
       const promptPlan = buildPromptPlan(interpreted);
       renderPromptReport(interpreted, promptPlan);
