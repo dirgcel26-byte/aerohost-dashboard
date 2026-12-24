@@ -29,6 +29,7 @@
   const archetypes = [
     {id:"research", re:/\b(research|science|scientific|laboratory|lab|institute|encyclopedia|biodiversity|marine biology|biology|species|wildlife)\b/, label:"Research & discovery"},
     {id:"business", re:/\b(business|company|agency|consulting|studio|professional)\b/, label:"Business"},
+    {id:"restaurant", re:/\b(restaurant|cafe|coffee shop|bakery|food truck|bistro)\b/, label:"Restaurant & hospitality"},
     {id:"education", re:/\b(school|academy|learning|education|course|class|tutorial|lesson|student)\b/, label:"Education"},
     {id:"community", re:/\b(community|nonprofit|charity|organization|club|foundation|volunteer)\b/, label:"Community"},
     {id:"travel", re:/\b(travel|tourism|destination|guide|adventure|hotel|resort|island)\b/, label:"Travel guide"},
