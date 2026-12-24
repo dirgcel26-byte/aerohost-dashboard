@@ -193,51 +193,12 @@
       "<p><b>Generation:</b> Compositional local website architect · no AI model or tokens</p>";
   }
 
-  function handleGenerate(event) {
-    const prompt=$("#ai-prompt")?.value.trim()||"";
-    if(!prompt || !isWebsitePrompt(prompt) || isGamePrompt(prompt) || isDedicatedPrompt(prompt)) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    const name=$("#ai-project-name")?.value.trim()||"My Website";
-    const button=$("#ai-save-button"), frame=$("#ai-preview-frame"), label=$("#ai-result-label"), status=$("#ai-progress");
-    window.AeroHostGeneratedFiles=null;
-    button.disabled=true;
-    try {
-      const result=makeFiles(prompt,name.slice(0,48));
-      renderReport(result.plan);
-      let html=result.files["index.html"];
-      html=html.replace(/<link\b[^>]*href=["']style\.css["'][^>]*>/i,"<style>"+result.files["style.css"]+"</style>");
-      html=html.replace(/<script\b[^>]*src=["']script\.js["'][^>]*><\/script>/i,"<script>"+result.files["script.js"].replace(/<\/script/gi,"<\\/script")+"</script>");
-      frame.srcdoc=html;
-      window.AeroHostUniversalWebsite={version:"1.0.0",interpret,makeFiles};
-      window.AeroHostGeneratedFiles=result.files;
-      window.AeroHost?.setGeneratedFiles?.(result.files);
-      button.disabled=false;
-      if(label)label.textContent="Your custom website is ready. Preview it, then add it to your projects.";
-      if(status)status.textContent="Website architected locally. No AI model, API, or tokens were used.";
-    } catch(error) {
-      if(status)status.textContent="Website generation failed: "+(error?.message||"Unknown error");
-      if(label)label.textContent="The website could not be generated. Your prompt is preserved.";
-      button.disabled=true;
-    }
-  }
-
-  document.addEventListener("click",event=>{
-    if(event.target?.closest?.("#ai-generate-button")) handleGenerate(event);
-  },true);
-  document.addEventListener("click",event=>{
-    if(!event.target?.closest?.("#ai-save-button") || !window.AeroHostGeneratedFiles) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    const name=$("#ai-project-name")?.value.trim()||"My Website";
-    const saved=window.AeroHost?.addGeneratedProject?.(name,window.AeroHostGeneratedFiles);
-    if(saved){
-      $("#ai-save-button").disabled=true;
-      if($("#ai-result-label")) $("#ai-result-label").textContent="Saved to My projects!";
-      if($("#ai-progress")) $("#ai-progress").textContent="Saved! Your website is ready to edit or publish.";
-    } else if($("#ai-progress")) {
-      $("#ai-progress").textContent="Could not save the generated website. Your browser workspace may be full.";
-    }
-  },true);
-  window.AeroHostUniversalWebsite={version:"1.0.0",interpret,makeFiles};
+  window.AeroHostUniversalWebsite={
+    version:"1.1.0",
+    interpret,
+    makeFiles,
+    isWebsitePrompt,
+    isGamePrompt,
+    isDedicatedPrompt
+  };
 })();
