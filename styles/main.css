@@ -150,3 +150,32 @@
 @media (max-width: 560px) {
   .experience-inspector-grid { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Experience Design Director */
+.design-direction { background: linear-gradient(145deg, rgba(230,245,255,.94), rgba(248,252,255,.92)); }
+.experience-direction-title {
+  margin: 2px 0 12px;
+  color: #205b80;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  text-transform: capitalize;
+}
+.design-direction .experience-inspector-group p {
+  margin: 0;
+  color: #426b83;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.experience-direction-rationale {
+  margin-top: 13px;
+  padding: 10px 12px;
+  border-left: 3px solid #79b8dc;
+  border-radius: 0 9px 9px 0;
+  background: rgba(255,255,255,.7);
+  color: #52758a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.experience-direction-warning { margin-top: 10px; }
