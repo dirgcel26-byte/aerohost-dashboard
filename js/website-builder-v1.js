@@ -221,5 +221,19 @@
   document.addEventListener("click",event=>{
     if(event.target?.closest?.("#ai-generate-button")) handleGenerate(event);
   },true);
+  document.addEventListener("click",event=>{
+    if(!event.target?.closest?.("#ai-save-button") || !window.AeroHostGeneratedFiles) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const name=$("#ai-project-name")?.value.trim()||"My Website";
+    const saved=window.AeroHost?.addGeneratedProject?.(name,window.AeroHostGeneratedFiles);
+    if(saved){
+      $("#ai-save-button").disabled=true;
+      if($("#ai-result-label")) $("#ai-result-label").textContent="Saved to My projects!";
+      if($("#ai-progress")) $("#ai-progress").textContent="Saved! Your website is ready to edit or publish.";
+    } else if($("#ai-progress")) {
+      $("#ai-progress").textContent="Could not save the generated website. Your browser workspace may be full.";
+    }
+  },true);
   window.AeroHostUniversalWebsite={version:"1.0.0",interpret,makeFiles};
 })();
