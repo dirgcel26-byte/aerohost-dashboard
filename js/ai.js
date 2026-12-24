@@ -1136,15 +1136,18 @@ document.getElementById("retry").addEventListener("click",()=>parent.document.ge
         if (!validateGeneratedFiles(generatedFiles)) {
           throw new Error("The universal website architect returned incomplete website files.");
         }
-        renderPromptReport({
-          intent: "Universal website architecture",
-          subject: result.plan.subject,
-          entities: [],
-          features: result.plan.features
-        }, {
-          siteType: result.plan.archetype,
-          sections: result.plan.features
-        });
+        let websiteReport = document.getElementById("ai-website-architecture-report");
+        if (!websiteReport) {
+          websiteReport = document.createElement("section");
+          websiteReport.id = "ai-website-architecture-report";
+          websiteReport.style.cssText = "margin-top:14px;padding:15px;border:1px solid #c9e5ed;border-radius:15px;background:#f3fbff;color:#17445b;font:13px/1.5 system-ui,sans-serif";
+          document.getElementById("ai-progress")?.insertAdjacentElement("afterend", websiteReport);
+        }
+        websiteReport.innerHTML = "<h3 style='margin:0 0 9px'>Website design plan</h3>" +
+          "<p><b>Website type:</b> " + escapeHtml(result.plan.archetype) + "</p>" +
+          "<p><b>Subject:</b> " + escapeHtml(result.plan.subject) + "</p>" +
+          "<p><b>Included features:</b> " + result.plan.features.map(escapeHtml).join(" · ") + "</p>" +
+          "<p><b>Generation:</b> Local compositional website architect · no AI tokens</p>";
         showPreview(generatedFiles);
         saveButton.disabled = false;
         if (resultLabel) resultLabel.textContent = "Your custom " + result.plan.archetype.toLowerCase() + " website is ready. Preview it, then add it to your projects.";
