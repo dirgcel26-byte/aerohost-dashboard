@@ -7,7 +7,7 @@
 
   const CONCEPTS = [
     {id:"photography",terms:["photography","photographer","photoshoot","photographs","photo archive"],domain:"visual",purpose:"showcase",mood:["artistic","expressive"],widgets:["gallery","lightbox"],layout:["masonry","editorial"]},
-    {id:"portfolio",terms:["portfolio","showcase","body of work"],domain:"visual",purpose:"showcase",mood:["personal","creative"],widgets:["gallery","作品"],layout:["editorial"]},
+    {id:"portfolio",terms:["portfolio","showcase","body of work"],domain:"visual",purpose:"showcase",mood:["personal","creative"],widgets:["gallery","project highlights"],layout:["editorial"]},
     {id:"travel",terms:["travel","tourism","destination","travel guide","island guide","explore islands"],domain:"travel",purpose:"discovery",mood:["adventurous","welcoming"],widgets:["destination explorer","map","travel tips"],layout:["editorial","image-led"]},
     {id:"island",terms:["island","islands","archipelago","beach","coast"],domain:"geography",purpose:"discovery",mood:["relaxed","adventurous"],widgets:["destination cards","map"],layout:["image-led"]},
     {id:"marine_biology",terms:["marine biology","marine research","ocean science","marine science"],domain:"science",purpose:"research",mood:["curious","trustworthy"],widgets:["species index","research articles","field notes"],layout:["scientific","sidebar-index"]},
@@ -28,6 +28,14 @@
     {id:"delivery",terms:["delivery","deliver","mail carrier","deliver letters","deliver packages"],domain:"activity",purpose:"task_game",mood:["purposeful"],widgets:["pickup","recipient","route objectives"],layout:["world-space"]},
     {id:"exploration",terms:["explore","exploring","exploration","discover","discovering","wander","venturing"],domain:"activity",purpose:"discovery",mood:["curious","adventurous"],widgets:["landmarks","discoveries","journal"],layout:["world-space"]}
   ];
+
+  const RELATIONS = {
+    photography: {portfolio:0.65}, portfolio: {photography:0.65},
+    travel: {island:0.75}, island: {travel:0.7},
+    marine_biology: {biology:0.8,species:0.9}, biology: {species:0.75,marine_biology:0.55},
+    species: {marine_biology:0.8,biology:0.65},
+    robot: {exploration:0.45}, bird: {exploration:0.35}, delivery: {exploration:0.35}
+  };
 
   const FEATURE_RULES = [
     ["gallery",/\b(gallery|photo gallery|image gallery|photographs|photos)\b/],
@@ -50,21 +58,33 @@
   const unique = values => [...new Set(values)];
 
   function scoreConcepts(text) {
-    const scores = [];
+    const direct = new Map();
     for (const concept of CONCEPTS) {
       let score = 0;
       const matched = [];
       for (const term of concept.terms) {
         const phrase = clean(term);
         if (phrase && (" " + text + " ").includes(" " + phrase + " ")) {
-          const weight = phrase.includes(" ") ? 3 : 1;
-          score += weight;
+          score += phrase.includes(" ") ? 3 : 1;
           matched.push(term);
         }
       }
-      if (score) scores.push({concept, score, matched});
+      if (score) direct.set(concept.id,{concept,score,matched,direct:true});
     }
-    return scores.sort((a,b) => b.score-a.score);
+    // One-hop spreading activation adds related concepts without outranking direct matches.
+    const activated = new Map(direct);
+    for (const [id, hit] of direct) {
+      for (const [relatedId, weight] of Object.entries(RELATIONS[id] || {})) {
+        const related = CONCEPTS.find(x => x.id === relatedId);
+        if (!related) continue;
+        const propagated = hit.score * weight;
+        const existing = activated.get(relatedId);
+        if (!existing || propagated > existing.score) {
+          activated.set(relatedId,{concept:related,score:propagated,matched:[],direct:false,activatedBy:id});
+        }
+      }
+    }
+    return [...activated.values()].sort((a,b) => b.score-a.score);
   }
 
   function inferModality(text, ranked) {
