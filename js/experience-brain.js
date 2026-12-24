@@ -118,6 +118,41 @@
     return text.split(" ").filter(w => !STOP.has(w)).slice(0,6).join(" ");
   }
 
+
+  const LOCATION_ALIASES = [
+    {name:"Philippines",terms:["philippines","the philippines","philippine"]},
+    {name:"Indonesia",terms:["indonesia","indonesian"]},{name:"Australia",terms:["australia","australian"]},
+    {name:"Belize",terms:["belize"]},{name:"Mexico",terms:["mexico","mexican"]},{name:"Fiji",terms:["fiji","fijian"]},
+    {name:"Maldives",terms:["maldives","maldivian"]},{name:"Thailand",terms:["thailand","thai"]},
+    {name:"Malaysia",terms:["malaysia","malaysian"]},{name:"Papua New Guinea",terms:["papua new guinea"]},
+    {name:"Japan",terms:["japan","japanese"]},{name:"Egypt",terms:["egypt","egyptian"]},
+    {name:"Tanzania",terms:["tanzania","tanzanian"]},{name:"Palau",terms:["palau"]},
+    {name:"Solomon Islands",terms:["solomon islands"]},{name:"Vanuatu",terms:["vanuatu"]},
+    {name:"Seychelles",terms:["seychelles"]}
+  ];
+  const REEF_LOCATIONS = [
+    {name:"Great Barrier Reef",country:"Australia",terms:["great barrier reef"]},
+    {name:"Tubbataha Reefs Natural Park",country:"Philippines",terms:["tubbataha","tubbataha reefs"]},
+    {name:"Apo Reef",country:"Philippines",terms:["apo reef"]},
+    {name:"Raja Ampat",country:"Indonesia",terms:["raja ampat"]},
+    {name:"Belize Barrier Reef",country:"Belize",terms:["belize barrier reef"]},
+    {name:"Red Sea",country:null,terms:["red sea"]}
+  ];
+  function extractLocation(prompt) {
+    const text = clean(prompt);
+    for (const place of REEF_LOCATIONS) {
+      if (place.terms.some(term => (" " + text + " ").includes(" " + clean(term) + " "))) {
+        return {name:place.name,country:place.country,kind:place.country ? "named-reef" : "region",explicit:true};
+      }
+    }
+    for (const country of LOCATION_ALIASES) {
+      if (country.terms.some(term => (" " + text + " ").includes(" " + clean(term) + " "))) {
+        return {name:country.name,country:country.name,kind:"country",explicit:true};
+      }
+    }
+    return null;
+  }
+
   function interpret(prompt) {
     const text = clean(prompt);
     const ranked = scoreConcepts(text);
@@ -138,6 +173,7 @@
       version: VERSION,
       originalPrompt: String(prompt || ""),
       normalizedPrompt: text,
+      location: extractLocation(prompt),
       modality,
       subject: extractSubject(text, ranked),
       concepts: top.map(x=>({id:x.concept.id,score:x.score,matchedTerms:x.matched})),
@@ -205,7 +241,7 @@
     });
   }
 
-  const api = Object.freeze({version:VERSION,interpret,explain,selfTest,concepts:CONCEPTS.map(x=>x.id)});
+  const api = Object.freeze({version:VERSION,interpret,extractLocation,explain,selfTest,concepts:CONCEPTS.map(x=>x.id)});
   window.AeroHostExperienceBrain = api;
 
   function attach() {
