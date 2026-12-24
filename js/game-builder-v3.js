@@ -45,6 +45,7 @@ function interpret(prompt){
  for(const [name,aliases] of ROLE){if(aliases.some(a=>new RegExp("\\b"+a.replace(/[.*+?^|[\]\\]/g,"\\$&")+"\\b").test(p))){role=name;break}}
  let activity="exploration";for(const [name,re] of ACT){if(re.test(p)){activity=name;break}}
  let setting="world";
+ if(/\b(kid\x27s|children\x27s) messy (bedroom|room)\b/.test(p))setting="kid\x27s messy room";
  const settings=["bedroom","kid's room","children's room","room","house","kitchen","restaurant","bakery","farm","village","town","city","forest","jungle","ocean","sea","reef","space","planet","school","castle","island","mountain","desert","workshop","harbor","port","garden","park","road","market"];
  for(const s of settings){if(p.includes(s)){setting=s==="kid's room"||s==="children's room"?"bedroom":s;break}}
  if(setting==="world"&&/\bspace\b/.test(p))setting="space";
@@ -73,7 +74,7 @@ function worldGen(p,d){
  else{add("land-a","Starting landmark","landmark","🗺️",420,420);add("land-b","Point of interest","landmark","🏛️",1050,880);add("land-c","Hidden area","landmark","✨",1770,430);add("object-a","Interesting object","object","🔎",760,1160)}
  const tasks=[],task=(id,label,emoji,x,y,action="step")=>{add(id,label,"task",emoji,x,y);tasks.push({targetId:id,label,action})};
  const a=p.activity;
- if(a==="delivery"){task("pickup","Delivery parcel","📦",470,1120,"pickup");task("recipient","Delivery recipient","🏡",1810,1120,"deliver")}
+ if(a==="delivery"){task("pickup",p.object==="unspecified"?"Delivery parcel":"Delivery "+p.object,"📦",470,1120,"pickup");task("recipient",p.recipient==="unspecified"?"Delivery recipient":"Deliver to "+p.recipient,"🏡",1810,1120,"deliver")}
  else if(a==="cooking"||a==="baking"){[["ingredients","Ingredients","🥕"],["prepare","Preparation counter","🥣"],["cook","Cooking station","🍳"],["finish","Serving plate","🍽️"]].forEach((v,i)=>task(v[0],v[1],v[2],360+i*470,1130-(i%2)*250))}
  else if(a==="farming"){[["soil","Prepare soil","🟫"],["seed","Plant a seed","🌱"],["water-crop","Water the crop","💧"],["harvest","Harvest the crop","🧺"]].forEach((v,i)=>task(v[0],v[1],v[2],350+i*470,1130-(i%2)*250))}
  else if(a==="building"){[["pieces","Building pieces","🧱"],["foundation","Foundation","🪵"],["structure","Finished structure","🏠"]].forEach((v,i)=>task(v[0],v[1],v[2],420+i*620,1100-(i%2)*260))}
