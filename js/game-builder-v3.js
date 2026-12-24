@@ -47,7 +47,7 @@ function interpret(prompt){
  let setting="world";
  if(/\b(kid\x27s|children\x27s) messy (bedroom|room)\b/.test(p))setting="kid\x27s messy room";
  const settings=["bedroom","kid's room","children's room","room","house","kitchen","restaurant","bakery","farm","village","town","city","forest","jungle","ocean","sea","reef","space","planet","school","castle","island","mountain","desert","workshop","harbor","port","garden","park","road","market"];
- for(const s of settings){if(p.includes(s)){setting=s==="kid's room"||s==="children's room"?"bedroom":s;break}}
+ if(setting==="world")for(const s of settings){if(p.includes(s)){setting=s==="kid's room"||s==="children's room"?"bedroom":s;break}}
  if(setting==="world"&&/\bspace\b/.test(p))setting="space";
  const dimension=/\b(3d|three dimensional|first person|immersive world|rotate the camera)\b/.test(p)?"3D":/\b(2d|two dimensional|top down|side scroller)\b/.test(p)?"2D":"2D";
  let object="unspecified";
