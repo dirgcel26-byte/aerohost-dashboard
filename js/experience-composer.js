@@ -20,7 +20,7 @@
       ["Green sea turtle","Chelonia mydas","Reptile","A marine turtle found in tropical and subtropical seas, often feeding on seagrasses as an adult."],
       ["Giant clam","Tridacna gigas","Mollusc","A large reef bivalve that lives with symbiotic photosynthetic algae."],
       ["Blue sea star","Linckia laevigata","Echinoderm","A familiar tropical reef invertebrate found across the Indo-Pacific."],
-      ["Whale shark","Rhincodon typus","Fish","The world's largest fish, a filter feeder that sometimes visits Philippine waters."],
+      ["Whale shark","Rhincodon typus","Fish","The world's largest fish, a filter feeder found in tropical and warm-temperate oceans around the world."],
       ["Hawksbill sea turtle","Eretmochelys imbricata","Reptile","A critically endangered marine turtle associated with coral reef habitats."]
     ];
     const photos = [
