@@ -87,7 +87,7 @@ function worldGen(p,d){
  return {world:w,tasks,spawn:{x:170,y:760},seed};
 }
 function validate(p,d,g){const errors=[];if(!p.role||!p.activity||!p.setting)errors.push("Missing semantic slots");if(d.verbs.length<3)errors.push("Insufficient gameplay verbs");if(g.world.entities.length<5)errors.push("World is incomplete");if(g.tasks.length<2)errors.push("Not enough objectives");const ids=new Set(g.world.entities.map(e=>e.id));g.tasks.forEach(t=>{if(!ids.has(t.targetId))errors.push("Missing target "+t.targetId)});return{valid:!errors.length,errors}}
-function selfTest(p,d,g){const tests=[["role and activity identified",!!p.role&&!!p.activity],["2D/3D selected",["2D","3D"].includes(p.dimension)],["procedural world populated",g.world.entities.length>=5],["spatial relationships assigned",g.world.entities.every(e=>!!e.relationship)],["objectives generated",g.tasks.length>=2],["every objective has a target",g.tasks.every(t=>g.world.entities.some(e=>e.id===t.targetId))],["multiple gameplay verbs",d.verbs.length>=3]];return{passed:tests.filter(t=>t[1]).length,total:tests.length,tests}}
+function selfTest(p,d,g){let inventory=0,index=0,sequence=true;for(const task of g.tasks){if(task.action==="pickup")inventory++;else if(task.action==="deliver"){if(!inventory)sequence=false;else inventory--;}index++;}const tests=[["role and activity identified",!!p.role&&!!p.activity],["2D/3D selected",["2D","3D"].includes(p.dimension)],["procedural world populated",g.world.entities.length>=5],["spatial relationships assigned",g.world.entities.every(e=>!!e.relationship)],["objectives generated",g.tasks.length>=2],["every objective has a target",g.tasks.every(t=>g.world.entities.some(e=>e.id===t.targetId))],["multiple gameplay verbs",d.verbs.length>=3],["quest sequence simulation",sequence&&index===g.tasks.length]];return{passed:tests.filter(t=>t[1]).length,total:tests.length,tests}}
 function icon(role){return({"toy robot":"🤖",astronaut:"🧑‍🚀",seagull:"🐦",bird:"🦅",dragon:"🐉",fox:"🦊",cat:"🐈",dog:"🐕",farmer:"🧑‍🌾",chef:"🧑‍🍳","bus driver":"🚌","mail carrier":"📮",explorer:"🧭",player:"🧑"})[role]||"🧑"}
 function runtimeFactory(spec){
  "use strict";
@@ -151,5 +151,6 @@ function boot(){
  },true);
  document.addEventListener("click",event=>{if(!event.target.closest("#ai-save-button")||!built)return;event.preventDefault();event.stopImmediatePropagation();if(!window.AeroHost?.addGeneratedProject){$("#ai-progress").textContent="Project storage is unavailable. Refresh and try again.";return}if(window.AeroHost.addGeneratedProject(builtName,built)){save.disabled=true;$("#ai-result-label").textContent="Saved to My projects. Open it to edit or export.";$("#ai-progress").textContent="Game saved successfully. No AI API or tokens used."}},true);
 }
+window.AeroHostGameBuilderV3=Object.freeze({interpret,design,worldGen,validate,selfTest,makeFiles});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
