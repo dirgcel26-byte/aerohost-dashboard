@@ -10,6 +10,8 @@
     {id:"portfolio",terms:["portfolio","showcase","body of work"],domain:"visual",purpose:"showcase",mood:["personal","creative"],widgets:["gallery","project highlights"],layout:["editorial"]},
     {id:"travel",terms:["travel","tourism","destination","travel guide","island guide","explore islands"],domain:"travel",purpose:"discovery",mood:["adventurous","welcoming"],widgets:["destination explorer","map","travel tips"],layout:["editorial","image-led"]},
     {id:"island",terms:["island","islands","archipelago","beach","coast"],domain:"geography",purpose:"discovery",mood:["relaxed","adventurous"],widgets:["destination cards","map"],layout:["image-led"]},
+    {id:"coral_reef",terms:["coral reef","coral reefs","reef ecosystem","reef expedition","underwater reef","underwater exploration","coral garden","reef"],domain:"marine",purpose:"discovery",mood:["immersive","curious","vibrant"],widgets:["reef zones","marine species explorer","underwater gallery","conservation guide"],layout:["immersive underwater","expedition"]},
+    {id:"underwater",terms:["underwater","beneath the sea","ocean depths","submerged","under the sea"],domain:"marine",purpose:"exploration",mood:["immersive","calm","adventurous"],widgets:["underwater scenes","marine species explorer"],layout:["immersive underwater"]},
     {id:"marine_biology",terms:["marine biology","marine research","ocean science","marine science"],domain:"science",purpose:"research",mood:["curious","trustworthy"],widgets:["species index","research articles","field notes"],layout:["scientific","sidebar-index"]},
     {id:"biology",terms:["biology","biodiversity","ecosystem","wildlife","conservation"],domain:"science",purpose:"education",mood:["curious","informative"],widgets:["encyclopedia","filters","articles"],layout:["reference"]},
     {id:"species",terms:["species","sea creatures","marine life","animals","plants"],domain:"life_science",purpose:"reference",mood:["informative","curious"],widgets:["searchable catalog","species profiles"],layout:["sidebar-index"]},
@@ -32,7 +34,9 @@
   const RELATIONS = {
     photography: {portfolio:0.65}, portfolio: {photography:0.65},
     travel: {island:0.75}, island: {travel:0.7},
-    marine_biology: {biology:0.8,species:0.9}, biology: {species:0.75,marine_biology:0.55},
+    coral_reef: {underwater:0.9,marine_biology:0.9,biology:0.65,species:0.8},
+    underwater: {coral_reef:0.9,marine_biology:0.65},
+    marine_biology: {biology:0.8,species:0.9,coral_reef:0.75}, biology: {species:0.75,marine_biology:0.55},
     species: {marine_biology:0.8,biology:0.65},
     robot: {exploration:0.45}, bird: {exploration:0.35}, delivery: {exploration:0.35}
   };
@@ -189,6 +193,7 @@
       ["Create a photography portfolio with an image gallery","website","photography"],
       ["Build a travel guide for exploring beautiful islands in the Philippines","website","travel"],
       ["Create a marine biology research center with an interactive species encyclopedia","website","marine_biology"],
+      ["Create an interactive coral reef exploration website","website","coral_reef"],
       ["Create a Christmas greeting website with a photo gallery","website","christmas"],
       ["I am a toy robot venturing around a kid's messy room","game_candidate","robot"],
       ["Make a playable game about a seagull delivering letters","game","bird"]
