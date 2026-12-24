@@ -91,7 +91,7 @@ function selfTest(p,d,g){const tests=[["role and activity identified",!!p.role&&
 function icon(role){return({"toy robot":"🤖",astronaut:"🧑‍🚀",seagull:"🐦",bird:"🦅",dragon:"🐉",fox:"🦊",cat:"🐈",dog:"🐕",farmer:"🧑‍🌾",chef:"🧑‍🍳","bus driver":"🚌","mail carrier":"📮",explorer:"🧭",player:"🧑"})[role]||"🧑"}
 function runtimeFactory(spec){
  "use strict";
- const canvas=document.getElementById("game-canvas"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
+ let canvas=document.getElementById("game-canvas"),ctx=null;const $=id=>document.getElementById(id);if(spec.dimension!=="3D")ctx=canvas.getContext("2d");
  const entities=spec.world.entities.map(e=>Object.assign({},e,{components:{Transform:{x:e.x,y:e.y},Interactable:{enabled:e.interactable},Identity:{label:e.label}}}));
  const player={x:spec.spawn.x,y:spec.spawn.y,speed:250,inventory:[],questIndex:0,components:{Movement:{speed:250},Inventory:{items:[]},QuestState:{index:0}}};
  const keys=Object.create(null);let cam={x:0,y:0},last=performance.now(),paused=false,done=false,toast=0;
@@ -124,7 +124,7 @@ function runtimeFactory(spec){
  $("game-action").addEventListener("click",interact);$("game-restart").addEventListener("click",reset);$("game-restart-complete").addEventListener("click",reset);
  document.querySelectorAll("[data-game-key]").forEach(b=>{const k=b.dataset.gameKey,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};b.addEventListener("pointerdown",down);["pointerup","pointerleave","pointercancel"].forEach(n=>b.addEventListener(n,up))});
  hud();resize();
- if(spec.dimension==="3D"){start3D().then(()=>say("3D world ready. WASD to move, E to interact.")).catch(()=>{ $("game-mode").textContent="2D fallback · WebGL unavailable";say("3D could not start. Using the lightweight 2D renderer.");requestAnimationFrame(loop)})}
+ if(spec.dimension==="3D"){start3D().then(()=>say("3D world ready. WASD to move, E to interact.")).catch(()=>{ $("game-mode").textContent="2D fallback · WebGL unavailable";const parent=canvas.parentNode,replacement=canvas.cloneNode(false);parent.replaceChild(replacement,canvas);canvas=replacement;ctx=canvas.getContext("2d");resize();say("3D could not start. Using the lightweight 2D renderer.");requestAnimationFrame(loop)})}
  else{say("World ready. Use WASD or arrows and press E near objects.");requestAnimationFrame(loop)}
 }
 function makeFiles(name,p,d,g,t){
