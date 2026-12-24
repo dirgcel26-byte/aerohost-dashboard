@@ -1127,6 +1127,17 @@ document.getElementById("retry").addEventListener("click",()=>parent.document.ge
         setStatus("Bakery website created locally. No AI model or tokens were used!");
         return;
       }
+      const reefComposer = window.AeroHostExperienceComposer;
+      if (reefComposer?.canCompose?.(description, window.AeroHostExperienceBrain?.interpret?.(description), window.AeroHostDesignDirector?.decide?.(window.AeroHostExperienceBrain?.interpret?.(description)))) {
+        const reefResult = reefComposer.makeFiles(description, name.slice(0, 48));
+        generatedFiles = reefResult.files;
+        if (!validateGeneratedFiles(generatedFiles)) throw new Error("The reef experience composer returned incomplete website files.");
+        showPreview(generatedFiles);
+        saveButton.disabled = false;
+        if (resultLabel) resultLabel.textContent = "Your underwater reef expedition is ready. Preview it, then add it to your projects.";
+        setStatus("Underwater reef experience composed locally. No AI model, API, or tokens were used!");
+        return;
+      }
       const universal = window.AeroHostUniversalWebsite;
       if (universal?.isWebsitePrompt?.(description) &&
           !universal.isGamePrompt(description) &&
