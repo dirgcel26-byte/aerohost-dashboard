@@ -909,6 +909,48 @@ function resizeCanvas(){resize();render()}window.addEventListener("resize",resiz
     return {"index.html":html,"style.css":css,"script.js":script};
   }
 
+  function isBakeryWebsitePrompt(prompt) {
+    const p = String(prompt || "").toLowerCase();
+    return /\b(bakery|bakeries|patisserie|pastry shop|cafe|coffee shop)\b/.test(p) &&
+      /\b(website|web site|webpage|web page|homepage|landing page|site|menu|gallery)\b/.test(p) &&
+      !/\b(game|simulator|simulation|playable|gameplay)\b/.test(p);
+  }
+
+  // A dedicated website route, separate from the game interpreter.
+  function generateBakeryWebsite(name, prompt) {
+    const title = escapeHtml(name || "The Little Bakery");
+    const menu = [
+      ["🥐","Butter Croissant","Flaky, golden layers with a buttery centre.","₱95"],
+      ["🍞","Sourdough Loaf","A slow-fermented loaf with a crisp crust.","₱180"],
+      ["🍰","Strawberry Shortcake","Vanilla sponge, cream, and fresh strawberries.","₱165"],
+      ["🍪","Chocolate Chip Cookies","Freshly baked with rich chocolate chips.","₱65"],
+      ["🧁","Vanilla Cupcake","A soft cupcake with a swirl of frosting.","₱75"],
+      ["🥧","Apple Crumble Tart","Spiced apples under a buttery crumble.","₱130"]
+    ];
+    const menuHTML = menu.map(x => '<article class="menu-card"><span class="food-icon">' + x[0] + '</span><div><h3>' + x[1] + '</h3><p>' + x[2] + '</p></div><b>' + x[3] + '</b></article>').join("");
+    const photos = [
+      ["Fresh artisan bread","photo-1509440159596-0249088772ff"],
+      ["Golden croissants","photo-1555507036-ab1f4038808a"],
+      ["Celebration cake","photo-1578985545062-69928b1d9587"],
+      ["Fresh pastries","photo-1509365465985-25d11c17e812"],
+      ["Chocolate chip cookies","photo-1499636136210-6f4ee915583e"],
+      ["A cozy bakery table","photo-1517433670267-08bbd4be890f"]
+    ];
+    const galleryHTML = photos.map((x,i) => '<figure><img loading="lazy" src="https://images.unsplash.com/' + x[1] + '?auto=format&fit=crop&w=900&q=82" alt="' + x[0] + '"><figcaption>' + x[0] + '</figcaption></figure>').join("");
+    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><link rel="stylesheet" href="style.css"></head><body>' +
+      '<header><a class="brand" href="#home">✿ ' + title + '<small>BAKED FRESH, EVERY DAY</small></a><button id="toggle" aria-label="Toggle menu">☰</button><nav id="nav"><a href="#home">Home</a><a href="#menu">Menu</a><a href="#gallery">Gallery</a><a href="#story">Our story</a></nav><a class="visit-link" href="#visit">Visit us ↗</a></header>' +
+      '<main><section class="hero" id="home"><div><span class="eyebrow">A LITTLE JOY, FRESH FROM THE OVEN</span><h1>Made with love.<br><em>Served warm.</em></h1><p>From flaky morning pastries to cakes worth celebrating, there is always something lovely waiting at our bakery.</p><a class="button" href="#menu">Explore the menu ↗</a><small class="fresh">✳ Small batches · Freshly baked · Made with care</small></div><div class="hero-image"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=88" alt="Fresh artisan bread"></div></section>' +
+      '<div class="ribbon">✦ GOOD THINGS TAKE TIME ✦ AND OUR DOUGH IS WORTH THE WAIT ✦</div>' +
+      '<section class="section" id="menu"><div class="heading"><div><span class="eyebrow">CUSTOMER FAVOURITES</span><h2>The bakery menu</h2></div><p>Comforting classics, lovely ingredients, and a little something for every craving.</p></div><div class="menu-grid">' + menuHTML + '</div><p class="note">Sample menu and prices. Edit these to match your bakery.</p></section>' +
+      '<section class="section gallery-section" id="gallery"><div class="heading"><div><span class="eyebrow">FRESH FROM OUR KITCHEN</span><h2>A peek inside</h2></div><p>A few delicious moments from our little corner of the world.</p></div><div class="gallery-grid">' + galleryHTML + '</div></section>' +
+      '<section class="story section" id="story"><div class="story-art">✿<small>GOOD FOOD<br>GOOD MOOD</small></div><div><span class="eyebrow">OUR LITTLE STORY</span><h2>Made by hand, shared with heart.</h2><p>We believe the best bakery moments are the simple ones: the smell of warm bread, a favourite pastry with coffee, and something sweet shared with someone special.</p><p>Our shelves are filled with comforting classics and fresh-baked favourites, made with care every day.</p></div></section>' +
+      '<section class="visit" id="visit"><div><span class="eyebrow">YOUR TABLE IS WAITING</span><h2>Come by for something lovely.</h2><p>Drop in, pick a favourite, and make yourself at home.</p></div><a class="button light" href="mailto:hello@example.com">Get in touch ↗</a></section></main>' +
+      '<footer><b>✿ ' + title + '</b><span>Freshly baked with care.</span><a href="#home">Back to top ↑</a><small>© <span id="year"></span> ' + title + '</small></footer><script src="script.js"></script></body></html>';
+    const css = ':root{--ink:#3f2b25;--muted:#806b60;--cream:#fbf4e9;--paper:#fffdf8;--rose:#bd765d;--sage:#71816b;--line:#eadfd0}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,serif}a{color:inherit;text-decoration:none}header{height:84px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;gap:25px;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.brand{font-size:20px;font-weight:bold}.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:2px;color:var(--muted);margin:4px 0 0 27px}nav{display:flex;gap:28px;font:12px Arial,sans-serif;color:var(--muted)}nav a:hover{color:var(--rose)}.visit-link{font:12px Arial,sans-serif;background:var(--ink);color:white;padding:13px 18px}.hero{max-width:1200px;margin:auto;padding:75px 7%;display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}.eyebrow{font:10px Arial,sans-serif;letter-spacing:2px;color:var(--rose);font-weight:bold}.hero h1{font-size:clamp(48px,6vw,78px);line-height:1;letter-spacing:-3px;font-weight:normal;margin:22px 0}.hero h1 em{color:var(--rose)}.hero p,.heading p,.story p,.visit p{font:14px/1.8 Arial,sans-serif;color:var(--muted)}.hero p{max-width:440px}.button{display:inline-block;margin-top:18px;padding:15px 21px;background:var(--ink);color:white;font:12px Arial,sans-serif}.fresh{display:block;margin-top:32px;color:var(--muted);font:10px Arial,sans-serif;letter-spacing:1px}.hero-image{height:440px}.hero-image img{width:100%;height:100%;object-fit:cover;border-radius:48% 48% 3px 3px}.ribbon{text-align:center;padding:17px;background:#e9ddcc;color:#775f50;font:10px Arial,sans-serif;letter-spacing:2px}.section{max-width:1200px;margin:auto;padding:85px 7%}.heading{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:30px}.heading h2,.story h2,.visit h2{font-size:clamp(34px,4vw,48px);font-weight:normal;margin:12px 0}.heading p{max-width:350px}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.menu-card{display:flex;align-items:center;gap:15px;padding:18px;background:var(--paper);border:1px solid var(--line)}.food-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#f4e8d8;font-size:26px;flex:none}.menu-card div{flex:1}.menu-card h3{font-size:17px;font-weight:normal;margin:0 0 5px}.menu-card p{font:11px/1.5 Arial,sans-serif;color:var(--muted);margin:0}.menu-card b{font:13px Arial,sans-serif;color:var(--rose);white-space:nowrap}.note{font:10px Arial,sans-serif;color:#927d70;margin-top:16px}.gallery-section{padding-top:30px}.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:210px;gap:14px}.gallery-grid figure{position:relative;margin:0;overflow:hidden;background:#eadccc}.gallery-grid img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.gallery-grid figure:hover img{transform:scale(1.05)}figcaption{position:absolute;bottom:0;left:0;right:0;padding:28px 13px 12px;color:white;background:linear-gradient(transparent,#24150fb8);font:12px Arial,sans-serif}.story{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center}.story-art{min-height:290px;display:grid;place-content:center;text-align:center;background:#e9ddcc;color:var(--rose);font-size:85px}.story-art small{font:11px/1.8 Arial,sans-serif;letter-spacing:3px;color:#795d4c}.visit{padding:48px 8%;background:var(--sage);color:white;display:flex;align-items:center;justify-content:space-between;gap:20px}.visit .eyebrow{color:#f1d5bd}.visit h2{margin-bottom:8px}.visit p{color:#e4e9df}.light{background:#fffaf2;color:#4b3930;white-space:nowrap}footer{padding:27px 7%;display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--muted);font:11px Arial,sans-serif}footer b{font:18px Georgia,serif;color:var(--ink)}@media(max-width:760px){header{height:70px;padding:0 5%}#toggle{display:block;margin-left:auto;border:0;background:none;font-size:22px;color:var(--ink)}nav{display:none;position:absolute;top:69px;left:0;right:0;padding:20px;background:var(--paper);flex-direction:column}nav.open{display:flex}.visit-link{display:none}.hero{grid-template-columns:1fr;padding:52px 7%;gap:35px}.hero-image{height:340px;margin:0 12px}.heading{display:block}.menu-grid{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:155px}.story{grid-template-columns:1fr;gap:30px}.story-art{min-height:220px}.visit{align-items:flex-start;flex-direction:column}footer{flex-wrap:wrap}}@media(max-width:420px){.hero h1{font-size:49px}.gallery-grid{grid-auto-rows:130px}.menu-card{gap:10px;padding:13px}.food-icon{width:44px;height:44px;font-size:22px}}';
+    const script = 'document.getElementById("year").textContent=new Date().getFullYear();const t=document.getElementById("toggle"),n=document.getElementById("nav");t?.addEventListener("click",()=>n.classList.toggle("open"));n?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>n.classList.remove("open")));';
+    return {"index.html":html,"style.css":css,"script.js":script};
+  }
+
   function generateSite(name, prompt) {
     if (isShapeGame(prompt)) return generateShapeGame(name);
     if (isRestaurantSim(prompt)) return generateRestaurantSim(name);
@@ -1035,6 +1077,15 @@ document.getElementById("retry").addEventListener("click",()=>parent.document.ge
     }
 
     try {
+      if (isBakeryWebsitePrompt(description)) {
+        generatedFiles = generateBakeryWebsite(name.slice(0, 48), description);
+        if (!validateGeneratedFiles(generatedFiles)) throw new Error("The bakery website generator did not return a complete website.");
+        showPreview(generatedFiles);
+        saveButton.disabled = false;
+        if (resultLabel) resultLabel.textContent = "Your bakery website is ready. Preview it, then add it to your projects.";
+        setStatus("Bakery website created locally. No AI model or tokens were used!");
+        return;
+      }
       const interpreted = interpretPrompt(description);
       const promptPlan = buildPromptPlan(interpreted);
       renderPromptReport(interpreted, promptPlan);
