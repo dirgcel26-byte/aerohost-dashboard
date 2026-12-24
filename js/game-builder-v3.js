@@ -138,7 +138,16 @@ function makeFiles(name,p,d,g,t){
  return{"index.html":html,"style.css":css,"script.js":script,"game-spec.json":JSON.stringify(spec,null,2)};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function isGamePrompt(s){const p=norm(s);const parsed=interpret(s);const hasCharacter=parsed.role!=="player";const hasGameIntent=/\b(game|playable|adventure|simulation|simulator|sandbox|arcade|explor(?:e|ing|ation)|ventur(?:e|ing)|wander(?:ing)?|deliver(?:y|ing)?|fly(?:ing)?|driv(?:e|ing)|swim(?:ming)?|collect(?:ing)?|farm(?:ing)?|plant(?:ing)?|cook(?:ing)?|bak(?:e|ing)|build(?:ing)?)\b/.test(p);return hasCharacter||hasGameIntent}
+function isGamePrompt(s){
+  const p=norm(s);
+  const explicitGame=/\b(game|gameplay|playable|simulation|simulator|arcade|platformer|rpg|sandbox game|video game)\b/.test(p);
+  const websiteIntent=/\b(website|web site|webpage|web page|homepage|landing page|portfolio|travel guide|guide|directory|catalog|encyclopedia|blog|online store|information site)\b/.test(p);
+  if(websiteIntent&&!explicitGame)return false;
+  const parsed=interpret(s);
+  const hasCharacter=parsed.role!=="player";
+  const hasGameIntent=/\b(adventure|explor(?:e|ing|ation)|ventur(?:e|ing)|wander(?:ing)?|deliver(?:y|ing)?|fly(?:ing)?|driv(?:e|ing)|swim(?:ming)?|collect(?:ing)?|farm(?:ing)?|plant(?:ing)?|cook(?:ing)?|bak(?:e|ing)|build(?:ing)?)\b/.test(p);
+  return explicitGame||hasCharacter||hasGameIntent;
+}
 function report(p,d,g,v,t){const rows=[["Character",p.role],["Activity",p.activity],["Setting",p.setting],["Dimension",p.dimension+" · "+p.dimensionReason],["Genre",d.genre],["Player verbs",d.verbs.join(", ")],["World entities",g.world.entities.length],["Objectives",g.tasks.length],["Blueprint",v.valid?"Passed":"Failed"],["Structural tests",t.passed+" / "+t.total]];return rows.map(r=>"<div class=\"r\"><b>"+esc(r[0])+"</b><span>"+esc(r[1])+"</span></div>").join("")}
 function preview(files,frame){let html=files["index.html"].replace(/<link\b[^>]*href=["']style\.css["'][^>]*>/i,"<style>"+files["style.css"]+"</style>").replace(/<script\b[^>]*src=["']script\.js["'][^>]*><\/script>/i,"<script>"+files["script.js"].replace(/<\/script/gi,"<\\/script")+"</script>");frame.srcdoc=html}
 function boot(){
