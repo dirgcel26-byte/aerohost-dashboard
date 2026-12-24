@@ -76,3 +76,77 @@
 .ai-action-row .ai-main-button{flex:1;width:auto}
 .ai-action-row #ai-cancel-button{white-space:nowrap}
 .ai-action-row #ai-cancel-button[hidden]{display:none}
+
+
+/* Experience Brain inspector */
+.experience-understanding {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(72, 151, 201, .2);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(235,248,255,.88), rgba(255,255,255,.82));
+  color: #214c69;
+  box-shadow: 0 8px 24px rgba(64,133,174,.07);
+}
+.experience-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.experience-inspector-head strong { font-size: 14px; }
+.experience-inspector-head > span {
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #64869d;
+}
+.experience-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.experience-inspector-grid > div {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 11px;
+  background: rgba(255,255,255,.72);
+}
+.experience-inspector-grid small,
+.experience-inspector-group > small {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  color: #7391a5;
+}
+.experience-inspector-grid strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.experience-inspector-group { margin-top: 11px; }
+.experience-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.experience-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e2f2fc;
+  color: #27678f;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.experience-chip.inferred {
+  background: #e3f5ed;
+  color: #28775b;
+}
+.experience-muted { color: #8298a7; font-size: 11px; }
+.experience-understanding > p { margin: 0; color: #6d899b; font-size: 12px; }
+@media (max-width: 560px) {
+  .experience-inspector-grid { grid-template-columns: 1fr 1fr; }
+}
