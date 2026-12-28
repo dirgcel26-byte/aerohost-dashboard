@@ -2,7 +2,7 @@
   "use strict";
   // AeroHost Theme Engine: deterministic subject-aware visual identity.
   const palettes = {
-    ocean:{name:"Ocean",ink:"#103746",muted:"#557783",accent:"#087f91",accent2:"#ff876f",pale:"#d8f4ef",page:"#effaf8",line:"#cce7e3",surface:"#ffffff",background:"linear-gradient(145deg,#e4f7f5,#ffffff 52%,#d8f0f5)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
+    ocean:{name:"Ocean",ink:"#07364b",muted:"#477889",accent:"#007f9f",accent2:"#ff8068",pale:"#c9f2f4",page:"#e8f8fb",line:"#b9e3e9",surface:"#f9feff",background:"linear-gradient(155deg,#b9eaf3 0%,#e8fbff 38%,#c3edf0 72%,#f3fbf7 100%)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
     bakery:{name:"Warm bakery",ink:"#493329",muted:"#856d60",accent:"#a85e42",accent2:"#d99a55",pale:"#f1dfc8",page:"#fbf3e8",line:"#e8d7c3",surface:"#fffdf8",background:"linear-gradient(145deg,#f6e8d4,#fffaf1 55%,#ead8bf)",font:'Georgia,serif'},
     travel:{name:"Tropical destination",ink:"#25433e",muted:"#718078",accent:"#087f91",accent2:"#e59b62",pale:"#f0e5d2",page:"#fbf7ed",line:"#e7ddca",surface:"#fffefa",background:"linear-gradient(145deg,#e3f2ed,#fffdf5 55%,#f3dfc6)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
     nature:{name:"Nature",ink:"#294634",muted:"#6d806e",accent:"#477b4e",accent2:"#b28b50",pale:"#e2edda",page:"#f4f7ed",line:"#d7e2d0",surface:"#fffefa",background:"linear-gradient(145deg,#e4efdc,#fffdf4 55%,#e8e5ce)",font:'Georgia,serif'},
@@ -40,7 +40,7 @@
       if(v==="minimal") t={...t,ink:"#30383c",muted:"#7a8589",pale:"#eef0ef",page:"#fafafa",line:"#e5e8e7",surface:"#ffffff",background:"#fafafa"};
       if(v==="vintage"||v==="rustic") t={...t,ink:"#49392e",muted:"#867361",pale:"#e9dbc4",page:"#f4ead8",line:"#dfcfb8",surface:"#fff9ed",background:"linear-gradient(145deg,#e9dbc4,#fff8e9 60%,#e7d8c2)",font:'Georgia,serif'};
       if(v==="luxury") t={...t,ink:"#282321",muted:"#83766c",accent:"#92764f",accent2:"#c5a76d",pale:"#eee8dd",page:"#f7f4ee",line:"#e5ded2",surface:"#fffdfa",background:"linear-gradient(145deg,#eee8dd,#fffdfa 60%,#e9e1d4)",font:'Georgia,serif'};
-      if(v==="playful"||v==="bright") t={...t,accent2:"#ed9b55",pale:"#f9e9ce",page:"#fff9ee",surface:"#fffefa",background:"linear-gradient(145deg,#f9e9ce,#fffefa 60%,#e5f2e8)"};
+      if(v==="playful"||v==="bright"){if(key==="ocean") t={...t,accent:"#007fa8",accent2:"#ff8068",pale:"#d2f6f8",page:"#eafaff",surface:"#fbffff",background:"linear-gradient(155deg,#aee8f3 0%,#e8fbff 42%,#bcebed 76%,#f2fbf7 100%)"};else t={...t,accent2:"#ed9b55",pale:"#f9e9ce",page:"#fff9ee",surface:"#fffefa",background:"linear-gradient(145deg,#f9e9ce,#fffefa 60%,#e5f2e8)"};}
       t.name += " · "+v;
     }
     return Object.freeze({...t,key,style:explicit?.[0]||"default"});
