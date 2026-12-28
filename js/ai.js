@@ -1163,6 +1163,7 @@ document.getElementById("retry").addEventListener("click",()=>parent.document.ge
           (result.plan.visualDirection?.length ? "<p><b>Visual direction:</b> " + result.plan.visualDirection.map(escapeHtml).join(" · ") + "</p>" : "") +
           (result.plan.constraints?.length ? "<p><b>Constraints:</b> " + result.plan.constraints.map(escapeHtml).join(" · ") + "</p>" : "") +
           "<p><b>Included features:</b> " + result.plan.features.map(escapeHtml).join(" · ") + "</p>" +
+          (result.plan.inferredFeatures?.length ? "<p><b>Inferred features:</b> " + result.plan.inferredFeatures.map(escapeHtml).join(" · ") + "</p>" : "") +
           "<p><b>Generation:</b> Local compositional website architect · no AI tokens</p>";
         showPreview(generatedFiles);
         saveButton.disabled = false;
