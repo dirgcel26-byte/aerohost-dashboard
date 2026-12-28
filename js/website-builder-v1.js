@@ -60,8 +60,12 @@
 
   function interpret(prompt, projectName) {
     const text=clean(prompt);
+    const semantic=window.AeroHostExperienceBrain?.interpret?.(prompt) || null;
+    const blueprint=semantic?.blueprint || {};
+    const constraints=blueprint.constraints || [];
+    const direction=semantic && window.AeroHostDesignDirector?.decide?.(semantic) || null;
     const archetype=archetypes.find(x=>x.re.test(text)) || {id:"general",label:"Informational website"};
-    const requested=featureRules.filter(x=>x[1].test(text)).map(x=>x[0]);
+    const requested=featureRules.filter(x=>x[1].test(text)).map(x=>x[0]).filter(feature=>!constraints.includes("exclude "+feature));
     const subjectMatch = text.match(/\b(?:for|about|dedicated to|focused on|covering)\s+(?:a|an|the)?\s*([a-z0-9 -]{2,65}?)(?=\s+(?:with|that|which|including|featuring|and|plus)\b|$)/);
     let subject=subjectMatch?.[1]?.trim();
     if (!subject) {
@@ -80,7 +84,7 @@
         .replace(/\b(with|that includes|including|featuring|and)\b.*$/,"")
         .trim().slice(0,70);
     }
-    subject=subject || projectName || "our project";
+    subject=blueprint.subject || subject || projectName || "our project";
     const title=projectName && !/^my (ai )?website$/i.test(projectName) ? projectName : subject.replace(/\b\w/g,c=>c.toUpperCase());
     const marine=/marine biology|marine life|ocean life|sea life|ocean species|sea creatures/.test(text);
     const species=marine || /\b(species|animals|plants|organisms|creatures)\b/.test(text);
@@ -97,7 +101,13 @@
       else features.push("projects","articles","contact");
     }
     if (features.includes("encyclopedia") && !features.includes("search")) features.push("search");
-    return {title,subject,archetype:archetype.label,features:[...new Set(features)],marine,requested};
+    const finalFeatures=[...new Set(features)].filter(feature=>!constraints.includes("exclude "+feature));
+    return {
+      title,subject,archetype:archetype.label,features:finalFeatures,marine,requested,
+      location:semantic?.location || null, blueprint, direction,
+      audience:blueprint.audience || [], mood:blueprint.mood || [],
+      visualDirection:blueprint.visualDirection || [], constraints
+    };
   }
 
   const marineEntries = [
