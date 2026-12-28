@@ -19,7 +19,7 @@
 #chess-mode{font-size:8px;letter-spacing:1px;font-weight:800;color:#8aa3b3}
 .board-wrap{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:5px;user-select:none;touch-action:pan-y}
 .chess-board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
-.chess-square{border:0;border-radius:0;position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0;cursor:pointer}
+.chess-square{border:0;border-radius:0;position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0;cursor:grab;touch-action:none}.chess-square:active{cursor:grabbing}.chess-square .piece{pointer-events:none}
 .chess-square.light{background:#f0d9b5}.chess-square.dark{background:#b58863}
 .chess-square:focus-visible{outline:3px solid #2489d8;outline-offset:-3px;z-index:3}
 .chess-square .piece{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(24px,5.5vw,58px);line-height:1;position:relative;z-index:2;filter:drop-shadow(0 1px 1px #0002)}
@@ -76,3 +76,6 @@
 #promotion-choices button:hover{background:#e4f5fc;border-color:#84c6e7}
 @media(max-width:850px){.chess-layout{grid-template-columns:minmax(0,1fr)}.chess-board-card{max-width:680px;margin:0 auto;width:100%}.chess-side{grid-template-columns:repeat(2,minmax(0,1fr))}.tools-card{grid-column:1/-1}.chess-square .piece{font-size:clamp(28px,8vw,62px)}}
 @media(max-width:560px){.arcade-shell{padding:0 12px}.arcade-top{height:58px}.arcade-brand{font-size:16px}.arcade-heading{padding:24px 0 18px;align-items:start;gap:12px;flex-direction:column}.arcade-heading h1{font-size:29px}.chess-board-card{padding:9px}.board-topline{padding:3px 2px 9px}.chess-side{grid-template-columns:1fr}.tools-card{grid-column:auto}.board-legend{gap:8px;font-size:8px}.arcade-footer{flex-wrap:wrap}.chess-square .piece{font-size:clamp(26px,9vw,48px)}}
+
+/* Drag-and-drop chess interaction */
+.chess-board{touch-action:none}.arcade-back{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid #cfe5f1;border-radius:9px;background:#fff;color:#287eac;font-size:11px;font-weight:800;box-shadow:0 3px 10px #477f9a0b}.arcade-back:hover{background:#edf8fd;border-color:#a9d8ed}
