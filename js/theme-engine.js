@@ -18,7 +18,7 @@
     const subject=(context.subject||"").toLowerCase();
     const text=p+" "+concepts+" "+subject;
     let key="general";
-    if(/coral reef|underwater|ocean|\\bseas?\\b|sea life|marine|sea creatures|diving|coastal|beach|island waters|waves?/.test(text)) key="ocean";
+    if(/coral reef|underwater|ocean|\bseas?\b|sea life|marine|sea creatures|diving|coastal|beach|island waters|waves?/.test(text)) key="ocean";
     else if(/bakery|baker|pastry|patisserie|bread|croissant|cake shop/.test(text)) key="bakery";
     else if(/travel|tourism|destination|island|vacation|adventure journal/.test(text)) key="travel";
     else if(/flower|floral|wedding|bouquet|botanical/.test(text)) key="floral";
