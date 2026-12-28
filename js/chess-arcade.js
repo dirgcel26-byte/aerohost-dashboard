@@ -16,7 +16,7 @@
   let rightDragStart = null;
   let rightDragEnd = null;
   let autoReplay = null;
-  const glyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞"};
+  const glyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
   const files = "abcdefgh";
   const allSquares = [];
   for (let rank=8;rank>=1;rank--) for (const file of files) allSquares.push(file+rank);
