@@ -79,3 +79,12 @@
 
 /* Drag-and-drop chess interaction */
 .chess-board{touch-action:none}.arcade-back{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid #cfe5f1;border-radius:9px;background:#fff;color:#287eac;font-size:11px;font-weight:800;box-shadow:0 3px 10px #477f9a0b}.arcade-back:hover{background:#edf8fd;border-color:#a9d8ed}
+
+
+/* High-contrast, detailed chess pieces */
+.chess-square .piece{font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif;font-weight:700;transform:translateY(-1px);filter:drop-shadow(0 2px 1px #0005)}
+.chess-square .white-piece{color:#fffdf7;-webkit-text-stroke:1.15px #493725;text-shadow:0 1px 0 #493725,1px 0 0 #493725,-1px 0 0 #493725,0 -1px 0 #493725,1px 2px 1px #493725,0 3px 3px #0006}
+.chess-square .black-piece{color:#171717;-webkit-text-stroke:.85px #fff;text-shadow:0 0 1px #fff,1px 0 1px #fff,-1px 0 1px #fff,0 1px 1px #fff,0 3px 3px #0005}
+.chess-square:has(.piece):hover{filter:brightness(1.05)}
+.chess-square:active{cursor:grabbing}
+.chess-board{touch-action:none;user-select:none;-webkit-user-select:none}
