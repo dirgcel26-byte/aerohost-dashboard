@@ -4,7 +4,7 @@
   const palettes = {
     ocean:{name:"Ocean",ink:"#103746",muted:"#557783",accent:"#087f91",accent2:"#ff876f",pale:"#d8f4ef",page:"#effaf8",line:"#cce7e3",surface:"#ffffff",background:"linear-gradient(145deg,#e4f7f5,#ffffff 52%,#d8f0f5)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
     bakery:{name:"Warm bakery",ink:"#493329",muted:"#856d60",accent:"#a85e42",accent2:"#d99a55",pale:"#f1dfc8",page:"#fbf3e8",line:"#e8d7c3",surface:"#fffdf8",background:"linear-gradient(145deg,#f6e8d4,#fffaf1 55%,#ead8bf)",font:'Georgia,serif'},
-    travel:{name:"Destination",ink:"#29423c",muted:"#718078",accent:"#287e70",accent2:"#e59b62",pale:"#e6eee2",page:"#f6f6ed",line:"#dce4d7",surface:"#fffefa",background:"linear-gradient(145deg,#e8f0e5,#fffdf5 55%,#f5e3ce)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
+    travel:{name:"Tropical destination",ink:"#25433e",muted:"#718078",accent:"#087f91",accent2:"#e59b62",pale:"#f0e5d2",page:"#fbf7ed",line:"#e7ddca",surface:"#fffefa",background:"linear-gradient(145deg,#e3f2ed,#fffdf5 55%,#f3dfc6)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
     nature:{name:"Nature",ink:"#294634",muted:"#6d806e",accent:"#477b4e",accent2:"#b28b50",pale:"#e2edda",page:"#f4f7ed",line:"#d7e2d0",surface:"#fffefa",background:"linear-gradient(145deg,#e4efdc,#fffdf4 55%,#e8e5ce)",font:'Georgia,serif'},
     tech:{name:"Modern technology",ink:"#182a42",muted:"#71829a",accent:"#3868c8",accent2:"#28c5c1",pale:"#e1eaff",page:"#f3f6fc",line:"#d9e2f2",surface:"#ffffff",background:"linear-gradient(145deg,#e5edff,#ffffff 58%,#e3f6f5)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
     space:{name:"Cosmic",ink:"#f2f1ff",muted:"#b3b2d0",accent:"#a99aff",accent2:"#68d9e7",pale:"#252347",page:"#111229",line:"#39375d",surface:"#1b1b38",background:"radial-gradient(circle at 70% 0%,#38315f,#17182f 55%,#0c1020)",font:'Inter,ui-sans-serif,system-ui,sans-serif'},
@@ -27,7 +27,7 @@
     else if(/technology|tech|software|coding|developer|digital|cyber|computer/.test(text)) key="tech";
     else if(/school|education|learning|course|lesson|study|student/.test(text)) key="education";
     const explicit = [
-      ["dark",/\b(dark|night|midnight)\b/],["pastel",/\b(pastel|soft colors|soft colour|cute)\b/],
+      ["dark",/\b(dark|night|midnight)\b/],["pastel",/\b(pastel|pink|soft colors|soft colour|cute)\b/],
       ["minimal",/\b(minimal|minimalist|clean and simple)\b/],["vintage",/\b(vintage|retro|nostalgic|old-fashioned|scrapbook)\b/],
       ["rustic",/\b(rustic|farmhouse|handcrafted|artisan)\b/],["luxury",/\b(luxury|luxurious|premium|elegant)\b/],
       ["playful",/\b(playful|fun|whimsical|cheerful)\b/],["bright",/\b(bright|vibrant|colorful|colourful)\b/]
