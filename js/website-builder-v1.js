@@ -86,8 +86,10 @@
     }
     subject=blueprint.subject || subject || projectName || "our project";
     const baseTitle=projectName && !/^my (ai )?website$/i.test(projectName) ? projectName : subject.replace(/\b\w/g,c=>c.toUpperCase());
-    const title=archetype.id==="travel" && semantic?.location && !baseTitle.toLowerCase().includes(semantic.location.name.toLowerCase())
-      ? baseTitle+" of "+semantic.location.name : baseTitle;
+    const locationName=semantic?.location?.name || "";
+    const locationArticle=["philippines","united states","united kingdom","netherlands","bahamas"].includes(locationName.toLowerCase()) ? "the " : "";
+    const title=archetype.id==="travel" && locationName && !baseTitle.toLowerCase().includes(locationName.toLowerCase())
+      ? baseTitle+" of "+locationArticle+locationName : baseTitle;
     const marine=/marine biology|marine life|ocean life|sea life|ocean species|sea creatures/.test(text);
     const species=marine || /\b(species|animals|plants|organisms|creatures)\b/.test(text);
     const features=[...requested];
