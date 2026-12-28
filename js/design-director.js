@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   // AeroHost Design Director v1. Deterministic experience planning.
-  const VERSION = "1.0.0";
+  const VERSION = "2.0.0";
   const RULES = [
     {id:"travel_editorial",concepts:["travel","island"],when:"website",type:"travel guide",layout:"cinematic editorial",visual:"immersive landscape photography, ocean blues and warm sand tones",sections:["destination spotlight","destination discovery","travel stories","practical visitor guide"],interactions:["destination browsing","region filters","map exploration"],why:"Travel prompts benefit from place-led storytelling and practical discovery."},
     {id:"photography_portfolio",concepts:["photography","portfolio"],when:"website",type:"photography portfolio",layout:"image-first masonry editorial",visual:"large photographs, restrained typography and generous negative space",sections:["featured photograph","curated photo collections","image gallery","photographer statement"],interactions:["lightbox viewing","collection filters","image navigation"],why:"A photography portfolio should let the images lead rather than resemble a corporate brochure."},
@@ -35,6 +35,12 @@
     }).sort((a,b)=>b.score-a.score);
     const selected = ranked[0]?.rule || RULES[RULES.length-1];
     const requested = plan.requestedFeatures || [];
+    const blueprint = plan.blueprint || {};
+    const visualDirection = [
+      selected.visual,
+      ...(blueprint.mood || []).length ? ["Mood: " + blueprint.mood.join(", ")] : [],
+      ...(blueprint.visualDirection || []).length ? ["Requested visual style: " + blueprint.visualDirection.join(", ")] : []
+    ].join("; ");
     const interactions = uniq([...selected.interactions,
       ...(requested.includes("search") ? ["content search"] : []),
       ...(requested.includes("filters") ? ["user-selected filters"] : []),
@@ -47,9 +53,9 @@
     const confidence = Math.min(0.99, Math.max(0.25, plan.confidence * (selected.id==="general_information" ? 0.65 : 0.92)));
     return {
       version:VERSION, modality, experienceType:selected.type, ruleId:selected.id,
-      layout:selected.layout, visualDirection:selected.visual,
+      layout:selected.layout, visualDirection,
       plannedSections:selected.sections, interactions,
-      requestedFeatures:requested, dimension,
+      requestedFeatures:requested, blueprint, constraints:blueprint.constraints || [], dimension,
       rationale:selected.why, matchedConcepts:ranked[0]?.matches || [],
       confidence:Number(confidence.toFixed(2)),
       warnings: plan.needsClarification ? ["Prompt is ambiguous; this direction is a provisional interpretation."] : []
@@ -78,6 +84,7 @@
     const cases=[
       ["Create a photography portfolio with an image gallery","photography_portfolio"],
       ["Build a travel guide for exploring beautiful islands in the Philippines","travel_editorial"],
+      ["Create an interactive travel guide about beautiful islands in the Philippines with a map, gallery and contact page","travel_editorial"],
       ["Create a marine biology research center with an interactive species encyclopedia","scientific_research"],
       ["Create an interactive coral reef exploration website","marine_reef_expedition"],
       ["Create a Christmas greeting website with a photo gallery","holiday_greeting"],
