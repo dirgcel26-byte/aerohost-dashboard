@@ -181,6 +181,7 @@
       ["nature", /\b(nature inspired|botanical|organic|earthy|forest colors)\b/],
       ["futuristic", /\b(futuristic|sci fi|cyberpunk|high tech)\b/],
       ["editorial", /\b(editorial|magazine style|travel magazine)\b/],
+      ["minimal", /\b(minimal|minimalist|simple|clean|uncluttered)\b/],
       ["scrapbook", /\b(scrapbook|collage|journal style|travel journal)\b/],
       ["3d", /\b(3d|three dimensional|three d)\b/]
     ];
@@ -223,6 +224,7 @@
       [/\bwithout\s+(?:a\s+)?map\b/,"exclude map"],
       [/\bwithout\s+(?:a\s+)?gallery\b/,"exclude gallery"],
       [/\bno\s+animations?\b/,"no animation"],
+      [/\bwithout\s+animations?\b/,"no animation"],
       [/\bno\s+external\s+(?:images|assets|libraries)\b/,"no external assets"],
       [/\bno\s+(?:login|sign ?up|account)\b/,"no account system"],
       [/\bdo not use\s+([^,.!?]+)/,"do not use: $1"],
