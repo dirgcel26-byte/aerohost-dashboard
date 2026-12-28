@@ -205,7 +205,7 @@
     }
     candidate = candidate
       .replace(/^(?:a|an|the)\s+/,"")
-      .replace(/^(?:(?:interactive|beautiful|amazing|informative|comprehensive|complete| fun|modern|simple|online)\s+)+/,"")
+      .replace(/^(?:(?:interactive|online)\s+)+/,"")
       .replace(/^(?:exploring|discovering|learning about|looking at)\s+/,"")
       .replace(/\s+/g," ").trim();
     for (const term of locationTerms) {
