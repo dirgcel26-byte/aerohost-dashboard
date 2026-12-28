@@ -85,7 +85,7 @@
         .trim().slice(0,70);
     }
     subject=blueprint.subject || subject || projectName || "our project";
-    const baseTitle=projectName && !/^my (ai )?website$/i.test(projectName) ? projectName : subject.replace(/\b\w/g,c=>c.toUpperCase());
+    const baseTitle=projectName && !/^my (ai )?website$/i.test(projectName) ? projectName : (archetype.id==="travel" && subject==="travel" ? "Travel Guide" : subject.replace(/\b\w/g,c=>c.toUpperCase()));
     const locationName=semantic?.location?.name || "";
     const locationArticle=["philippines","united states","united kingdom","netherlands","bahamas"].includes(locationName.toLowerCase()) ? "the " : "";
     const title=archetype.id==="travel" && locationName && !baseTitle.toLowerCase().includes(locationName.toLowerCase())
@@ -93,6 +93,11 @@
     const marine=/marine biology|marine life|ocean life|sea life|ocean species|sea creatures/.test(text);
     const species=marine || /\b(species|animals|plants|organisms|creatures)\b/.test(text);
     const features=[...requested];
+    if(archetype.id==="travel") {
+      for(const feature of ["gallery","map","contact"]) {
+        if(!features.includes(feature) && !constraints.includes("exclude "+feature)) features.push(feature);
+      }
+    }
     if (species && !features.includes("encyclopedia")) features.unshift("encyclopedia");
     if (features.length===0) {
       if (archetype.id==="research") features.push("projects","articles","team","contact");
@@ -106,10 +111,11 @@
     }
     if (features.includes("encyclopedia") && !features.includes("search")) features.push("search");
     const finalFeatures=[...new Set(features)].filter(feature=>!constraints.includes("exclude "+feature));
+    const inferredFeatures=finalFeatures.filter(feature=>!requested.includes(feature));
     return {
       title,subject,archetype:archetype.label,features:finalFeatures,marine,requested,
       location:semantic?.location || null, blueprint, direction,
-      audience:blueprint.audience || [], mood:blueprint.mood || [],
+      audience:blueprint.audience || [], mood:blueprint.mood || [], inferredFeatures,
       visualDirection:blueprint.visualDirection || [], constraints
     };
   }
