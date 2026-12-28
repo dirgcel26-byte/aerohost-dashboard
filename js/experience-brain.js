@@ -26,7 +26,7 @@
     {id:"research",terms:["research center","research institute","laboratory","laboratory","science center"],domain:"science",purpose:"research",mood:["credible","curious"],widgets:["research projects","publications","team"],layout:["scientific"]},
     {id:"game",terms:["game","gameplay","playable game","video game","arcade","simulator"],domain:"game",purpose:"play",mood:["engaging"],widgets:["objectives","controls","progression"],layout:["game-world"]},
     {id:"robot",terms:["robot","toy robot","android"],domain:"character",purpose:"character_play",mood:["curious"],widgets:["character controller","interactions"],layout:["world-space"]},
-    {id:"bird",terms:["bird","seagull","gull","eagle","parrot"],domain:"character",purpose:"character_play",mood:["free","curious"],widgets:["flight controller","landmarks"],layout:["world-space"]},
+    {id:"bird",terms:["bird","birds","seagull","seagulls","gull","gulls","eagle","eagles","parrot","parrots"],domain:"character",purpose:"character_play",mood:["free","curious"],widgets:["flight controller","landmarks"],layout:["world-space"]},
     {id:"delivery",terms:["delivery","deliver","mail carrier","deliver letters","deliver packages"],domain:"activity",purpose:"task_game",mood:["purposeful"],widgets:["pickup","recipient","route objectives"],layout:["world-space"]},
     {id:"exploration",terms:["explore","exploring","exploration","discover","discovering","wander","venturing"],domain:"activity",purpose:"discovery",mood:["curious","adventurous"],widgets:["landmarks","discoveries","journal"],layout:["world-space"]}
   ];
@@ -53,7 +53,8 @@
     ["contact",/\b(contact|email us|message us|get in touch)\b/],
     ["articles",/\b(articles|stories|research papers|publications|blog posts)\b/],
     ["interactive",/\b(interactive|interact|explore|clickable)\b/],
-    ["progression",/\b(upgrade|progression|levels|unlock|level up)\b/]
+    ["progression",/\b(upgrade|progression|levels|unlock|level up)\b/],
+    ["travel_tips",/\b(travel tips|travel advice|visitor tips|travel information|things to know before visiting)\b/]
   ];
 
   const STOP = new Set(("a an the and or but for to of in on at with by from into around through over under is are be create build make design generate me my our your this that website web site webpage page homepage landing guide center platform system game playable experience interactive beautiful amazing").split(" "));
@@ -206,8 +207,13 @@
       .replace(/^(?:a|an|the)\s+/,"")
       .replace(/^(?:(?:interactive|beautiful|amazing|informative|comprehensive|complete| fun|modern|simple|online)\s+)+/,"")
       .replace(/^(?:exploring|discovering|learning about|looking at)\s+/,"")
-      .replace(/\b(?:in|of|around|across)\s+(?:the\s+)?(?:philippines|japan|armenia|iceland|indonesia|australia|canada|india|france|italy|spain|thailand|vietnam|new zealand|united states|united kingdom)\b/g,"")
       .replace(/\s+/g," ").trim();
+    for (const term of locationTerms) {
+      candidate = candidate.replace(" in " + term,"").replace(" in the " + term,"")
+        .replace(" around " + term,"").replace(" around the " + term,"")
+        .replace(" across " + term,"").replace(" across the " + term,"");
+    }
+    candidate = candidate.replace(/\s+/g," ").trim();
     if (location && candidate.toLowerCase() === location.name.toLowerCase()) {
       const top = ranked.find(x=>x.direct)?.concept;
       candidate = top ? top.id.replace(/_/g," ") : candidate;
@@ -270,7 +276,13 @@
     const text = clean(prompt);
     const ranked = scoreConcepts(text);
     const modality = inferModality(text, ranked);
-    const features = FEATURE_RULES.filter(([,re]) => re.test(text)).map(([name]) => name);
+    const features = FEATURE_RULES.filter(([name,re]) => {
+      if (!re.test(text)) return false;
+      const terms = {gallery:["gallery"],map:["map"],contact:["contact"],search:["search"],filters:["filters"],menu:["menu"],encyclopedia:["encyclopedia"],timeline:["timeline"],booking:["booking"],articles:["articles"],interactive:["interactive"],progression:["progression"],travel_tips:["travel tips","travel advice"]};
+      const words = terms[name] || [name.replace(/_/g," ")];
+      const excluded = words.some(word => ["without "+word,"without a "+word,"no "+word,"exclude "+word,"avoid "+word,"do not include "+word,"don't include "+word].some(cue => text.includes(cue)));
+      return !excluded;
+    }).map(([name]) => name);
     const top = ranked.slice(0,5);
     const domains = unique(top.map(x=>x.concept.domain));
     const purposes = unique(top.map(x=>x.concept.purpose));
