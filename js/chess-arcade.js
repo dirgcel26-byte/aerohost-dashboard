@@ -170,9 +170,36 @@
     annotations=[{from:best.from,to:best.to}];renderArrows();
     $("#hint-message").textContent="Try "+best.from+" → "+best.to+". This is a simple positional suggestion, not a full chess-engine calculation.";
   }
+  let pieceDrag = null;
+  boardEl.addEventListener("pointerdown",event=>{
+    if(event.button!==0 || !isLive() || game.game_over() || pendingPromotion)return;
+    const square=event.target.closest(".chess-square");
+    if(!square)return;
+    const from=square.dataset.square;
+    const piece=game.get(from);
+    if(!piece || piece.color!==game.turn())return;
+    pieceDrag={from,pointerId:event.pointerId};
+    square.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  boardEl.addEventListener("pointerup",event=>{
+    if(!pieceDrag || event.pointerId!==pieceDrag.pointerId)return;
+    const from=pieceDrag.from;
+    const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".chess-square");
+    const to=target?.dataset.square;
+    pieceDrag=null;
+    if(to && to!==from){
+      annotations=[];
+      selected=from;
+      chooseSquare(to);
+      renderArrows();
+    }
+  });
+  boardEl.addEventListener("pointercancel",()=>{pieceDrag=null;});
   boardEl.addEventListener("click",event=>{
     if(event.button===2)return;
     const square=event.target.closest(".chess-square");
+    if(annotations.length){annotations=[];renderArrows();}
     if(square)chooseSquare(square.dataset.square);
   });
   boardEl.addEventListener("contextmenu",event=>event.preventDefault());
