@@ -98,6 +98,7 @@
         if(!features.includes(feature) && !constraints.includes("exclude "+feature)) features.push(feature);
       }
     }
+    if (marine && !features.includes("gallery") && !constraints.includes("exclude gallery")) features.push("gallery");
     if (species && !features.includes("encyclopedia")) features.unshift("encyclopedia");
     if (features.length===0) {
       if (archetype.id==="research") features.push("projects","articles","team","contact");
