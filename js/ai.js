@@ -1157,6 +1157,11 @@ document.getElementById("retry").addEventListener("click",()=>parent.document.ge
         websiteReport.innerHTML = "<h3 style='margin:0 0 9px'>Website design plan</h3>" +
           "<p><b>Website type:</b> " + escapeHtml(result.plan.archetype) + "</p>" +
           "<p><b>Subject:</b> " + escapeHtml(result.plan.subject) + "</p>" +
+          (result.plan.location ? "<p><b>Explicit location:</b> " + escapeHtml(result.plan.location.name) + "</p>" : "") +
+          (result.plan.mood?.length ? "<p><b>Mood:</b> " + result.plan.mood.map(escapeHtml).join(" · ") + "</p>" : "") +
+          (result.plan.audience?.length ? "<p><b>Audience:</b> " + result.plan.audience.map(escapeHtml).join(" · ") + "</p>" : "") +
+          (result.plan.visualDirection?.length ? "<p><b>Visual direction:</b> " + result.plan.visualDirection.map(escapeHtml).join(" · ") + "</p>" : "") +
+          (result.plan.constraints?.length ? "<p><b>Constraints:</b> " + result.plan.constraints.map(escapeHtml).join(" · ") + "</p>" : "") +
           "<p><b>Included features:</b> " + result.plan.features.map(escapeHtml).join(" · ") + "</p>" +
           "<p><b>Generation:</b> Local compositional website architect · no AI tokens</p>";
         showPreview(generatedFiles);
