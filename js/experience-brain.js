@@ -106,7 +106,7 @@
 
   function extractSubject(text, ranked) {
     const patterns = [
-      /\b(?:for|about|dedicated to|focused on|covering)\s+(?:a|an|the)?\s*([^,.!?]+?)(?=\s+(?:with|including|featuring|that has|that includes)\b|$)/,
+      /\b(?:for|about|dedicated to|focused on|covering)\s+(?:a|an|the)?\s*([^,.!?]+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students|for beginners|for travelers|use|make it|keep it|styled|style|using)\b|$)/,
       /\b(?:website|guide|center|platform|game)\s+(?:for|about|on)\s+([^,.!?]+)/,
       /\b(?:exploring|about|featuring)\s+([^,.!?]+)/
     ];
@@ -191,9 +191,9 @@
     const locationTerms = LOCATION_ALIASES.flatMap(x=>x.terms).sort((a,b)=>b.length-a.length);
     let candidate = "";
     const patterns = [
-      /\b(?:website|web site|webpage|web page|guide|site|page|experience|platform)\s+(?:about|on|for|covering|dedicated to)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students)\b|$)/,
+      /\b(?:website|web site|webpage|web page|guide|site|page|experience|platform)\s+(?:about|on|for|covering|dedicated to)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students|for beginners|for travelers|use|make it|keep it|styled|style|using)\b|$)/,
       /\b(?:about|focused on|dedicated to|covering)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes)\b|$)/,
-      /\b(?:for|about)\s+(?:exploring|discovering|learning about)\s+(.+?)(?=\s+(?:with|including|featuring)\b|$)/
+      /\b(?:for|about)\s+(?:exploring|discovering|learning about)\s+(.+?)(?=\s+(?:with|including|featuring|for beginners|for kids|use|make it|keep it|styled|style|using)\b|$)/
     ];
     for (const re of patterns) {
       const match = text.match(re);
