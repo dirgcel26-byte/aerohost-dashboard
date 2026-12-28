@@ -24,7 +24,7 @@
 .chess-square:focus-visible{outline:3px solid #2489d8;outline-offset:-3px;z-index:3}
 .chess-square .piece{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(24px,5.5vw,58px);line-height:1;position:relative;z-index:2;filter:drop-shadow(0 1px 1px #0002)}
 .chess-square .white-piece{color:#fffdf4;text-shadow:0 1px 1px #35291d,-1px 0 #35291d,1px 0 #35291d,0 -1px #35291d}
-.chess-square .black-piece{color:#202020;text-shadow:0 1px 1px #fff8}
+.chess-square .black-piece{color:#171717;-webkit-text-stroke:.55px #fff;text-shadow:0 0 2px #fff,0 1px 2px #fff;opacity:1;visibility:visible;display:block;font-family:'DejaVu Sans','Segoe UI Symbol','Arial Unicode MS',serif;font-weight:700}
 .chess-square .coord{position:absolute;font:700 clamp(8px,1vw,11px) 'DM Sans';z-index:3;pointer-events:none}
 .chess-square .rank-coord{top:3px;left:4px}
 .chess-square .file-coord{right:4px;bottom:2px}
