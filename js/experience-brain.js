@@ -214,10 +214,6 @@
         .replace(" across " + term,"").replace(" across the " + term,"");
     }
     candidate = candidate.replace(/\s+/g," ").trim();
-    if (location && candidate.toLowerCase() === location.name.toLowerCase()) {
-      const top = ranked.find(x=>x.direct)?.concept;
-      candidate = top ? top.id.replace(/_/g," ") : candidate;
-    }
     return candidate.slice(0,100);
   }
 
