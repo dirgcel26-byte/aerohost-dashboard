@@ -90,7 +90,7 @@
     const locationArticle=["philippines","united states","united kingdom","netherlands","bahamas"].includes(locationName.toLowerCase()) ? "the " : "";
     const title=archetype.id==="travel" && locationName && !baseTitle.toLowerCase().includes(locationName.toLowerCase())
       ? baseTitle+" of "+locationArticle+locationName : baseTitle;
-    const marine=/marine|ocean|sea|underwater|aquatic|coral reef|sea creatures|sea life|water world|diving|coastal ecosystem/.test(text);
+    const marine=/marine|ocean|\bsea\b|underwater|aquatic|coral reef|sea creatures|sea life|water world|diving|coastal ecosystem/.test(text);
     const species=marine || /\b(species|animals|plants|organisms|creatures)\b/.test(text);
     const features=[...requested];
     if(archetype.id==="travel") {
