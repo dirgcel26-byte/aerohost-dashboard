@@ -3,7 +3,7 @@
 
   // AeroHost Experience Brain v1
   // Deterministic prompt analysis. No model, API, network request, or tokens.
-  const VERSION = "1.0.0";
+  const VERSION = "2.0.0";
 
   const CONCEPTS = [
     {id:"photography",terms:["photography","photographer","photoshoot","photographs","photo archive"],domain:"visual",purpose:"showcase",mood:["artistic","expressive"],widgets:["gallery","lightbox"],layout:["masonry","editorial"]},
@@ -143,6 +143,129 @@
     return null;
   }
 
+
+  function extractAudience(text) {
+    const rules = [
+      ["children", /\b(for kids|for children|for young learners|children)\b/],
+      ["students", /\b(for students|for learners|student(?:s)?|school project)\b/],
+      ["travelers", /\b(for travelers|for tourists|tourists|visitors|travelers)\b/],
+      ["professionals", /\b(for professionals|professional audience|experts)\b/],
+      ["beginners", /\b(for beginners|beginner friendly|new to)\b/]
+    ];
+    return rules.filter(([,re])=>re.test(text)).map(([name])=>name);
+  }
+
+  function extractMood(text) {
+    const rules = [
+      ["adventurous", /\b(adventurous|adventure|exciting|thrilling|exploration)\b/],
+      ["calm", /\b(calm|peaceful|serene|relaxing|tranquil)\b/],
+      ["playful", /\b(playful|fun|whimsical|silly|cheerful)\b/],
+      ["elegant", /\b(elegant|luxury|luxurious|sophisticated|premium)\b/],
+      ["minimal", /\b(minimal|minimalist|simple|clean|uncluttered)\b/],
+      ["nostalgic", /\b(vintage|retro|nostalgic|old fashioned)\b/],
+      ["mysterious", /\b(mysterious|mystery|enigmatic|secret)\b/],
+      ["welcoming", /\b(welcoming|friendly|warm|inviting)\b/],
+      ["educational", /\b(educational|informative|learning|research)\b/],
+      ["cinematic", /\b(cinematic|immersive|story driven|storytelling)\b/]
+    ];
+    return rules.filter(([,re])=>re.test(text)).map(([name])=>name);
+  }
+
+  function extractVisualDirection(text) {
+    const rules = [
+      ["tropical", /\b(tropical|island|beach|coastal|ocean inspired)\b/],
+      ["dark", /\b(dark theme|dark mode|dark colors|black background)\b/],
+      ["bright", /\b(bright|vibrant|colorful|colourful|bold colors)\b/],
+      ["pastel", /\b(pastel|soft colors|soft colours)\b/],
+      ["nature", /\b(nature inspired|botanical|organic|earthy|forest colors)\b/],
+      ["futuristic", /\b(futuristic|sci fi|cyberpunk|high tech)\b/],
+      ["editorial", /\b(editorial|magazine style|travel magazine)\b/],
+      ["scrapbook", /\b(scrapbook|collage|journal style|travel journal)\b/],
+      ["3d", /\b(3d|three dimensional|three d)\b/]
+    ];
+    return rules.filter(([,re])=>re.test(text)).map(([name])=>name);
+  }
+
+  function extractSubjectPhrase(text, ranked, location) {
+    const locationTerms = LOCATION_ALIASES.flatMap(x=>x.terms).sort((a,b)=>b.length-a.length);
+    let candidate = "";
+    const patterns = [
+      /\b(?:website|web site|webpage|web page|guide|site|page|experience|platform)\s+(?:about|on|for|covering|dedicated to)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students)\b|$)/,
+      /\b(?:about|focused on|dedicated to|covering)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes)\b|$)/,
+      /\b(?:for|about)\s+(?:exploring|discovering|learning about)\s+(.+?)(?=\s+(?:with|including|featuring)\b|$)/
+    ];
+    for (const re of patterns) {
+      const match = text.match(re);
+      if (match && match[1]) { candidate = match[1]; break; }
+    }
+    if (!candidate) {
+      const top = ranked.find(x=>x.direct)?.concept || ranked[0]?.concept;
+      candidate = top ? top.id.replace(/_/g," ") : "";
+    }
+    candidate = candidate
+      .replace(/^(?:a|an|the)\s+/,"")
+      .replace(/^(?:(?:interactive|beautiful|amazing|informative|comprehensive|complete| fun|modern|simple|online)\s+)+/,"")
+      .replace(/^(?:exploring|discovering|learning about|looking at)\s+/,"")
+      .replace(/\b(?:in|of|around|across)\s+(?:the\s+)?(?:philippines|japan|armenia|iceland|indonesia|australia|canada|india|france|italy|spain|thailand|vietnam|new zealand|united states|united kingdom)\b/g,"")
+      .replace(/\s+/g," ").trim();
+    if (location && candidate.toLowerCase() === location.name.toLowerCase()) {
+      const top = ranked.find(x=>x.direct)?.concept;
+      candidate = top ? top.id.replace(/_/g," ") : candidate;
+    }
+    return candidate.slice(0,100);
+  }
+
+  function extractConstraints(text) {
+    const constraints = [];
+    const patterns = [
+      [/\bwithout\s+(?:a\s+)?map\b/,"exclude map"],
+      [/\bwithout\s+(?:a\s+)?gallery\b/,"exclude gallery"],
+      [/\bno\s+animations?\b/,"no animation"],
+      [/\bno\s+external\s+(?:images|assets|libraries)\b/,"no external assets"],
+      [/\bno\s+(?:login|sign ?up|account)\b/,"no account system"],
+      [/\bdo not use\s+([^,.!?]+)/,"do not use: $1"],
+      [/\bdon't use\s+([^,.!?]+)/,"do not use: $1"],
+      [/\bavoid\s+([^,.!?]+)/,"avoid: $1"],
+      [/\bkeep it\s+(simple|lightweight|minimal|short)\b/,"keep it $1"]
+    ];
+    for (const [re,label] of patterns) {
+      const m=text.match(re);
+      if(m) constraints.push(label.includes("$1") ? label.replace("$1",m[1].trim()) : label);
+    }
+    return [...new Set(constraints)];
+  }
+
+  function buildBlueprint(prompt, text, ranked, modality, location, features) {
+    const moods=extractMood(text);
+    const visualDirection=extractVisualDirection(text);
+    const audience=extractAudience(text);
+    const constraints=extractConstraints(text);
+    const subject=extractSubjectPhrase(text,ranked,location);
+    const primaryConcept=ranked.find(x=>x.direct)?.concept?.id || ranked[0]?.concept?.id || "general";
+    const requestedOutput = modality==="game" || modality==="game_candidate" ? "playable game" :
+      modality==="hybrid" ? "hybrid website and game" :
+      modality==="website" ? "website" : "undetermined";
+    return {
+      intent: /\b(create|build|make|design|generate|develop|code)\b/.test(text) ? "creation" : "unspecified",
+      outputType: requestedOutput,
+      primaryConcept,
+      subject,
+      location: location ? {name:location.name,kind:location.kind,explicit:true} : null,
+      audience,
+      mood: moods,
+      visualDirection,
+      requestedFeatures: features,
+      constraints,
+      contentNeeds: unique([
+        ...(features.includes("gallery") ? ["relevant photographs"] : []),
+        ...(features.includes("map") ? ["location information"] : []),
+        ...(features.includes("contact") ? ["contact information"] : []),
+        ...(features.includes("articles") ? ["written articles"] : [])
+      ]),
+      preserveExplicitDetails: true
+    };
+  }
+
   function interpret(prompt) {
     const text = clean(prompt);
     const ranked = scoreConcepts(text);
@@ -159,13 +282,16 @@
       /\b(2d|two dimensional|top down|side scroller|side scrolling)\b/.test(text) ? "2D" : "2D-default";
     const negations = [...text.matchAll(/\b(no|without|exclude|avoid|don't|do not)\s+([a-z ]{1,35})/g)].map(m=>({cue:m[1],target:m[2].trim()}));
     const confidence = ranked.length ? Math.min(0.98, 0.35 + ranked[0].score*0.12 + (ranked.length>1?0.08:0)) : 0.2;
+    const location = extractLocation(prompt);
+    const blueprint = buildBlueprint(prompt, text, ranked, modality, location, features);
     return {
       version: VERSION,
       originalPrompt: String(prompt || ""),
       normalizedPrompt: text,
-      location: extractLocation(prompt),
+      location,
       modality,
-      subject: extractSubject(text, ranked),
+      subject: blueprint.subject,
+      blueprint,
       concepts: top.map(x=>({id:x.concept.id,score:x.score,matchedTerms:x.matched})),
       domains,
       purposes,
@@ -185,6 +311,9 @@
     if (plan.concepts.length) reasons.push("Recognized concepts: " + plan.concepts.map(x=>x.id.replace(/_/g," ")).join(", "));
     reasons.push("Modality: " + plan.modality);
     if (plan.location) reasons.push("Explicit location: " + plan.location.name);
+    if (plan.blueprint?.subject) reasons.push("Subject: " + plan.blueprint.subject);
+    if (plan.blueprint?.mood?.length) reasons.push("Mood: " + plan.blueprint.mood.join(", "));
+    if (plan.blueprint?.audience?.length) reasons.push("Audience: " + plan.blueprint.audience.join(", "));
     if (plan.requestedFeatures.length) reasons.push("Explicit features: " + plan.requestedFeatures.join(", "));
     if (plan.inferredFeatures.length) reasons.push("Possible inferred features: " + plan.inferredFeatures.join(", "));
     if (plan.negations.length) reasons.push("Possible exclusions detected: " + plan.negations.map(x=>x.target).join(", "));
@@ -211,6 +340,7 @@
       '<div><small>PURPOSE</small><strong>'+escapeHTML(plan.purposes[0] || "Not identified")+'</strong></div>'+
       '<div><small>CONFIDENCE</small><strong>'+Math.round(plan.confidence*100)+'%</strong></div></div>'+
       '<div class="experience-inspector-group"><small>LOCATION KEYWORD</small><div class="experience-chip-row">'+(plan.location ? '<span class="experience-chip">'+escapeHTML(plan.location.name)+'</span>' : '<span class="experience-muted">No country or named location specified.</span>')+'</div></div>'+
+      '<div class="experience-inspector-group"><small>MOOD & AUDIENCE</small><div class="experience-chip-row">'+(plan.blueprint.mood.length ? plan.blueprint.mood.map(x=>'<span class="experience-chip">'+escapeHTML(x)+'</span>').join("") : '<span class="experience-muted">No mood specified.</span>')+(plan.blueprint.audience.length ? plan.blueprint.audience.map(x=>'<span class="experience-chip">'+escapeHTML(x)+'</span>').join("") : '')+'</div></div>'+
       '<div class="experience-inspector-group"><small>RECOGNIZED CONCEPTS</small><div class="experience-chip-row">'+concepts+'</div></div>'+
       '<div class="experience-inspector-group"><small>REQUESTED FEATURES</small><div class="experience-chip-row">'+requested+'</div></div>'+
       '<div class="experience-inspector-group"><small>INFERRED POSSIBILITIES</small><div class="experience-chip-row">'+inferred+'</div></div>';
@@ -219,6 +349,7 @@
   function selfTest() {
     const cases = [
       ["Create a photography portfolio with an image gallery","website","photography"],
+      ["Create an interactive travel guide about beautiful islands in the Philippines with a map, gallery and contact page","website","travel"],
       ["Build a travel guide for exploring beautiful islands in the Philippines","website","travel"],
       ["Create a marine biology research center with an interactive species encyclopedia","website","marine_biology"],
       ["Create an interactive coral reef exploration website","website","coral_reef"],
