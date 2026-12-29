@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eaf7ff">
+  <title>Snake | AeroHost Arcade</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/chess.css?v=9">
+  <script src="js/arcade-snake.js?v=1" defer></script>
+</head>
+<body class="arcade-body">
+  <main class="arcade-shell">
+    <header class="arcade-top">
+      <a class="arcade-brand" href="index.html"><span class="brand-mark">A</span> AeroHost <span>ARCADE</span></a>
+      <a class="arcade-back" href="arcade.html">← Back to games</a>
+    </header>
+    <section class="snake-game-panel" id="snake-game">
+      <div class="snake-game-heading">
+        <div><div class="eyebrow">AEROHOST ARCADE · CLASSIC</div><h2>Snake <span>🐍</span></h2><p>Press play. Make your move.</p></div>
+        <a class="button button-quiet" href="arcade.html">← Back to games</a>
+      </div>
+      <div class="snake-layout">
+        <section class="snake-board-card">
+          <div class="snake-board-top"><strong id="snake-status">Ready</strong><div class="snake-score-row"><span>Score <b id="snake-score">0</b></span><span>Best <b id="snake-high">0</b></span></div></div>
+          <div class="snake-canvas-wrap"><canvas id="snake-canvas" width="480" height="480" aria-label="Snake game board"></canvas>
+            <div class="snake-overlay" id="snake-overlay"><div><span class="snake-overlay-icon">🐍</span><h3 id="snake-overlay-title">Ready to play?</h3><p id="snake-overlay-text">Collect the glowing fruit. Don't hit the walls or yourself.</p><button class="button button-primary" id="snake-start" type="button">Start game</button></div></div>
+          </div>
+          <div class="snake-game-actions"><button class="button button-outline" id="snake-pause" type="button">Pause</button><button class="button button-primary" id="snake-restart" type="button">↻ Restart</button></div>
+        </section>
+        <aside class="snake-help-card"><h3>How to play</h3><p>Eat the red fruit to grow and earn points. The snake gets faster as your score rises.</p><div class="snake-key-grid"><kbd>↑</kbd><span>Move up</span><kbd>← ↓ →</kbd><span>Move around</span><kbd>W A S D</kbd><span>Alternative controls</span><kbd>Space</kbd><span>Pause / resume</span></div><div class="snake-touch-controls" aria-label="Touch controls"><button data-dir="0,-1" aria-label="Up">↑</button><div><button data-dir="-1,0" aria-label="Left">←</button><button data-dir="0,1" aria-label="Down">↓</button><button data-dir="1,0" aria-label="Right">→</button></div></div><p class="snake-tip">Tip: Plan your turns ahead. You cannot reverse directly into yourself.</p></aside>
+      </div>
+    </section>
+    <footer class="arcade-footer"><span>🎮 AeroHost Arcade</span><span>Snake</span><a href="arcade.html">Game library ↗</a></footer>
+  </main>
+</body>
+</html>
