@@ -119,3 +119,38 @@
 .arcade-coming{background:#f3f6f8;color:#8da0ac}
 .arcade-game-soon{opacity:.88}
 @media(max-width:650px){.arcade-library{grid-template-columns:1fr;gap:13px}.arcade-game-art{height:145px}.arcade-game-info{padding:14px}.arcade-game-info h2{font-size:17px}}
+
+
+/* AeroHost Arcade Snake */
+.snake-launch-card{width:100%;text-align:left;cursor:pointer;font:inherit}
+.snake-game-panel{padding:4px 0 36px}
+.snake-game-panel[hidden]{display:none!important}
+.snake-game-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 22px}
+.snake-game-heading h2{margin:6px 0 4px;font:800 30px Manrope,sans-serif;color:#244b66;letter-spacing:-.8px}
+.snake-game-heading h2 span{font-size:24px}
+.snake-game-heading p{margin:0;color:#8198a8;font-size:12px}
+.snake-layout{display:grid;grid-template-columns:minmax(0, min(68vw,560px)) minmax(220px,1fr);gap:18px;align-items:start;max-width:900px}
+.snake-board-card,.snake-help-card{background:#fff;border:1px solid #dfebf2;border-radius:16px;box-shadow:0 8px 25px #477f9a0c;padding:15px}
+.snake-board-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 2px 12px;color:#345e78;font-size:12px}
+.snake-score-row{display:flex;gap:14px;color:#8aa0ae;font-size:10px}
+.snake-score-row b{color:#2d6c54;font-size:13px;margin-left:4px}
+.snake-canvas-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#071b24}
+#snake-canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.snake-overlay{position:absolute;inset:0;display:grid;place-items:center;padding:22px;text-align:center;background:#061b24c9;color:#fff}
+.snake-overlay[hidden]{display:none}
+.snake-overlay>div{max-width:280px}
+.snake-overlay-icon{font-size:42px}
+.snake-overlay h3{font:800 22px Manrope,sans-serif;margin:9px 0}
+.snake-overlay p{font-size:12px;line-height:1.6;color:#c0d8d1;margin:0 0 18px}
+.snake-game-actions{display:flex;gap:9px;margin-top:12px}
+.snake-game-actions button{flex:1}
+.snake-help-card h3{margin:3px 0 8px;color:#345e78;font:800 15px Manrope,sans-serif}
+.snake-help-card>p{font-size:11px;line-height:1.7;color:#8198a8}
+.snake-key-grid{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;margin:18px 0}
+.snake-key-grid kbd{display:inline-block;min-width:38px;padding:7px 9px;text-align:center;border:1px solid #dceaf1;border-bottom-width:3px;border-radius:7px;background:#f6fafc;color:#3c6881;font:800 10px 'DM Sans',sans-serif}
+.snake-key-grid span{font-size:10px;color:#668397}
+.snake-touch-controls{display:none;text-align:center;margin:18px auto 8px}
+.snake-touch-controls>button,.snake-touch-controls div button{width:43px;height:40px;border:1px solid #d5e8ef;border-radius:9px;background:#f2fafc;color:#267c61;font-size:19px;font-weight:800;margin:3px}
+.snake-tip{padding:10px;border-radius:8px;background:#f0faf5;color:#53846d!important;font-size:10px!important}
+@media(max-width:760px){.snake-layout{grid-template-columns:1fr;max-width:560px}.snake-help-card{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.snake-help-card h3,.snake-help-card>p,.snake-tip{grid-column:1/-1}.snake-touch-controls{display:block}}
+@media(max-width:560px){.snake-game-heading{align-items:flex-start;flex-direction:column}.snake-board-card,.snake-help-card{padding:10px}.snake-board-top{font-size:10px}.snake-score-row{gap:8px}.snake-help-card{display:block}.snake-key-grid{max-width:260px}.snake-touch-controls{display:block}}
