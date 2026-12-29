@@ -171,6 +171,7 @@
     $("#hint-message").textContent="Try "+best.from+" → "+best.to+". This is a simple positional suggestion, not a full chess-engine calculation.";
   }
   let pieceDrag = null;
+  let dragGhost = null;
   let suppressNextBoardClick = false;
   boardEl.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse" && event.button!==0)return;
@@ -181,11 +182,20 @@
     const piece=game.get(from);
     if(!piece || piece.color!==game.turn())return;
     pieceDrag={from,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY};
+    square.classList.add("drag-origin");
+    dragGhost=document.createElement("div");
+    dragGhost.className="drag-piece-ghost "+(piece.color==="w"?"white-piece":"black-piece");
+    dragGhost.textContent=glyph[piece.color+piece.type];
+    document.body.appendChild(dragGhost);
+    moveDragGhost(event.clientX,event.clientY);
     event.preventDefault();
   });
   document.addEventListener("pointerup",event=>{
     if(!pieceDrag || event.pointerId!==pieceDrag.pointerId)return;
     const from=pieceDrag.from;
+    const origin=boardEl.querySelector('[data-square="'+from+'"]');
+    if(origin)origin.classList.remove("drag-origin");
+    if(dragGhost){dragGhost.remove();dragGhost=null;}
     const rect=boardEl.getBoundingClientRect();
     const inside=event.clientX>=rect.left && event.clientX<rect.right &&
       event.clientY>=rect.top && event.clientY<rect.bottom;
@@ -205,7 +215,19 @@
       setTimeout(()=>{suppressNextBoardClick=false;},0);
     }
   });
-  document.addEventListener("pointercancel",()=>{pieceDrag=null;});
+  function moveDragGhost(x,y){
+    if(!dragGhost)return;
+    dragGhost.style.left=x+"px";
+    dragGhost.style.top=y+"px";
+  }
+  document.addEventListener("pointermove",event=>{
+    if(pieceDrag && event.pointerId===pieceDrag.pointerId)moveDragGhost(event.clientX,event.clientY);
+  });
+  document.addEventListener("pointercancel",()=>{
+    if(pieceDrag){const origin=boardEl.querySelector('[data-square="'+pieceDrag.from+'"]');if(origin)origin.classList.remove("drag-origin");}
+    pieceDrag=null;
+    if(dragGhost){dragGhost.remove();dragGhost=null;}
+  });
   boardEl.addEventListener("click",event=>{
     if(suppressNextBoardClick){suppressNextBoardClick=false;return;}
     if(event.button===2)return;
