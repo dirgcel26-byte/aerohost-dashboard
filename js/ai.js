@@ -575,7 +575,13 @@ update();
       document.getElementById("ai-progress")?.insertAdjacentElement("afterend",panel);
     }
     const row=(label,value)=>"<div style='display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #d8edf5'><span style='color:#648398'>"+escapeHtml(label)+"</span><strong style='text-align:right'>"+escapeHtml(value)+"</strong></div>";
-    const slot=(label,item)=>row(label,item.value+" · "+item.source);
+    const formatList=(value,separator=", ")=>{
+      if(value==null)return "Not specified";
+      if(Array.isArray(value))return value.map(item=>typeof item==="object"&&item!==null?Object.values(item).filter(v=>v!=null).join(": "):String(item)).join(separator)||"None";
+      if(typeof value==="object")return Object.entries(value).map(([key,item])=>key+": "+(Array.isArray(item)?item.join(" / "):String(item??""))).join(separator)||"None";
+      return String(value);
+    };
+    const slot=(label,item)=>row(label,(item?.value??"unspecified")+" · "+(item?.source??"unknown"));
     panel.innerHTML="<h3 style='margin:0 0 10px;font-size:15px'>Prompt Interpreter Report</h3>"+
       row("Intent",interpreted.intent)+slot("Character",interpreted.slots.subject)+
       slot("Activity",interpreted.slots.action)+slot("Object",interpreted.slots.object)+
@@ -599,7 +605,7 @@ update();
       row("Dimension reasoning",plan.dimensionReason || "No reason recorded")+
       row("Perspective",plan.perspective)+
       row("Controls","W forward · A left · S backward · D right · E interact")+
-      row("Components",plan.components.join(", "))+
+      row("Components",formatList(plan.components,", "))+
       "<h3 style='margin:13px 0 6px;font-size:14px'>Instructions sent to Builder</h3>"+
       row("Player fantasy",plan.builderInstructions?.playerFantasy || "Not defined")+
       row("World dimension",plan.builderInstructions?.dimension || plan.dimension)+
@@ -608,8 +614,8 @@ update();
       row("Required details",(plan.builderInstructions?.requiredDetails || []).join(" · "))+
       row("Unspecified details",(plan.builderInstructions?.unknowns || []).join(" · ") || "None")+
       "<h3 style='margin:13px 0 6px;font-size:14px'>Prompt Builder Blueprint</h3>"+
-      row("Objective",plan.objective)+row("Gameplay loop",plan.gameplayLoop.join(" → "))+
-      row("Mechanics",plan.mechanics.join(", "));
+      row("Objective",plan.objective)+row("Gameplay loop",formatList(plan.gameplayLoop," → "))+
+      row("Mechanics",formatList(plan.mechanics,", "));
   }
 
   function shouldGenerateExperience(prompt) {
