@@ -153,7 +153,7 @@
   function showView(name) {
     $$(".view").forEach(view => view.classList.toggle("active", view.id === name + "-view"));
     $$(".nav-item[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === name));
-    $("#breadcrumb-current").textContent = name === "overview" ? "Overview" : "My projects";
+    $("#breadcrumb-current").textContent = ({overview:"Overview",projects:"My projects","ai-builder":"Quick Builder",arcade:"AeroHost Arcade"})[name] || name;
     window.scrollTo({ top:0, behavior:"smooth" });
   }
   function startCreate() {
