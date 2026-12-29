@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eaf7ff">
+  <title>AeroHost Arcade | Chess</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/chess.css?v=5">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
+  <script src="js/chess-arcade.js?v=6" defer></script>
+</head>
+<body class="arcade-body">
+  <main class="arcade-shell">
+    <header class="arcade-top">
+      <a class="arcade-brand" href="index.html"><span class="brand-mark">A</span> AeroHost <span>ARCADE</span></a>
+      <a class="arcade-back" href="arcade.html" aria-label="Back to AeroHost Arcade">← Arcade</a>
+    </header>
+    <section class="arcade-heading">
+      <div><div class="eyebrow">AEROHOST ARCADE · GAME 001</div><h1>Chess <span>♟</span></h1><p>Two players. One board. Your next move.</p></div>
+      <div class="local-game-pill"><i></i> Local game · No account needed</div>
+    </section>
+    <section class="chess-layout">
+      <div class="chess-board-card">
+        <div class="board-topline"><span id="chess-status" role="status">White to move</span><span id="chess-mode">LOCAL TWO-PLAYER</span></div>
+        <div class="board-wrap" id="board-wrap">
+          <div class="chess-board" id="chess-board" role="group" aria-label="Chess board"></div>
+          <svg class="arrow-layer" id="arrow-layer" viewBox="0 0 800 800" aria-hidden="true"><defs><marker id="yellow-arrow-head" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#facc15"></path></marker></defs><g id="arrow-drawings"></g></svg>
+        </div>
+        <div class="board-legend"><span><i class="legend-dot selected-dot"></i> Selected piece</span><span><i class="legend-dot target-dot"></i> Legal destination</span><span>Right-drag to draw an arrow</span></div>
+      </div>
+      <aside class="chess-side">
+        <section class="side-card players-card">
+          <div class="player-row active-player" id="white-player"><span class="player-piece">♔</span><div><strong>White</strong><small>Player 1</small></div><b id="white-turn">YOUR TURN</b></div>
+          <div class="player-row" id="black-player"><span class="player-piece black-piece">♚</span><div><strong>Black</strong><small>Player 2</small></div><b id="black-turn">WAITING</b></div>
+        </section>
+        <section class="side-card">
+          <div class="side-card-title"><div><strong>Move history</strong><small>Every move, in order</small></div><span class="move-count" id="move-count">0 plies</span></div>
+          <div class="move-list" id="move-list"><p class="move-empty">Your moves will appear here.</p></div>
+          <div class="replay-controls">
+            <button class="mini-button" id="replay-start" title="First move" disabled>↤</button>
+            <button class="mini-button" id="replay-back" title="Previous move" disabled>←</button>
+            <button class="mini-button" id="replay-next" title="Next move" disabled>→</button>
+            <button class="mini-button" id="replay-end" title="Latest position" disabled>↦</button>
+          </div>
+          <div class="replay-label" id="replay-label">Live game</div>
+        </section>
+        <section class="side-card tools-card">
+          <strong>Game tools</strong>
+          <button class="tool-button" id="hint-button"><span>💡</span><span><b>Give me a hint</b><small>Get a simple positional suggestion</small></span></button>
+          <button class="tool-button" id="clear-arrows"><span>↗</span><span><b>Clear arrows</b><small>Remove your board annotations</small></span></button>
+          <div class="hint-message" id="hint-message" aria-live="polite">Need a nudge? Ask for a hint anytime.</div>
+          <div class="game-actions"><button class="button button-quiet" id="undo-button" disabled>Undo move</button><button class="button button-primary" id="new-game-button">New game</button></div>
+        </section>
+      </aside>
+    </section>
+    <footer class="arcade-footer"><span>♟ AeroHost Arcade</span><span>Chess v1 · Local two-player</span><a href="arcade.html">Arcade menu ↗</a></footer>
+  </main>
+  <div class="promotion-backdrop" id="promotion-backdrop" hidden>
+    <section class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
+      <strong id="promotion-title">Choose your promotion</strong>
+      <p>Your pawn reached the end of the board.</p>
+      <div id="promotion-choices"></div>
+    </section>
+  </div>
+  <script>
+    // The board script is loaded with defer; this inline block intentionally contains no game logic.
+  </script>
+</body>
+</html>
