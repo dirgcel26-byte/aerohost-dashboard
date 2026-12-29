@@ -186,6 +186,17 @@
     dragGhost=document.createElement("div");
     dragGhost.className="drag-piece-ghost "+(piece.color==="w"?"white-piece":"black-piece");
     dragGhost.textContent=glyph[piece.color+piece.type];
+    // Apply critical visibility and positioning inline so a stale stylesheet cannot hide the drag piece.
+    Object.assign(dragGhost.style,{
+      position:"fixed",zIndex:"2147483647",display:"grid",placeItems:"center",
+      width:"68px",height:"68px",fontSize:"64px",lineHeight:"1",
+      pointerEvents:"none",userSelect:"none",visibility:"visible",opacity:"1",
+      transform:"translate(-50%,-58%)",left:"0px",top:"0px",
+      color:piece.color==="w"?"#fffdf7":"#171717",
+      WebkitTextStroke:piece.color==="w"?"1.5px #493725":"1px #fff",
+      textShadow:piece.color==="w"?"0 2px 2px #493725":"0 1px 2px #fff",
+      filter:"drop-shadow(0 4px 3px #0008)"
+    });
     document.body.appendChild(dragGhost);
     moveDragGhost(event.clientX,event.clientY);
     event.preventDefault();
@@ -219,6 +230,9 @@
     if(!dragGhost)return;
     dragGhost.style.left=x+"px";
     dragGhost.style.top=y+"px";
+    dragGhost.style.display="grid";
+    dragGhost.style.visibility="visible";
+    dragGhost.style.opacity="1";
   }
   document.addEventListener("pointermove",event=>{
     if(pieceDrag && event.pointerId===pieceDrag.pointerId)moveDragGhost(event.clientX,event.clientY);
