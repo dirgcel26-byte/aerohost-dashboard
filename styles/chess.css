@@ -154,3 +154,42 @@
 .snake-tip{padding:10px;border-radius:8px;background:#f0faf5;color:#53846d!important;font-size:10px!important}
 @media(max-width:760px){.snake-layout{grid-template-columns:1fr;max-width:560px}.snake-help-card{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.snake-help-card h3,.snake-help-card>p,.snake-tip{grid-column:1/-1}.snake-touch-controls{display:block}}
 @media(max-width:560px){.snake-game-heading{align-items:flex-start;flex-direction:column}.snake-board-card,.snake-help-card{padding:10px}.snake-board-top{font-size:10px}.snake-score-row{gap:8px}.snake-help-card{display:block}.snake-key-grid{max-width:260px}.snake-touch-controls{display:block}}
+
+
+/* Minesweeper visual refresh */
+.mine-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;max-width:1040px}
+.mine-board-card{padding:17px;background:linear-gradient(180deg,#fff 0%,#f8fbff 100%)}
+.mine-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 2px 14px}
+.mine-toolbar-label{flex-basis:100%;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#91a8b7}
+.mine-toolbar label{display:flex;align-items:center;gap:9px;color:#668398;font-size:10px;font-weight:800}
+.mine-toolbar select{appearance:none;border:1px solid #dce9f1;border-radius:9px;background:#f6fafc;color:#315b75;padding:9px 30px 9px 11px;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.mine-face{width:42px;height:42px;border:1px solid #dce9f1;border-radius:12px;background:#fff;font-size:22px;box-shadow:0 3px 0 #e7eff4;cursor:pointer}
+.mine-face:hover{transform:translateY(-1px);background:#f3faff}
+.mine-counter{margin-left:auto;display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #e4edf3;border-radius:9px;background:#fff;color:#8aa0ae;font-size:10px}
+.mine-counter b{color:#315b75;font:800 13px 'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
+.mine-status{display:flex;align-items:center;gap:8px;min-height:38px;margin-bottom:12px;padding:9px 12px;border-radius:9px;background:#eef7fc;color:#3d789b;font-size:10px;font-weight:800}
+.mine-status-dot{width:7px;height:7px;border-radius:50%;background:#56b6d5;box-shadow:0 0 0 4px #56b6d51b}
+.mine-grid-wrap{max-width:100%;overflow:auto;padding:10px;border:1px solid #dce8ef;border-radius:13px;background:linear-gradient(145deg,#e9f2f7,#f4f8fb);box-shadow:inset 0 2px 7px #315b7510}
+.mine-grid{display:grid;grid-template-columns:repeat(var(--mine-cols,9),minmax(0,1fr));gap:3px;width:max-content;min-width:100%;margin:0 auto;justify-content:center}
+.mine-grid.wide{min-width:max-content}
+.mine-cell{display:grid;place-items:center;width:clamp(27px,3.1vw,36px);height:clamp(27px,3.1vw,36px);padding:0;border:1px solid #c5d6e1;border-radius:5px;background:linear-gradient(145deg,#fff,#dce9f1);box-shadow:0 2px 0 #b7cbd8;color:#42647a;font:900 14px 'DM Sans',sans-serif;cursor:pointer;transition:background .12s,transform .12s,box-shadow .12s}
+.mine-cell:not(:disabled):hover{transform:translateY(-1px);background:#fff;border-color:#85b9d3;box-shadow:0 3px 0 #b7cbd8}
+.mine-cell:focus-visible{outline:3px solid #48a6d0;outline-offset:1px;z-index:2}
+.mine-cell.open{cursor:default;transform:none;box-shadow:none;border-color:#dce6ed;background:#f7fafc}
+.mine-cell.flagged{background:linear-gradient(145deg,#fff7e9,#ffe7bd);border-color:#efc77f;box-shadow:0 2px 0 #e7c17e;font-size:14px}
+.mine-cell.number-1{color:#247bc4}.mine-cell.number-2{color:#24966d}.mine-cell.number-3{color:#dc6658}.mine-cell.number-4{color:#6558bb}.mine-cell.number-5{color:#b65c42}.mine-cell.number-6{color:#269caa}.mine-cell.number-7{color:#344c60}.mine-cell.number-8{color:#8795a0}
+.mine-cell.open:has(+ .mine-cell){ }
+.mine-cell.open:contains("💣"){background:#ffe3e3}
+.mine-cell.wrong-flag{background:#ffe4e4;border-color:#eaa1a1}
+.mine-actions{display:flex;gap:9px;margin-top:13px}
+.mine-actions button{flex:1}
+.mine-actions .active{background:#fff4d9;border-color:#eac46c;color:#986c19}
+.mine-help{margin:14px 0;padding:12px;border:1px solid #e8eff4;border-radius:10px;background:#f8fbfd;color:#7892a2;font-size:10px;line-height:2.3}
+.mine-help span{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border-radius:6px;background:#fff;border:1px solid #e2ebf1;font-weight:900;color:#247bc4}
+.mine-help span:nth-of-type(2){color:#24966d}.mine-help span:nth-of-type(3){color:#dc6658}
+@media(max-width:760px){.mine-layout{grid-template-columns:1fr;max-width:560px}.mine-help-card{display:block}}
+@media(max-width:560px){.mine-board-card{padding:10px}.mine-toolbar{gap:8px}.mine-counter{margin-left:0}.mine-grid-wrap{padding:6px}.mine-cell{width:clamp(25px,7vw,34px);height:clamp(25px,7vw,34px)}.mine-actions{flex-direction:column}.mine-status{margin-bottom:8px}}
+
+/* Brick Breaker pacing */
+.brick-board-card{max-width:900px}
+#brick-canvas{touch-action:pan-y}
