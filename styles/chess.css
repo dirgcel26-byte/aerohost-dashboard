@@ -95,3 +95,27 @@
 .drag-piece-ghost.white-piece{color:#fffdf7;-webkit-text-stroke:1.4px #493725;text-shadow:0 2px 2px #493725}
 .drag-piece-ghost.black-piece{color:#171717;-webkit-text-stroke:1px #fff;text-shadow:0 1px 2px #fff}
 .chess-square.drag-origin .piece{opacity:.18}
+
+/* Arcade game library */
+.arcade-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:4px 0 35px}
+.arcade-game-card{display:block;min-width:0;overflow:hidden;border:1px solid #dfebf2;border-radius:17px;background:#fff;box-shadow:0 8px 25px #477f9a0c;color:inherit;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+.arcade-game-ready:hover{transform:translateY(-3px);border-color:#a9d8ed;box-shadow:0 14px 32px #477f9a18}
+.arcade-game-art{height:180px;display:flex;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden;font-size:65px}
+.chess-art{background:radial-gradient(circle at 50% 20%,#fff 0,#e9f5fb 58%,#d8edf7 100%);color:#244b66}
+.chess-art span:nth-child(2){transform:translateY(-14px);font-size:82px;color:#fff;text-shadow:0 3px 0 #38566a,0 5px 8px #163b5555}
+.chess-art span:first-child{transform:rotate(-10deg);text-shadow:0 3px 0 #38566a,0 5px 8px #163b5555}
+.chess-art span:last-child{transform:rotate(8deg);text-shadow:0 3px 0 #38566a,0 5px 8px #163b5555}
+.snake-art{background:linear-gradient(135deg,#e4f8e9,#c8f0d4);color:#2b8b59}
+.snake-art span:first-child{font-size:83px}.snake-art span:not(:first-child){font-size:32px;color:#4baf74}
+.mine-art{background:linear-gradient(135deg,#f0efff,#dddafa);color:#645bb0}
+.brick-art{background:linear-gradient(135deg,#fff1e5,#ffe0c7);color:#d17b43}
+.brick-art span{font-size:56px;text-shadow:0 3px 0 #a85c30}
+.arcade-game-info{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 18px}
+.arcade-game-category{font-size:8px;font-weight:800;letter-spacing:1.1px;color:#82a0b2}
+.arcade-game-info h2{margin:5px 0 4px;font:800 19px Manrope;color:#2c526b}
+.arcade-game-info p{margin:0;color:#8198a8;font-size:10px}
+.arcade-play,.arcade-coming{flex:0 0 auto;padding:9px 12px;border-radius:9px;font-size:10px;font-weight:800}
+.arcade-play{background:#e6f5fd;color:#2384ba}.arcade-play b{margin-left:5px;font-size:14px}
+.arcade-coming{background:#f3f6f8;color:#8da0ac}
+.arcade-game-soon{opacity:.88}
+@media(max-width:650px){.arcade-library{grid-template-columns:1fr;gap:13px}.arcade-game-art{height:145px}.arcade-game-info{padding:14px}.arcade-game-info h2{font-size:17px}}
