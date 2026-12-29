@@ -191,6 +191,8 @@
     if(plan.features.includes("gallery")) {
       const imgs=marine?[
         ["Coral reef ecosystem","photo-1546026423-cc4642628d2b"],["Underwater blue","photo-1530053969600-caed2596d242"],["Sea turtle","photo-1559827260-dc66d52bef19"]
+      ]:eagleWildlife?[
+        ["Philippine eagle","photo-1552728089-57bdde30beb3"],["Tropical forest habitat","photo-1448375240586-882707db888b"],["Forest canopy","photo-1473448912268-2022ce9509d8"]
       ]:mountainPortfolio?[
         ["Mountain peaks","photo-1464822759023-fed622ff2c3b"],["Alpine lake","photo-1470770841072-f978cf4d019e"],["Mountain light","photo-1500530855697-b586d89ba3ee"]
       ]:plan.archetype==="Travel guide"?[
@@ -250,7 +252,7 @@
   }
 
   window.AeroHostUniversalWebsite={
-    version:"1.3.4",
+    version:"1.3.5",
     interpret,
     makeFiles,
     isWebsitePrompt,
