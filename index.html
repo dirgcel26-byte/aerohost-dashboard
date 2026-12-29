@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#eaf7ff">
   <title>AeroHost | Your websites, in one place</title>
   <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/chess.css?v=8">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="https://unpkg.com/compromise@14.21.0/builds/compromise.min.js" defer></script>
   <script src="js/experience-brain.js?v=9" defer></script>
@@ -30,7 +31,7 @@
         <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
         <button class="nav-item" data-view="projects"><span>▦</span> My projects</button>
         <button class="nav-item" data-view="ai-builder"><span>✧</span> Quick Builder</button>
-        <a class="nav-item" href="arcade.html?v=3"><span>♟</span> AeroHost Arcade</a>
+        <button class="nav-item" data-view="arcade"><span>♟</span> AeroHost Arcade</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="storage-card">
@@ -85,6 +86,19 @@
       </section>
 
       
+      <section class="view" id="arcade-view">
+        <div class="page-heading"><div><div class="eyebrow">YOUR GAME LIBRARY</div><h1>AeroHost <span>Arcade 🎮</span></h1><p class="lead">Choose a game and jump right in.</p></div><span class="ai-local-badge">Free games · No account needed</span></div>
+        <section class="arcade-library" aria-label="Arcade games">
+          <a class="arcade-game-card arcade-game-ready" href="chess.html">
+            <div class="arcade-game-art chess-art"><span>♟</span><span>♞</span><span>♜</span></div>
+            <div class="arcade-game-info"><div><span class="arcade-game-category">STRATEGY · 2 PLAYERS</span><h2>Chess</h2><p>Think ahead. Make your move.</p></div><span class="arcade-play">Play <b>→</b></span></div>
+          </a>
+          <article class="arcade-game-card arcade-game-soon"><div class="arcade-game-art snake-art"><span>🐍</span><span>●</span><span>●</span></div><div class="arcade-game-info"><div><span class="arcade-game-category">ARCADE · CLASSIC</span><h2>Snake</h2><p>Grow longer. Don't run into yourself.</p></div><span class="arcade-coming">Coming soon</span></div></article>
+          <article class="arcade-game-card arcade-game-soon"><div class="arcade-game-art mine-art"><span>💣</span><span>▦</span><span>▦</span></div><div class="arcade-game-info"><div><span class="arcade-game-category">PUZZLE · LOGIC</span><h2>Minesweeper</h2><p>Use the clues and clear the board.</p></div><span class="arcade-coming">Coming soon</span></div></article>
+          <article class="arcade-game-card arcade-game-soon"><div class="arcade-game-art brick-art"><span>▰</span><span>▰</span><span>●</span></div><div class="arcade-game-info"><div><span class="arcade-game-category">ARCADE · ACTION</span><h2>Brick Breaker</h2><p>Keep the ball moving. Clear every brick.</p></div><span class="arcade-coming">Coming soon</span></div></article>
+        </section>
+      </section>
+
       <section class="view" id="ai-builder-view">
         <div class="page-heading"><div><div class="eyebrow">QUICK BUILDER · NO AI TOKENS</div><h1>AeroHost <span>Quick Builder</span></h1><p class="lead">Describe a website or playable experience. AeroHost builds a local project from your idea.</p></div><span class="ai-local-badge">Runs locally · no AI tokens</span></div>
         <div class="ai-layout">
