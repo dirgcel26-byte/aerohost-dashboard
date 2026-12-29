@@ -173,36 +173,40 @@
   let pieceDrag = null;
   let dragGhost = null;
   let suppressNextBoardClick = false;
-  boardEl.addEventListener("pointerdown",event=>{
-    if(event.pointerType==="mouse" && event.button!==0)return;
-    if(!isLive() || game.game_over() || pendingPromotion)return;
+  function startPieceDrag(event){
+    if(event.button!==0 || !isLive() || game.game_over() || pendingPromotion)return;
     const square=event.target.closest(".chess-square");
     if(!square)return;
     const from=square.dataset.square;
     const piece=game.get(from);
     if(!piece || piece.color!==game.turn())return;
-    pieceDrag={from,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY};
+    pieceDrag={from};
     square.classList.add("drag-origin");
     dragGhost=document.createElement("div");
     dragGhost.className="drag-piece-ghost "+(piece.color==="w"?"white-piece":"black-piece");
     dragGhost.textContent=glyph[piece.color+piece.type];
-    // Apply critical visibility and positioning inline so a stale stylesheet cannot hide the drag piece.
     Object.assign(dragGhost.style,{
       position:"fixed",zIndex:"2147483647",display:"grid",placeItems:"center",
-      width:"68px",height:"68px",fontSize:"64px",lineHeight:"1",
+      width:"76px",height:"76px",fontSize:"70px",lineHeight:"1",
       pointerEvents:"none",userSelect:"none",visibility:"visible",opacity:"1",
-      transform:"translate(-50%,-58%)",left:"0px",top:"0px",
+      transform:"translate(-50%,-58%)",left:event.clientX+"px",top:event.clientY+"px",
       color:piece.color==="w"?"#fffdf7":"#171717",
       WebkitTextStroke:piece.color==="w"?"1.5px #493725":"1px #fff",
       textShadow:piece.color==="w"?"0 2px 2px #493725":"0 1px 2px #fff",
       filter:"drop-shadow(0 4px 3px #0008)"
     });
     document.body.appendChild(dragGhost);
-    moveDragGhost(event.clientX,event.clientY);
     event.preventDefault();
-  });
-  document.addEventListener("pointerup",event=>{
-    if(!pieceDrag || event.pointerId!==pieceDrag.pointerId)return;
+  }
+  function movePieceDrag(event){
+    if(!pieceDrag || !dragGhost)return;
+    dragGhost.style.left=event.clientX+"px";
+    dragGhost.style.top=event.clientY+"px";
+    dragGhost.style.display="grid";
+    dragGhost.style.visibility="visible";
+  }
+  function finishPieceDrag(event){
+    if(!pieceDrag)return;
     const from=pieceDrag.from;
     const origin=boardEl.querySelector('[data-square="'+from+'"]');
     if(origin)origin.classList.remove("drag-origin");
@@ -225,23 +229,21 @@
       suppressNextBoardClick=true;
       setTimeout(()=>{suppressNextBoardClick=false;},0);
     }
-  });
-  function moveDragGhost(x,y){
-    if(!dragGhost)return;
-    dragGhost.style.left=x+"px";
-    dragGhost.style.top=y+"px";
-    dragGhost.style.display="grid";
-    dragGhost.style.visibility="visible";
-    dragGhost.style.opacity="1";
   }
-  document.addEventListener("pointermove",event=>{
-    if(pieceDrag && event.pointerId===pieceDrag.pointerId)moveDragGhost(event.clientX,event.clientY);
-  });
-  document.addEventListener("pointercancel",()=>{
-    if(pieceDrag){const origin=boardEl.querySelector('[data-square="'+pieceDrag.from+'"]');if(origin)origin.classList.remove("drag-origin");}
+  function cancelPieceDrag(){
+    if(pieceDrag){
+      const origin=boardEl.querySelector('[data-square="'+pieceDrag.from+'"]');
+      if(origin)origin.classList.remove("drag-origin");
+    }
     pieceDrag=null;
     if(dragGhost){dragGhost.remove();dragGhost=null;}
-  });
+  }
+  // Use standard mouse events for desktop dragging; these are more consistently
+  // delivered by browsers than pointer events on dynamically-rendered board buttons.
+  boardEl.addEventListener("mousedown",startPieceDrag);
+  document.addEventListener("mousemove",movePieceDrag);
+  document.addEventListener("mouseup",finishPieceDrag);
+  window.addEventListener("blur",cancelPieceDrag);
   boardEl.addEventListener("click",event=>{
     if(suppressNextBoardClick){suppressNextBoardClick=false;return;}
     if(event.button===2)return;
