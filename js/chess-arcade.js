@@ -171,32 +171,43 @@
     $("#hint-message").textContent="Try "+best.from+" → "+best.to+". This is a simple positional suggestion, not a full chess-engine calculation.";
   }
   let pieceDrag = null;
+  let suppressNextBoardClick = false;
   boardEl.addEventListener("pointerdown",event=>{
-    if(event.button!==0 || !isLive() || game.game_over() || pendingPromotion)return;
+    if(event.pointerType==="mouse" && event.button!==0)return;
+    if(!isLive() || game.game_over() || pendingPromotion)return;
     const square=event.target.closest(".chess-square");
     if(!square)return;
     const from=square.dataset.square;
     const piece=game.get(from);
     if(!piece || piece.color!==game.turn())return;
-    pieceDrag={from,pointerId:event.pointerId};
-    square.setPointerCapture?.(event.pointerId);
+    pieceDrag={from,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY};
     event.preventDefault();
   });
-  boardEl.addEventListener("pointerup",event=>{
+  document.addEventListener("pointerup",event=>{
     if(!pieceDrag || event.pointerId!==pieceDrag.pointerId)return;
     const from=pieceDrag.from;
-    const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".chess-square");
-    const to=target?.dataset.square;
+    const rect=boardEl.getBoundingClientRect();
+    const inside=event.clientX>=rect.left && event.clientX<rect.right &&
+      event.clientY>=rect.top && event.clientY<rect.bottom;
+    let to=null;
+    if(inside){
+      const col=Math.max(0,Math.min(7,Math.floor((event.clientX-rect.left)/rect.width*8)));
+      const row=Math.max(0,Math.min(7,Math.floor((event.clientY-rect.top)/rect.height*8)));
+      to=files[col]+(8-row);
+    }
     pieceDrag=null;
     if(to && to!==from){
       annotations=[];
       selected=from;
       chooseSquare(to);
       renderArrows();
+      suppressNextBoardClick=true;
+      setTimeout(()=>{suppressNextBoardClick=false;},0);
     }
   });
-  boardEl.addEventListener("pointercancel",()=>{pieceDrag=null;});
+  document.addEventListener("pointercancel",()=>{pieceDrag=null;});
   boardEl.addEventListener("click",event=>{
+    if(suppressNextBoardClick){suppressNextBoardClick=false;return;}
     if(event.button===2)return;
     const square=event.target.closest(".chess-square");
     if(annotations.length){annotations=[];renderArrows();}
