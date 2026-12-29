@@ -14,15 +14,15 @@
   };
   function resolve(prompt, context={}) {
     const p=String(prompt||"").toLowerCase();
-    const concepts=(context.concepts||[]).map(x=>typeof x==="string"?x:x.id||"").join(" ").toLowerCase();
     const subject=(context.subject||"").toLowerCase();
-    const text=p+" "+concepts+" "+subject;
+    // Related concepts may guide content, but must not hijack the visual domain.
+    const text=p+" "+subject;
     let key="general";
     if(/coral reef|underwater|ocean|\bseas?\b|sea life|marine|sea creatures|diving|coastal|beach|island waters|waves?/.test(text)) key="ocean";
     else if(/bakery|baker|pastry|patisserie|bread|croissant|cake shop/.test(text)) key="bakery";
     else if(/travel|tourism|destination|island|vacation|adventure journal/.test(text)) key="travel";
     else if(/flower|floral|wedding|bouquet|botanical/.test(text)) key="floral";
-    else if(/mountain|mountains|landscape|landscapes|alpine|peaks?|garden|forest|plant|wildlife|nature|farm|eco/.test(text)) key="nature";
+    else if(/mountain|mountains|landscape|landscapes|alpine|peaks?|garden|forest|rainforest|jungle|plant|wildlife|nature|animal|animals|bird|birds|eagle|eagles|habitat|conservation|biodiversity|farm|eco/.test(text)) key="nature";
     else if(/space|astronomy|planet|galaxy|cosmos|stars/.test(text)) key="space";
     else if(/technology|tech|software|coding|developer|digital|cyber|computer/.test(text)) key="tech";
     else if(/school|education|learning|course|lesson|study|student/.test(text)) key="education";
