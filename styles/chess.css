@@ -191,3 +191,11 @@
 /* Brick Breaker pacing */
 .brick-board-card{max-width:900px}
 #brick-canvas{touch-action:pan-y}
+
+
+/* Minesweeper deduction hints */
+.mine-hint-button{border-color:#cfe6f2;background:#f1f9fd;color:#317da3}
+.mine-hint-button:hover{background:#e6f5fc;border-color:#91c9e2}
+.mine-cell.hint-safe{position:relative;z-index:1;outline:3px solid #35ae83;outline-offset:1px;background:#e4fff2;animation:mineHintPulse 1s ease-in-out 2}
+@keyframes mineHintPulse{50%{box-shadow:0 0 0 6px #35ae832b}}
+@media(max-width:560px){.mine-actions .mine-hint-button{order:0}}
