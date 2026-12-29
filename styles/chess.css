@@ -178,8 +178,6 @@
 .mine-cell.open{cursor:default;transform:none;box-shadow:none;border-color:#dce6ed;background:#f7fafc}
 .mine-cell.flagged{background:linear-gradient(145deg,#fff7e9,#ffe7bd);border-color:#efc77f;box-shadow:0 2px 0 #e7c17e;font-size:14px}
 .mine-cell.number-1{color:#247bc4}.mine-cell.number-2{color:#24966d}.mine-cell.number-3{color:#dc6658}.mine-cell.number-4{color:#6558bb}.mine-cell.number-5{color:#b65c42}.mine-cell.number-6{color:#269caa}.mine-cell.number-7{color:#344c60}.mine-cell.number-8{color:#8795a0}
-.mine-cell.open:has(+ .mine-cell){ }
-.mine-cell.open:contains("💣"){background:#ffe3e3}
 .mine-cell.wrong-flag{background:#ffe4e4;border-color:#eaa1a1}
 .mine-actions{display:flex;gap:9px;margin-top:13px}
 .mine-actions button{flex:1}
