@@ -193,7 +193,7 @@
     let candidate = "";
     const patterns = [
       /\b(?:website|web site|webpage|web page|guide|site|page|experience|platform)\s+(?:about|on|for|covering|dedicated to)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students|for beginners|for travelers|use|make it|keep it|styled|style|using)\b|$)/,
-      /\b(?:about|focused on|dedicated to|covering)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students|for beginners|for travelers|use|make it|keep it|styled|style|using)\b|$)/,
+      /\b(?:about|focused on|dedicated to|covering|showcasing|displaying)\s+(.+?)(?=\s+(?:with|including|featuring|that has|that includes|for kids|for students|for beginners|for travelers|use|make it|keep it|styled|style|using)\b|$)/,
       /\b(?:for|about)\s+(?:exploring|discovering|learning about)\s+(.+?)(?=\s+(?:with|including|featuring|for beginners|for kids|use|make it|keep it|styled|style|using)\b|$)/
     ];
     for (const re of patterns) {
