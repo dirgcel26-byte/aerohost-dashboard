@@ -94,7 +94,8 @@
     const title=archetype.id==="travel" && locationName && !baseTitle.toLowerCase().includes(locationName.toLowerCase())
       ? baseTitle+" of "+locationArticle+locationName : baseTitle;
     const marine=/marine|ocean|\bsea\b|underwater|aquatic|coral reef|sea creatures|sea life|water world|diving|coastal ecosystem/.test(text);
-    const species=marine || /\b(species|animals|plants|organisms|creatures)\b/.test(text);
+    const eagleWildlife=/\b(philippine eagle|eagle|eagles)\b/.test(text);
+    const species=marine || eagleWildlife || /\b(species|animals|plants|organisms|creatures)\b/.test(text);
     const features=[...requested];
     if(archetype.id==="travel") {
       for(const feature of ["gallery","map","contact"]) {
@@ -158,8 +159,10 @@
     const subjectName=plan.subject || "this subject";
     const photographyPortfolio=plan.archetypeId==="portfolio" && /\b(photo|photograph|photography|photographer|camera|landscape)\b/.test(p);
     const mountainPortfolio=photographyPortfolio && /\b(mountain|mountains|landscape|landscapes|alpine|peaks?)\b/.test(p);
-    const description=marine
-      ? "A place to explore ocean life, understand marine ecosystems, and discover the science behind our blue planet."
+    const description=eagleWildlife
+      ? "Explore the Philippine eagle, its forest habitat, remarkable behavior, and the conservation work helping protect this endangered national symbol."
+      : marine
+        ? "A place to explore ocean life, understand marine ecosystems, and discover the science behind our blue planet."
       : photographyPortfolio
         ? "An image-first photography portfolio showcasing "+subjectName+". Explore selected photographs with room for thoughtful titles, captions, and collections."
         : plan.archetype==="Travel guide"
@@ -173,10 +176,16 @@
     };
     const cards=[];
     if(plan.features.includes("encyclopedia")) {
-      const entries=marine?marineEntries:genericEntries;
+      const eagleEntries = [
+        {name:"Philippine eagle",latin:"Pithecophaga jefferyi",group:"Species profile",habitat:"Forests of the Philippines",detail:"A forest raptor found only in the Philippines. Add verified local observations and references here.",tag:"Endemic"},
+        {name:"Forest habitat",latin:"Habitat and ecosystem",group:"Habitat",habitat:"Tropical forest",detail:"Explore how connected forest habitats provide nesting places, food, and space for Philippine eagles.",tag:"Habitat"},
+        {name:"Behavior and daily life",latin:"Field guide",group:"Behavior",habitat:"Forest canopy and nesting areas",detail:"Learn about hunting, nesting, parental care, and the eagle's role in its forest ecosystem.",tag:"Behavior"},
+        {name:"Protecting the Philippine eagle",latin:"Conservation guide",group:"Conservation",habitat:"Across its remaining range",detail:"Discover habitat protection, research, rescue, and community conservation efforts. Verify current program details before publication.",tag:"Conservation"}
+      ];
+      const entries=eagleWildlife?eagleEntries:(marine?marineEntries:genericEntries);
       const categories=[...new Set(entries.map(x=>x.group))];
       const content='<div class="directory-tools"><label class="search-field"><span>⌕</span><input id="entry-search" type="search" placeholder="Search the collection..." aria-label="Search entries"></label><select id="entry-filter" aria-label="Filter entries"><option value="all">All categories</option>'+categories.map(c=>'<option>'+escapeHTML(c)+'</option>').join("")+'</select></div><div class="entry-grid" id="entry-grid">'+entries.map(cardMarkup).join("")+'</div><p class="result-count" id="result-count">'+entries.length+' entries shown · Demo content can be edited.</p>';
-      cards.push(section("encyclopedia","THE COLLECTION",featureNames.encyclopedia,marine?"Browse a starter collection of marine species. Search by common name, scientific name, or habitat.":"Browse the starter collection and replace the sample entries with your own verified information.",content));
+      cards.push(section("encyclopedia","THE COLLECTION",featureNames.encyclopedia,eagleWildlife?"Explore the Philippine eagle, its forest home, behavior, and conservation. Review and verify all educational details before publishing.":marine?"Browse a starter collection of marine species. Search by common name, scientific name, or habitat.":"Browse the starter collection and replace the sample entries with your own verified information.",content));
     }
     if(plan.features.includes("gallery")) {
       const imgs=marine?[
@@ -240,7 +249,7 @@
   }
 
   window.AeroHostUniversalWebsite={
-    version:"1.3.2",
+    version:"1.3.3",
     interpret,
     makeFiles,
     isWebsitePrompt,
