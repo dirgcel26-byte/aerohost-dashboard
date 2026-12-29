@@ -23,7 +23,8 @@
   function isWebsitePrompt(p) {
     const s=clean(p);
     return /\b(website|web site|webpage|web page|homepage|landing page|online site|site)\b/.test(s) ||
-      (/^\s*(create|build|make|design|generate)\b/.test(s) && /\b(for|about)\b/.test(s));
+      (/^\s*(create|build|make|design|generate)\b/.test(s) &&
+       /\b(for|about|portfolio|catalog|directory|blog|magazine|store|shop|restaurant|community|exhibition|event|course|academy|research center)\b/.test(s));
   }
 
   const archetypes = [
@@ -239,7 +240,7 @@
   }
 
   window.AeroHostUniversalWebsite={
-    version:"1.3.1",
+    version:"1.3.2",
     interpret,
     makeFiles,
     isWebsitePrompt,
