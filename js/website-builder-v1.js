@@ -151,6 +151,7 @@
 
   function buildSite(name,prompt,plan) {
     const p=clean(prompt), marine=plan.marine || plan.theme?.key==="ocean";
+    const eagleWildlife=/\b(philippine eagle|eagle|eagles)\b/.test(p);
     const theme=plan.theme || window.AeroHostThemeEngine?.resolve?.(prompt,{subject:plan.subject}) || {
       ink:"#14394c",muted:"#658092",accent:"#287fc0",accent2:"#42b8b0",pale:"#e4f2ff",page:"#f5faff",line:"#dcebf0",surface:"#ffffff",background:"linear-gradient(145deg,#e4f2ff,#fff 54%,#f5faff)",font:'Inter,ui-sans-serif,system-ui,sans-serif'
     };
@@ -249,7 +250,7 @@
   }
 
   window.AeroHostUniversalWebsite={
-    version:"1.3.3",
+    version:"1.3.4",
     interpret,
     makeFiles,
     isWebsitePrompt,
