@@ -204,3 +204,17 @@
 .mine-cell.hint-safe{position:relative;z-index:1;outline:3px solid #20a66f;outline-offset:1px;background:linear-gradient(145deg,#e4fff1,#bdf5d8);color:#087747;animation:mineHintPulse 1.15s ease-in-out 2}
 .mine-cell.hint-mine{position:relative;z-index:1;outline:3px solid #e04444;outline-offset:1px;background:linear-gradient(145deg,#ffe8e8,#ffc5c5);color:#a51f2a;animation:mineHintDanger 1.15s ease-in-out 2}
 @keyframes mineHintDanger{50%{box-shadow:0 0 0 6px #e044442b}}
+
+/* Minesweeper arcade polish */
+.mine-stats{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin:0 0 12px}
+.mine-stat{min-width:0;padding:10px 11px;border:1px solid #e2edf3;border-radius:10px;background:#fff}
+.mine-stat>span{display:flex;justify-content:space-between;gap:6px;color:#8ca4b3;font-size:8px;font-weight:900;letter-spacing:.8px}
+.mine-stat>b{display:block;margin-top:5px;color:#315b75;font:800 15px 'DM Sans',sans-serif}
+.mine-progress-track{height:7px;margin-top:8px;overflow:hidden;border-radius:20px;background:#eaf1f5}
+.mine-progress-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#39b985,#83d9a7);transition:width .25s ease}
+.mine-cell{transform-origin:center;animation:mineTileIn .16s ease both}
+.mine-cell.open{animation:mineTileOpen .16s ease both}
+@keyframes mineTileIn{from{transform:scale(.9);opacity:.75}to{transform:scale(1);opacity:1}}
+@keyframes mineTileOpen{from{transform:scale(.88);opacity:.65}to{transform:scale(1);opacity:1}}
+.mine-cell:not(:disabled):active{transform:scale(.93)}
+@media(max-width:560px){.mine-stats{grid-template-columns:1fr 1fr}.mine-progress-stat{grid-column:1/-1}}
