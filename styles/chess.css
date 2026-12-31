@@ -199,3 +199,8 @@
 .mine-cell.hint-safe{position:relative;z-index:1;outline:3px solid #35ae83;outline-offset:1px;background:#e4fff2;animation:mineHintPulse 1s ease-in-out 2}
 @keyframes mineHintPulse{50%{box-shadow:0 0 0 6px #35ae832b}}
 @media(max-width:560px){.mine-actions .mine-hint-button{order:0}}
+
+/* Multi-tile Minesweeper hint colors */
+.mine-cell.hint-safe{position:relative;z-index:1;outline:3px solid #20a66f;outline-offset:1px;background:linear-gradient(145deg,#e4fff1,#bdf5d8);color:#087747;animation:mineHintPulse 1.15s ease-in-out 2}
+.mine-cell.hint-mine{position:relative;z-index:1;outline:3px solid #e04444;outline-offset:1px;background:linear-gradient(145deg,#ffe8e8,#ffc5c5);color:#a51f2a;animation:mineHintDanger 1.15s ease-in-out 2}
+@keyframes mineHintDanger{50%{box-shadow:0 0 0 6px #e044442b}}
