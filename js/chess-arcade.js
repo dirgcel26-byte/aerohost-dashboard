@@ -132,6 +132,7 @@
   function makeMove(from,to,promotion){
     const move=game.move({from,to,promotion:promotion||"q"});
     if(!move)return;
+    if(window.AeroHostArcadeAchievements)window.AeroHostArcadeAchievements.record("chess-move");
     lastMove={from,to};clearSelection();annotations=[];$("#hint-message").textContent="Move played. Keep thinking about your next position.";
     replayIndex=null;render();
   }
