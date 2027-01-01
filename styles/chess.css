@@ -240,7 +240,7 @@
 @media(max-width:620px){.achievement-grid{grid-template-columns:1fr}.achievement-card{min-height:100px}}
 
 /* Arcade sound control */
-.arcade-sound-toggle{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #d7e6ee;border-radius:999px;background:#fff;color:#42677d;font:700 11px inherit;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.arcade-sound-toggle{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #d7e6ee;border-radius:999px;background:#fff;color:#42677d;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .arcade-sound-toggle:hover{background:#eef8fb;border-color:#9bc9d9}
 .arcade-sound-toggle[aria-pressed="false"]{color:#8495a0;background:#f4f6f7}
 @media(max-width:520px){.arcade-sound-toggle{padding:8px 10px;font-size:10px}}
