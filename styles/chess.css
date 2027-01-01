@@ -218,3 +218,23 @@
 @keyframes mineTileOpen{from{transform:scale(.88);opacity:.65}to{transform:scale(1);opacity:1}}
 .mine-cell:not(:disabled):active{transform:scale(.93)}
 @media(max-width:560px){.mine-stats{grid-template-columns:1fr 1fr}.mine-progress-stat{grid-column:1/-1}}
+
+/* Arcade achievements */
+.arcade-achievement-link{text-decoration:none;cursor:pointer;border-color:#d8e7f0}
+.achievement-overview{max-width:900px;margin:0 0 20px;padding:18px 20px;border:1px solid #dceaf1;border-radius:15px;background:#fff}
+.achievement-overview>div:first-child{display:flex;justify-content:space-between;align-items:center;color:#8198a8;font-size:9px;font-weight:900;letter-spacing:1px}
+.achievement-overview strong{color:#286d91;font-size:17px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.achievement-overview-track{height:9px;margin-top:12px;overflow:hidden;border-radius:20px;background:#eaf1f5}
+.achievement-overview-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#42b98c,#68c7d5);transition:width .3s ease}
+.achievement-overview>p{margin:10px 0 0;color:#7892a2;font-size:10px}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:900px}
+.achievement-card{display:flex;align-items:center;gap:14px;min-height:112px;padding:15px;border:1px solid #e0eaf0;border-radius:14px;background:#fff;opacity:.76}
+.achievement-card.unlocked{opacity:1;border-color:#cde9dc;background:linear-gradient(135deg,#fff,#f3fbf6)}
+.achievement-icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:13px;background:#f0f5f8;font-size:25px;filter:grayscale(.7)}
+.achievement-card.unlocked .achievement-icon{background:#e5f8ee;filter:none}
+.achievement-game{color:#4a9bba;font-size:8px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase}
+.achievement-card h3{margin:4px 0;color:#315b75;font:800 14px Manrope,sans-serif}
+.achievement-card p{margin:0 0 7px;color:#8198a8;font-size:10px;line-height:1.5}
+.achievement-state{color:#9aabb5;font-size:8px;letter-spacing:1px}
+.achievement-card.unlocked .achievement-state{color:#31936a}
+@media(max-width:620px){.achievement-grid{grid-template-columns:1fr}.achievement-card{min-height:100px}}
