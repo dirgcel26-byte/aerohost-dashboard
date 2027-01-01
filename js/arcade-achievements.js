@@ -17,6 +17,21 @@ function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");return
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}}
 function check(s){const newly=[];defs.forEach(d=>{if(!s.unlocked[d.id]&&d.test(s)){s.unlocked[d.id]=Date.now();newly.push(d)}});return newly}
 function record(type,data={}){const s=load();if(type==="chess-move")s.chessMoves++;if(type==="snake-food"){s.snakeFood++;s.snakeBest=Math.max(s.snakeBest,Number(data.score)||0)}if(type==="snake-end"){s.snakeBest=Math.max(s.snakeBest,Number(data.score)||0);s.rounds++}if(type==="minesweeper-win"){s.mineWins++;if(data.difficulty==="intermediate")s.mineIntermediate++;if(data.difficulty==="expert")s.mineExpert++;s.rounds++}if(type==="brick-break"){s.bricks++}if(type==="brick-end"){s.brickBest=Math.max(s.brickBest,Number(data.score)||0);s.rounds++}if(type==="brick-level")s.brickBest=Math.max(s.brickBest,Number(data.score)||0);const newly=check(s);save(s);newly.forEach(d=>{window.dispatchEvent(new CustomEvent("aero-achievement-unlocked",{detail:d}))});return newly}
+function showToast(d){
+ let host=document.getElementById("arcade-achievement-toasts");
+ if(!host){host=document.createElement("div");host.id="arcade-achievement-toasts";host.className="arcade-achievement-toasts";host.setAttribute("aria-live","polite");host.setAttribute("aria-atomic","false");document.body.appendChild(host);}
+ const toast=document.createElement("div");toast.className="arcade-achievement-toast";
+ const emblem=document.createElement("div");emblem.className="arcade-achievement-toast-icon";emblem.textContent=d.icon;
+ const copy=document.createElement("div");copy.className="arcade-achievement-toast-copy";
+ const eyebrow=document.createElement("div");eyebrow.className="arcade-achievement-toast-eyebrow";eyebrow.textContent="ACHIEVEMENT UNLOCKED";
+ const name=document.createElement("strong");name.textContent=d.name;
+ const desc=document.createElement("span");desc.textContent=d.desc;
+ copy.append(eyebrow,name,desc);toast.append(emblem,copy);host.appendChild(toast);
+ requestAnimationFrame(()=>toast.classList.add("visible"));
+ if(window.AeroHostArcadeAudio)window.AeroHostArcadeAudio.play("achievement");
+ setTimeout(()=>{toast.classList.remove("visible");toast.classList.add("leaving");setTimeout(()=>toast.remove(),420);},3900);
+}
+window.addEventListener("aero-achievement-unlocked",e=>showToast(e.detail));
 function state(){const s=load();return {stats:s,definitions:defs,unlockedCount:defs.filter(d=>s.unlocked[d.id]).length,total:defs.length}}
 window.AeroHostArcadeAchievements={record,state};
 })();
