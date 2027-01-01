@@ -27,14 +27,13 @@ async function welcome(){
     copy.append(eyebrow,heading,note);
     const meme=document.createElement("div");
     meme.className="account-welcome-meme";
-    const img=document.createElement("img");
-    img.src="/aerohost-dashboard/media/cat-at-work.gif";
-    img.alt="A cat hard at work";
-    img.loading="lazy";
-    img.onerror=()=>{img.remove();const fallback=document.createElement("span");fallback.textContent="🐈‍⬛";fallback.setAttribute("aria-label","Cat");meme.append(fallback)};
+    const cat=document.createElement("span");
+    cat.className="account-welcome-cat";
+    cat.textContent="🐈‍⬛";
+    cat.setAttribute("aria-label","Cat meme");
     const caption=document.createElement("small");
-    caption.textContent="Your assistant is supervising. Probably.";
-    meme.append(img,caption);
+    caption.textContent="I checked the servers. They're purr-fect.";
+    meme.append(cat,caption);
     panel.append(copy,meme);
     welcomeRow.insertAdjacentElement("afterend",panel);
   }catch(_){}
