@@ -26,7 +26,7 @@ function wood(weight=.65,delay=0,bright=1){
   source.buffer=buffer;band.type="bandpass";band.frequency.value=850+bright*420;band.Q.value=0.8;
   low.type="lowpass";low.frequency.value=2600+bright*900;
   noiseGain.gain.setValueAtTime(.0001,t);
-  noiseGain.gain.exponentialRampToValueAtTime(.035+weight*.055,t+.004);
+  noiseGain.gain.exponentialRampToValueAtTime(.055+weight*.075,t+.004);
   noiseGain.gain.exponentialRampToValueAtTime(.0001,t+duration);
   source.connect(band);band.connect(low);low.connect(noiseGain);noiseGain.connect(c.destination);
   source.start(t);source.stop(t+duration);
@@ -34,7 +34,7 @@ function wood(weight=.65,delay=0,bright=1){
   body.type="sine";body.frequency.setValueAtTime(145+weight*65,t);
   body.frequency.exponentialRampToValueAtTime(82+weight*25,t+.075);
   bodyGain.gain.setValueAtTime(.0001,t);
-  bodyGain.gain.exponentialRampToValueAtTime(.025+weight*.035,t+.006);
+  bodyGain.gain.exponentialRampToValueAtTime(.038+weight*.045,t+.006);
   bodyGain.gain.exponentialRampToValueAtTime(.0001,t+.12+weight*.035);
   body.connect(bodyGain);bodyGain.connect(c.destination);body.start(t);body.stop(t+.17);
 }
@@ -42,12 +42,12 @@ function play(kind){
   if(muted)return;
   const now=Date.now();if(last[kind]&&now-last[kind]<55)return;last[kind]=now;
   switch(kind){
-    case"chess-move":wood(.62,0,.8);break;
-    case"chess-capture":wood(1,0,.65);wood(.48,.075,1.25);break;
+    case"chess-move":wood(.72,0,.8);break;
+    case"chess-capture":wood(1,0,.65);wood(.58,.075,1.25);break;
     case"chess-check":wood(.55,0,1.3);tone(790,.085,"sine",.035,.055);tone(1040,.1,"sine",.025,.15);break;
     case"chess-castle":wood(.62,0,.8);wood(.62,.105,.8);break;
     case"chess-promote":wood(.72,0,1);tone(520,.075,"sine",.035,.07);tone(700,.09,"sine",.035,.15);tone(930,.13,"sine",.04,.24);break;
-    case"chess-win":wood(.9,0,1);tone(523,.12,"sine",.045,.08);tone(659,.12,"sine",.045,.2);tone(784,.14,"sine",.045,.32);tone(1046,.2,"sine",.04,.46);break;
+    case"achievement":tone(784,.09,"sine",.05);tone(1046,.11,"sine",.055,.1);tone(1318,.18,"sine",.05,.22);break;\n    case"chess-win":wood(.9,0,1);tone(523,.12,"sine",.045,.08);tone(659,.12,"sine",.045,.2);tone(784,.14,"sine",.045,.32);tone(1046,.2,"sine",.04,.46);break;
     case"move":tone(420,.07,"triangle",.035);break;
     case"capture":tone(260,.1,"square",.035);tone(180,.12,"triangle",.025,.06);break;
     case"check":tone(620,.08,"sawtooth",.025);tone(820,.12,"sawtooth",.025,.09);break;
