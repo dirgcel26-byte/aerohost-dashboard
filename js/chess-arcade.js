@@ -133,6 +133,7 @@
     const move=game.move({from,to,promotion:promotion||"q"});
     if(!move)return;
     if(window.AeroHostArcadeAchievements)window.AeroHostArcadeAchievements.record("chess-move");
+    if(window.AeroHostArcadeAudio)window.AeroHostArcadeAudio.play(game.in_checkmate()?"win":move.captured?"capture":game.in_check()?"check":"move");
     lastMove={from,to};clearSelection();annotations=[];$("#hint-message").textContent="Move played. Keep thinking about your next position.";
     replayIndex=null;render();
   }
