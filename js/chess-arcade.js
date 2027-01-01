@@ -133,7 +133,7 @@
     const move=game.move({from,to,promotion:promotion||"q"});
     if(!move)return;
     if(window.AeroHostArcadeAchievements)window.AeroHostArcadeAchievements.record("chess-move");
-    if(window.AeroHostArcadeAudio)window.AeroHostArcadeAudio.play(game.in_checkmate()?"win":move.captured?"capture":game.in_check()?"check":"move");
+    if(window.AeroHostArcadeAudio){const sound=game.in_checkmate()?"chess-win":move.flags.includes("k")||move.flags.includes("q")?"chess-castle":move.promotion?"chess-promote":move.captured?"chess-capture":game.in_check()?"chess-check":"chess-move";window.AeroHostArcadeAudio.play(sound);}
     lastMove={from,to};clearSelection();annotations=[];$("#hint-message").textContent="Move played. Keep thinking about your next position.";
     replayIndex=null;render();
   }
