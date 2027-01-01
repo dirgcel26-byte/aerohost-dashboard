@@ -1,7 +1,3 @@
 (()=>{"use strict";
-try{
- const saved=JSON.parse(localStorage.getItem("aerohost_profile_v1")||"{}");
- const avatar=document.querySelector(".profile-nav-avatar");
- if(avatar) avatar.textContent=saved.avatar||"🐱";
-}catch(_){}
+(async()=>{try{const dbreq=indexedDB.open("aerohost_profile_assets",1);dbreq.onupgradeneeded=()=>{if(!dbreq.result.objectStoreNames.contains("images"))dbreq.result.createObjectStore("images")};dbreq.onsuccess=()=>{const db=dbreq.result,tx=db.transaction("images","readonly"),req=tx.objectStore("images").get("avatar");req.onsuccess=()=>{const el=document.querySelector(".profile-nav-avatar");if(el&&req.result){el.textContent="";const img=document.createElement("img");img.src=req.result;img.alt="";img.style.cssText="width:24px;height:24px;object-fit:cover;border-radius:50%;vertical-align:middle";el.append(img)}db.close()};req.onerror=()=>db.close()};}catch(_){}})();
 })();
