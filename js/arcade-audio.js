@@ -47,7 +47,9 @@ function play(kind){
     case"chess-check":wood(.55,0,1.3);tone(790,.085,"sine",.035,.055);tone(1040,.1,"sine",.025,.15);break;
     case"chess-castle":wood(.62,0,.8);wood(.62,.105,.8);break;
     case"chess-promote":wood(.72,0,1);tone(520,.075,"sine",.035,.07);tone(700,.09,"sine",.035,.15);tone(930,.13,"sine",.04,.24);break;
-    case"achievement":tone(784,.09,"sine",.05);tone(1046,.11,"sine",.055,.1);tone(1318,.18,"sine",.05,.22);break;\n    case"chess-win":wood(.9,0,1);tone(523,.12,"sine",.045,.08);tone(659,.12,"sine",.045,.2);tone(784,.14,"sine",.045,.32);tone(1046,.2,"sine",.04,.46);break;
+    case"achievement":tone(784,.09,"sine",.05);tone(1046,.11,"sine",.055,.1);tone(1318,.18,"sine",.05,.22);break;
+    case"rotate":tone(560,.045,"triangle",.025);break;
+    case"drop":tone(190,.07,"triangle",.04);break;\n    case"chess-win":wood(.9,0,1);tone(523,.12,"sine",.045,.08);tone(659,.12,"sine",.045,.2);tone(784,.14,"sine",.045,.32);tone(1046,.2,"sine",.04,.46);break;
     case"move":tone(420,.07,"triangle",.035);break;
     case"capture":tone(260,.1,"square",.035);tone(180,.12,"triangle",.025,.06);break;
     case"check":tone(620,.08,"sawtooth",.025);tone(820,.12,"sawtooth",.025,.09);break;
