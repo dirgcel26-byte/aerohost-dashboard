@@ -244,3 +244,16 @@
 .arcade-sound-toggle:hover{background:#eef8fb;border-color:#9bc9d9}
 .arcade-sound-toggle[aria-pressed="false"]{color:#8495a0;background:#f4f6f7}
 @media(max-width:520px){.arcade-sound-toggle{padding:8px 10px;font-size:10px}}
+
+
+/* Slide-in arcade achievement unlock toast */
+.arcade-achievement-toasts{position:fixed;z-index:10000;top:22px;right:22px;width:min(370px,calc(100vw - 28px));display:grid;gap:10px;pointer-events:none}
+.arcade-achievement-toast{display:flex;align-items:center;gap:13px;padding:13px 16px;border:1px solid #d4e4ed;border-left:4px solid #e0a52b;border-radius:13px;background:linear-gradient(135deg,#fff,#f5faff);box-shadow:0 14px 38px #16364b2b;color:#24465b;opacity:0;transform:translateX(calc(100% + 35px));transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+.arcade-achievement-toast.visible{opacity:1;transform:translateX(0)}
+.arcade-achievement-toast.leaving{opacity:0;transform:translateX(calc(100% + 35px))}
+.arcade-achievement-toast-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:linear-gradient(145deg,#fff2c9,#ffe2a0);font-size:25px;box-shadow:inset 0 0 0 1px #e7c77c}
+.arcade-achievement-toast-copy{display:grid;gap:3px;min-width:0}
+.arcade-achievement-toast-eyebrow{color:#b47b13;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.arcade-achievement-toast-copy strong{font:800 14px Manrope,'DM Sans',sans-serif;color:#25465b}
+.arcade-achievement-toast-copy span{font-size:10px;line-height:1.4;color:#7891a1}
+@media(max-width:520px){.arcade-achievement-toasts{top:12px;right:12px}.arcade-achievement-toast{padding:11px 12px}.arcade-achievement-toast-icon{flex-basis:42px;width:42px;height:42px}}
