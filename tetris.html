@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eaf7ff">
+<title>Tetris | AeroHost Arcade</title>
+<link rel="stylesheet" href="styles/main.css"><link rel="stylesheet" href="styles/chess.css?v=18">
+<script src="js/arcade-achievements.js?v=3" defer></script><script src="js/arcade-audio.js?v=2" defer></script><script src="js/arcade-tetris.js?v=1" defer></script>
+</head>
+<body class="arcade-body">
+<main class="arcade-shell">
+<header class="arcade-top"><a class="arcade-brand" href="index.html"><span class="brand-mark">A</span> AeroHost <span>ARCADE</span></a><a class="arcade-back" href="arcade.html">← Back to games</a><button class="arcade-sound-toggle" data-arcade-sound type="button">🔊 Sound on</button></header>
+<section class="tetris-panel">
+<div class="tetris-heading"><div><div class="eyebrow">AEROHOST ARCADE · PUZZLE</div><h2>Tetris <span>🧩</span></h2><p>Fit the falling blocks. Clear lines. Chase a high score.</p></div><a class="button button-quiet" href="arcade.html">← Back to games</a></div>
+<div class="tetris-layout">
+<section class="tetris-board-card">
+<div class="tetris-stats"><div><span>SCORE</span><b id="tetris-score">0</b></div><div><span>BEST</span><b id="tetris-best">0</b></div><div><span>LINES</span><b id="tetris-lines">0</b></div><div><span>LEVEL</span><b id="tetris-level">1</b></div></div>
+<div class="tetris-play-area"><canvas id="tetris-canvas" width="300" height="600" aria-label="Tetris board"></canvas><aside class="tetris-side"><div class="tetris-next"><span>NEXT</span><canvas id="tetris-next" width="120" height="120" aria-label="Next piece"></canvas></div><div class="tetris-status" id="tetris-status">READY</div><button class="button button-primary" id="tetris-start" type="button">Start game</button><button class="button button-outline" id="tetris-pause" type="button">Pause</button><button class="button button-outline" id="tetris-restart" type="button">↻ Restart</button></aside><div class="tetris-overlay" id="tetris-overlay"><div><span>🧩</span><h3 id="tetris-overlay-title">Ready to stack?</h3><p id="tetris-overlay-text">Move and rotate the falling pieces to complete full rows.</p><button class="button button-primary" id="tetris-overlay-start" type="button">Start game</button></div></div></div>
+</section>
+<aside class="tetris-help"><h3>How to play</h3><p>Complete horizontal lines to clear them and score points. The pieces fall faster as you level up.</p><div class="tetris-keys"><kbd>← →</kbd><span>Move left / right</span><kbd>↑</kbd><span>Rotate</span><kbd>↓</kbd><span>Soft drop</span><kbd>Space</kbd><span>Hard drop</span><kbd>P</kbd><span>Pause / resume</span></div><div class="tetris-touch"><button data-tetris="left">←</button><button data-tetris="rotate">↻</button><button data-tetris="right">→</button><button data-tetris="down">↓</button><button data-tetris="drop">DROP</button></div><p class="tetris-tip">Tip: Keep the stack low and watch the next-piece preview.</p></aside>
+</div></section>
+<footer class="arcade-footer"><span>🎮 AeroHost Arcade</span><span>Tetris</span><a href="arcade.html">Game library ↗</a></footer>
+</main></body></html>
