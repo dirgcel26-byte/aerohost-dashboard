@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf7ff">
+<title>AeroHost Accounts</title>
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/account.css">
+<script src="js/account.js?v=1" defer></script>
+</head>
+<body class="account-body">
+<main class="account-shell">
+<header class="account-top"><a class="account-brand" href="index.html"><span class="brand-mark">A</span> AeroHost</a><a href="index.html">← Back to dashboard</a></header>
+<section class="account-card">
+<div class="account-mark">☁</div>
+<div class="eyebrow">ONE ACCOUNT · ALL OF AEROHOST</div>
+<h1>Your AeroHost account</h1>
+<p class="account-intro">Sign in to use your account across your AeroHost workspace and Arcade.</p>
+<div class="account-tabs" role="tablist" aria-label="Account action">
+<button type="button" class="active" id="show-login" role="tab" aria-selected="true">Log in</button>
+<button type="button" id="show-register" role="tab" aria-selected="false">Create account</button>
+</div>
+<form id="account-form">
+<label for="account-username">Username</label>
+<input id="account-username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required placeholder="Your username">
+<label for="account-password">Password</label>
+<input id="account-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="At least 8 characters">
+<p class="account-hint" id="password-hint">Use your AeroHost username and password.</p>
+<button class="account-submit" id="account-submit" type="submit">Log in</button>
+</form>
+<div class="account-message" id="account-message" role="status" aria-live="polite"></div>
+<section class="account-session" id="account-session" hidden>
+<div class="session-avatar" id="session-avatar">A</div>
+<div><span class="eyebrow">SIGNED IN AS</span><strong id="session-username"></strong><p>Your AeroHost account is active on this device.</p></div>
+<button type="button" class="account-logout" id="account-logout">Log out</button>
+</section>
+<div class="account-foot">Your account works across AeroHost. Project cloud-sync features will be connected in upcoming steps.</div>
+</section>
+<footer class="account-footer"><a href="arcade.html">AeroHost Arcade</a><span>·</span><a href="achievements.html">Achievements</a></footer>
+</main>
+</body>
+</html>
