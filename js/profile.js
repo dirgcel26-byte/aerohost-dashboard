@@ -52,5 +52,33 @@ $("save-profile").addEventListener("click",save);
 $("post-update").addEventListener("click",()=>{const text=$("profile-update").value.trim();if(!text)return;profile.updates=profile.updates||[];profile.updates.push({text,time:Date.now()});$("profile-update").value="";save()});
 $("profile-logout").addEventListener("click",async()=>{const token=localStorage.getItem(TOKEN_KEY)||"";try{if(token)await fetch(API+"/api/account/logout",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"}})}catch(_){}try{localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(USER_KEY)}catch(_){}location.href="account.html"});
 async function init(){const token=localStorage.getItem(TOKEN_KEY)||"";if(!token){location.href="account.html";return}try{const response=await fetch(API+"/api/account/me",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok||!data.authenticated){location.href="account.html";return}user=data.user||{};let stored=read(USER_KEY,{});if(user.id===undefined&&stored)user.id=stored.id;$("setting-userid").textContent=user.id!==undefined?String(user.id):"Unavailable"}catch(_){$("setting-userid").textContent="Could not verify";$("setting-username").textContent="Connection error"}try{assets.avatar=await getAsset("avatar");assets.banner=await getAsset("banner")}catch(_){}const saved=read(PROFILE_KEY,{});profile={...profile,...saved};$("profile-bio").value=profile.bio||"";render()}
+
+function openVisitorPreview(){
+ const modal=$("visitor-preview-modal"),banner=$("visitor-preview-banner"),avatar=$("visitor-preview-avatar");
+ const name=user?.username||"AeroHost user",isOwner=name.toLowerCase()===OWNER_USERNAME;
+ banner.dataset.banner=profile.banner||"sky";
+ banner.style.backgroundImage=assets.banner?'url("'+assets.banner+'")':"";
+ banner.style.backgroundSize="cover";banner.style.backgroundPosition="center";
+ avatar.replaceChildren();
+ if(assets.avatar){const img=document.createElement("img");img.src=assets.avatar;img.alt="Profile picture";avatar.append(img)}else avatar.textContent=profile.avatar||"🐱";
+ $("visitor-preview-name").textContent=name;
+ const ownerTitle=$("visitor-preview-owner-title");ownerTitle.hidden=!isOwner;ownerTitle.replaceChildren();
+ if(isOwner){const icon=document.createElement("span");icon.className="owner-title-icon";icon.textContent="☁";const label=document.createElement("span");label.textContent="Founder & Developer";ownerTitle.append(icon,label)}
+ $("visitor-preview-bio").textContent=profile.bio||"";
+ const updates=$("visitor-preview-updates");updates.replaceChildren();
+ (profile.updates||[]).slice().reverse().forEach(item=>{const p=document.createElement("p");p.className="visitor-preview-update";p.textContent=item.text;updates.append(p)});
+ if(!updates.childNodes.length){const p=document.createElement("p");p.className="visitor-preview-muted";p.textContent="No updates yet.";updates.append(p)}
+ const sites=$("visitor-preview-sites");sites.replaceChildren();
+ const projects=read("aerohost_010_projects",[]),items=Array.isArray(projects)?projects.filter(p=>p&&(p.publishedUrl||p.publicUrl||p.url&&String(p.url).includes("/sites/"))):[];
+ items.forEach(project=>{const a=document.createElement("a");a.href=project.publishedUrl||project.publicUrl||project.url;a.target="_blank";a.rel="noopener";a.textContent=project.name||project.title||"Published website";sites.append(a)});
+ if(!sites.childNodes.length){const p=document.createElement("p");p.className="visitor-preview-muted";p.textContent="No published websites yet.";sites.append(p)}
+ modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+}
+function closeVisitorPreview(){const modal=$("visitor-preview-modal");modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
+$("preview-as-visitor").addEventListener("click",openVisitorPreview);
+$("visitor-preview-close").addEventListener("click",closeVisitorPreview);
+$("visitor-preview-back").addEventListener("click",closeVisitorPreview);
+$("visitor-preview-modal").addEventListener("click",e=>{if(e.target===$("visitor-preview-modal"))closeVisitorPreview()});
+
 init();
 })();
