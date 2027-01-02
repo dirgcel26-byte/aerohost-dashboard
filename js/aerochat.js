@@ -9,6 +9,12 @@ const expandButton=document.getElementById("aerochat-expand");
 const form=document.getElementById("aerochat-form");
 const input=document.getElementById("aerochat-input");
 const send=document.getElementById("aerochat-send");
+const attachButton=document.getElementById("aerochat-attach");
+const attachMenu=document.getElementById("aerochat-attach-menu");
+const imageFile=document.getElementById("aerochat-image-file");
+const anyFile=document.getElementById("aerochat-any-file");
+const emojiButton=document.getElementById("aerochat-emoji-button");
+const composeEmojiPicker=document.getElementById("aerochat-compose-emoji-picker");
 const messages=document.getElementById("aerochat-messages");
 const status=document.getElementById("aerochat-status");
 if(!launcher||!panel||!closeButton||!expandButton||!form||!input||!send||!messages||!status){console.error("AeroChat: required dashboard elements are missing.");return;}
@@ -160,6 +166,21 @@ try{const data=await api("/api/chat/messages",{method:"POST",body:JSON.stringify
 catch(error){setStatus(error.message,true)}finally{send.disabled=false;input.focus()}
 });
 input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit()}});
+function closeComposePopovers(){if(attachMenu)attachMenu.hidden=true;if(composeEmojiPicker)composeEmojiPicker.hidden=true}
+if(attachButton&&attachMenu){
+attachButton.addEventListener("click",()=>{const opening=attachMenu.hidden;closeComposePopovers();attachMenu.hidden=!opening});
+attachMenu.querySelectorAll("[data-attach-type]").forEach(button=>button.addEventListener("click",()=>{closeComposePopovers();(button.dataset.attachType==="image"?imageFile:anyFile)?.click()}));
+}
+function handleAttachmentSelection(event){const file=event.target.files&&event.target.files[0];if(!file)return;setStatus("Selected: "+file.name+" · attachment upload support is being added.",false);event.target.value=""}
+imageFile?.addEventListener("change",handleAttachmentSelection);
+anyFile?.addEventListener("change",handleAttachmentSelection);
+if(emojiButton&&composeEmojiPicker){
+const composeEmojiChoices=["😀","😃","😄","😁","😆","😂","🥹","😊","😍","🤔","😭","😎","🙌","👏","👍","👎","❤️","💙","💚","🎉","🔥","✨","☁️","🐱","🌸","⭐"];
+function buildComposeEmojiPicker(){composeEmojiPicker.replaceChildren();[...composeEmojiChoices,...customEmojis.map(item=>({name:item.name,dataUrl:item.dataUrl}))].forEach(choice=>{const isCustom=typeof choice==="object";const button=document.createElement("button");button.type="button";button.className="aerochat-picker-emoji";button.title=isCustom?":"+choice.name+":":choice; if(isCustom){const img=document.createElement("img");img.src=choice.dataUrl;img.alt=button.title;button.append(img)}else button.textContent=choice;button.addEventListener("click",()=>{const value=isCustom?":"+choice.name+":":choice;const start=input.selectionStart??input.value.length;const end=input.selectionEnd??start;input.setRangeText(value,start,end,"end");input.focus();composeEmojiPicker.hidden=true;input.dispatchEvent(new Event("input",{bubbles:true}))});composeEmojiPicker.append(button)})}
+emojiButton.addEventListener("click",()=>{const opening=composeEmojiPicker.hidden;closeComposePopovers();if(opening){buildComposeEmojiPicker();composeEmojiPicker.hidden=false}});
+document.addEventListener("click",event=>{if(!event.target.closest(".aerochat-compose-tools"))closeComposePopovers()});
+}
+
 if(!token())setStatus("Sign in to AeroHost to join #general.");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!panel.hidden)load()});
 }
