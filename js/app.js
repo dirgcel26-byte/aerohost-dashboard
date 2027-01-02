@@ -139,6 +139,32 @@
     const fileCount = Object.keys(project.files || {}).length;
     return `<article class="project-card"><div class="project-preview"><div class="preview-window"><div class="preview-dot"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-line"></div></div></div><div class="project-meta"><strong title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</strong><span class="project-type">${escapeHtml(project.type || "website")}</span></div><p class="project-date">Updated ${formatDate(project.updatedAt || project.createdAt)} · ${fileCount} files</p><div class="project-actions"><button class="mini-button edit-project-button" data-edit-project="${project.id}">✎ Edit Project</button><button class="mini-button" data-preview="${project.id}">Preview</button><button class="mini-button" data-export="${project.id}">Export</button><button class="mini-button" data-publish="${project.id}">Publish</button><button class="mini-button" data-delete="${project.id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button></div>${project.publishedUrl ? `<div class="published-link"><span>Published URL</span><a href="${escapeHtml(project.publishedUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.publishedUrl)}</a><button class="mini-button" data-copy-published="${project.id}">Copy link</button></div>` : ""}</article>`;
   }
+  async function checkHostingStatus() {
+    const status = $(".stat-status");
+    if (!status) return;
+    status.textContent = "Checking…";
+    status.dataset.connection = "checking";
+    const settings = (() => {
+      try { return JSON.parse(localStorage.getItem(SETTINGS) || "{}"); }
+      catch { return {}; }
+    })();
+    const workerUrl = (settings.workerUrl || DEFAULT_WORKER_URL).replace(/\/$/, "");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+    try {
+      const response = await fetch(workerUrl + "/", { mode: "cors", signal: controller.signal });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.status !== "online") throw new Error("Worker is not online");
+      status.textContent = "Connected";
+      status.dataset.connection = "connected";
+    } catch {
+      status.textContent = "Not connected";
+      status.dataset.connection = "disconnected";
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   function render() {
     $("#project-count").textContent = projects.length;
     $("#file-count").textContent = projects.reduce((sum, p) => sum + Object.keys(p.files || {}).length, 0);
@@ -490,4 +516,5 @@
   $$(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModal(backdrop.querySelector(".close-modal")); }));
   document.addEventListener("keydown", event => { if (event.key === "Escape") $$(".modal-backdrop.open").forEach(modal => closeModal(modal.querySelector(".close-modal"))); });
   render();
+  checkHostingStatus();
 })();
