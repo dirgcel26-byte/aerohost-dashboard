@@ -324,3 +324,15 @@
 .public-user-action.is-message{background:#278dcc;border-color:#278dcc;color:#fff}
 .public-user-action.is-message:hover{background:#197bb8;border-color:#197bb8}
 .public-user-action[hidden]{display:none}
+
+/* AeroChat direct messages */
+.aerochat-dm-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:20px 4px 8px;color:#8ba5b6;font-size:9px;letter-spacing:1px}
+.aerochat-dm-heading button{width:25px;height:25px;border:1px solid #d9eaf4;border-radius:7px;background:#fff;color:#4d8fb3;font-size:17px;line-height:1}
+.aerochat-dm-heading button:hover{background:#e6f5fd}
+.aerochat-dm-list{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}
+.aerochat-dm-item{display:flex;flex-direction:column;gap:3px;width:100%;padding:9px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:#41677f;text-align:left;cursor:pointer}
+.aerochat-dm-item:hover,.aerochat-dm-item.active{background:#e4f3fb;border-color:#d4eaf6}
+.aerochat-dm-item strong{font-size:11px}
+.aerochat-dm-item small{font-size:9px;color:#91a7b5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aerochat-room-title .aerochat-dm-accept{margin-top:8px;width:max-content;padding:7px 11px;border:0;border-radius:8px;background:#278dcc;color:#fff;font-size:10px;font-weight:800}
+.aerochat-room-title .aerochat-dm-accept:hover{background:#197bb8}
