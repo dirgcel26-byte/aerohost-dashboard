@@ -208,3 +208,18 @@
 .aerochat-page-view .aerochat-panel .aerochat-rooms{padding:20px 13px}
 .aerochat-page-view .aerochat-panel .aerochat-room{padding:12px;margin-top:12px}
 @media(max-width:720px){.aerochat-page-view .aerochat-panel{height:calc(100vh - 230px);min-height:360px}.aerochat-page-view .aerochat-panel .aerochat-body{grid-template-columns:115px minmax(0,1fr)}}
+
+/* AeroChat reactions and custom emoji */
+.aerochat-message-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;position:relative}
+.aerochat-reactions{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.aerochat-reaction,.aerochat-add-reaction,.aerochat-emoji-upload-button,.aerochat-emoji-manage{border:1px solid #dceaf2;background:#fff;color:#54788f;border-radius:16px;padding:4px 8px;font-size:10px;line-height:1.4}
+.aerochat-reaction:hover,.aerochat-add-reaction:hover,.aerochat-emoji-upload-button:hover,.aerochat-emoji-manage:hover{border-color:#8bc9e8;background:#f1faff}
+.aerochat-reaction.is-mine{border-color:#55aee0;background:#e4f5ff;color:#176fa8}
+.aerochat-add-reaction{border-style:dashed;color:#7b9bad}
+.aerochat-reaction-picker{display:flex;flex-wrap:wrap;gap:4px;padding:7px;background:#fff;border:1px solid #d9e9f2;border-radius:10px;box-shadow:0 7px 22px #173e5b20;position:absolute;z-index:8;bottom:30px;left:0;max-width:230px}
+.aerochat-picker-emoji{min-width:30px;min-height:30px;border:0;border-radius:7px;background:#f2f8fc;font-size:17px}
+.aerochat-picker-emoji:hover{background:#dff2fc}
+.aerochat-picker-emoji.custom{font-size:10px;padding:4px}
+.aerochat-emoji-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 0 0;color:#8aa1b0;font-size:9px}
+.aerochat-custom-emoji{width:23px;height:23px;object-fit:contain;border-radius:5px}
+.aerochat-emoji-upload-button,.aerochat-emoji-manage{font-size:9px;padding:4px 8px}
