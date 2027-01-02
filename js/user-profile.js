@@ -32,6 +32,22 @@ else avatar.textContent=p.avatarEmoji||p.username.slice(0,1).toUpperCase();
 $("public-user-badge").replaceChildren();
 if(p.isFounder){const badge=document.createElement("span");badge.className="aerochat-founder-badge";badge.textContent="☁ Founder & Developer";$("public-user-badge").append(badge)}
 renderUpdates(p.updates);
+const action=$("public-user-action");
+if(action){
+let viewer=null;
+try{
+const token=localStorage.getItem("aerohost_account_token")||"";
+if(token){
+const meResponse=await fetch(API+"/api/account/me",{headers:{Authorization:"Bearer "+token}});
+if(meResponse.ok){const meData=await meResponse.json();if(meData.authenticated)viewer=meData.user;}
+}
+}catch(_){}
+const isOwn=!!viewer&&String(viewer.username||"").toLowerCase()===String(p.username||"").toLowerCase();
+action.hidden=false;
+action.textContent=isOwn?"Edit Profile":"Message";
+action.href=isOwn?"profile.html":"index.html?dm="+encodeURIComponent(p.username)+"#aerochat";
+action.classList.toggle("is-message",!isOwn);
+}
 status("");
 }catch(error){$("public-user-name").textContent=username;status(error.message)}
 }
