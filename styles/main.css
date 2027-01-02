@@ -281,3 +281,7 @@
 .public-user-bio{padding:22px 27px 28px;color:#456579;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:50px}
 .public-user-page .profile-empty{display:block;text-align:center;margin:18px auto;color:#8098a8}
 @media(max-width:560px){.public-user-main{padding:18px 12px 40px}.public-user-banner{height:115px}.public-user-identity{padding:0 15px;gap:12px}.public-user-avatar{width:72px;height:72px}.public-user-name h2{font-size:19px}.public-user-bio{padding:18px}}
+
+/* AeroChat profile avatar follows the shared account theme */
+.aerochat-avatar[data-theme="classic"]{background:linear-gradient(145deg,#e5e9ee,#cbd3dc);color:#526579}
+.aerochat-avatar[data-theme="driggycloud"]{background:linear-gradient(145deg,#d9f1ff,#b9ddf5);color:#347da6}
