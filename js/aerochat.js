@@ -231,6 +231,8 @@ if(!emojiLoaded)await loadEmojis();
 finally{loading=false}
 }
 function openChat(){panel.hidden=false;panel.style.display="flex";launcher.setAttribute("aria-expanded","true");load();if(timer)clearInterval(timer);timer=setInterval(load,5000)}
+const generalRoom=panel.querySelector(".aerochat-room");
+if(generalRoom)generalRoom.addEventListener("click",()=>{activeDm=null;loadDms();load()});
 const pageNav=document.querySelector('[data-view="aerochat"]');
 if(pageNav){pageNav.addEventListener("click",()=>{panel.hidden=false;panel.style.display="flex";panel.classList.add("page-mode");launcher.setAttribute("aria-expanded","false");activeDm=null;load();const requestedDm=new URLSearchParams(location.search).get("dm");if(requestedDm){startDm(requestedDm).catch(error=>setStatus(error.message,true))}if(timer)clearInterval(timer);timer=setInterval(load,5000);});}
 if(pageNav&&location.hash==="#aerochat"){pageNav.click();}
