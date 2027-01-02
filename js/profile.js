@@ -21,8 +21,19 @@ const image=await new Promise((resolve,reject)=>{const img=new Image();img.onloa
 const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
 const ctx=canvas.getContext("2d");ctx.drawImage(image,0,0,256,256);
 let quality=.78,data=canvas.toDataURL("image/webp",quality);
-while(data.length>170000&&quality>.35){quality-=.08;data=canvas.toDataURL("image/webp",quality)}
-return data.length<=170000?data:"";
+while(data.length>165000&&quality>.3){quality-=.08;data=canvas.toDataURL("image/webp",quality)}
+return data.length<=165000?data:"";
+}catch(_){return ""}
+}
+async function makePublicBanner(){
+if(!assets.banner)return "";
+try{
+const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=assets.banner});
+const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=360;
+const ctx=canvas.getContext("2d");ctx.drawImage(image,0,0,1200,360);
+let quality=.72,data=canvas.toDataURL("image/webp",quality);
+while(data.length>165000&&quality>.3){quality-=.07;data=canvas.toDataURL("image/webp",quality)}
+return data.length<=165000?data:"";
 }catch(_){return ""}
 }
 async function save(){
@@ -31,9 +42,12 @@ if(!write(PROFILE_KEY,profile)){$("profile-save-message").textContent="Could not
 render();$("profile-save-message").textContent="Saving your public AeroHost profile…";
 try{
 const avatarDataUrl=await makePublicAvatar();
-const response=await fetch(API+"/api/account/profile",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(localStorage.getItem(TOKEN_KEY)||"")},body:JSON.stringify({avatarDataUrl,avatarEmoji:profile.avatar||"🐱",bio:profile.bio,theme:profile.theme||"driggycloud"})});
+const bannerDataUrl=await makePublicBanner();
+if(assets.avatar&&!avatarDataUrl)throw new Error("Your profile picture could not be compressed. Try a smaller image.");
+if(assets.banner&&!bannerDataUrl)throw new Error("Your banner could not be compressed. Try a smaller image.");
+const response=await fetch(API+"/api/account/profile",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(localStorage.getItem(TOKEN_KEY)||"")},body:JSON.stringify({avatarDataUrl,bannerDataUrl,avatarEmoji:profile.avatar||"🐱",bio:profile.bio,theme:profile.theme||"driggycloud",banner:profile.banner||"sky",avatarZoom:profile.avatarZoom||1,updates:(profile.updates||[]).slice(-20)})});
 const data=await response.json();if(!response.ok)throw new Error(data.error||"Profile sync failed.");
-$("profile-save-message").textContent="Saved! Other AeroHost members can now see your profile picture and bio.";
+$("profile-save-message").textContent="Saved! Your profile picture, banner, theme, bio, and updates are now synced across AeroHost.";
 }catch(error){$("profile-save-message").textContent="Saved on this browser, but public sync failed: "+error.message}
 }
 let cropImage=null,cropZoom=1,cropX=0,cropY=0,cropDragging=false,cropLastX=0,cropLastY=0;let bannerImage=null,bannerZoom=1,bannerX=0,bannerY=0,bannerDragging=false,bannerLastX=0,bannerLastY=0;
