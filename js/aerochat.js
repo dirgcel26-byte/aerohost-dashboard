@@ -201,8 +201,9 @@ function renderDmMessages(data){
  }
  input.placeholder="Message @"+activeDm.username+"...";
  input.setAttribute("aria-label","Message @"+activeDm.username);
- input.disabled=data.status==="declined"||(data.status==="pending"&&!data.isRequester);
+ input.disabled=data.status==="declined"||(data.status==="pending"&&(!data.isRequester||list.length>=5));
  send.disabled=input.disabled;
+ if(data.status==="pending"&&data.isRequester&&list.length>=5&&roomTitle){const limit=document.createElement("span");limit.textContent="5-message limit reached · Waiting for acceptance";roomTitle.append(limit)}
  messages.scrollTop=messages.scrollHeight;
 }
 async function load(){
