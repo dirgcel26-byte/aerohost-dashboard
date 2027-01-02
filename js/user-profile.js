@@ -3,8 +3,14 @@ const API="https://aerohost-api.dirgcel26.workers.dev";
 const $=id=>document.getElementById(id);
 const username=new URLSearchParams(location.search).get("username")||"";
 function status(message){$("public-user-status").textContent=message}
+function renderUpdates(items){
+const box=$("public-user-updates");box.replaceChildren();
+const updates=Array.isArray(items)?items.slice(-20).reverse():[];
+if(!updates.length){const p=document.createElement("p");p.className="public-user-muted";p.textContent="No updates yet.";box.append(p);return}
+updates.forEach(item=>{if(!item||typeof item.text!=="string")return;const article=document.createElement("article");article.className="public-user-update";const p=document.createElement("p");p.textContent=item.text;const small=document.createElement("small");const time=Number(item.time);small.textContent=Number.isFinite(time)?new Date(time).toLocaleString():"";article.append(p,small);box.append(article)});
+}
 async function init(){
-if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){ $("public-user-name").textContent="Unknown member";status("That profile link is not valid.");return}
+if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){$("public-user-name").textContent="Unknown member";status("That profile link is not valid.");return}
 try{
 const response=await fetch(API+"/api/account/profile?username="+encodeURIComponent(username));
 const data=await response.json();
@@ -13,10 +19,16 @@ const p=data.profile;
 $("public-user-name").textContent=p.username;
 $("public-user-handle").textContent="@"+p.username;
 $("public-user-bio").textContent=p.bio||"This member hasn't added a bio yet.";
+const card=$("public-user-card");
+card.dataset.theme=p.theme==="classic"?"classic":"driggycloud";
+const banner=$("public-user-banner");
+banner.dataset.banner=p.banner||"sky";
+if(p.bannerDataUrl){banner.style.backgroundImage='url("'+p.bannerDataUrl+'")';banner.classList.add("has-image")}
 const avatar=$("public-user-avatar");avatar.replaceChildren();
-if(p.avatarDataUrl){const img=document.createElement("img");img.src=p.avatarDataUrl;img.alt=p.username+"'s profile picture";avatar.append(img)}else avatar.textContent=p.avatarEmoji||p.username.slice(0,1).toUpperCase();
+if(p.avatarDataUrl){const img=document.createElement("img");img.src=p.avatarDataUrl;img.alt=p.username+"'s profile picture";img.style.transform="scale("+Math.max(1,Math.min(3,Number(p.avatarZoom)||1))+")";avatar.append(img)}
+else avatar.textContent=p.avatarEmoji||p.username.slice(0,1).toUpperCase();
 if(p.isFounder){const badge=document.createElement("span");badge.className="aerochat-founder-badge";badge.textContent="☁ Founder & Developer";$("public-user-badge").append(badge)}
-$("public-user-card").dataset.theme=p.theme==="classic"?"classic":"driggycloud";
+renderUpdates(p.updates);
 status("");
 }catch(error){$("public-user-name").textContent=username;status(error.message)}
 }
