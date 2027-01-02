@@ -36,6 +36,7 @@
         <button class="nav-item" data-view="projects"><span>▦</span> My projects</button>
         <button class="nav-item" data-view="ai-builder"><span>✧</span> Quick Builder</button>
         <button class="nav-item" data-view="arcade"><span>🎮</span> AeroHost Arcade</button>
+        <button class="nav-item" data-view="aerochat"><span>☁</span> AeroChat</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="storage-card">
@@ -120,6 +121,14 @@
       </section>
       </section>
 
+      <section class="view aerochat-page-view" id="aerochat-view">
+        <div class="page-heading"><div><div class="eyebrow">YOUR COMMUNITY</div><h1>AeroChat <span>☁</span></h1><p class="lead">A place to talk about AeroHost, projects, games, and everyday things.</p></div><span class="ai-local-badge">AeroHost Community</span></div>
+  <section class="aerochat-panel" id="aerochat-panel" aria-label="AeroChat" hidden>
+    <header class="aerochat-header"><div class="aerochat-brand"><span>☁</span><div><strong>AeroChat</strong><small>Community chat</small></div></div><div class="aerochat-head-actions"><button id="aerochat-expand" type="button" title="Expand chat" aria-label="Expand chat">⛶</button><button id="aerochat-close" type="button" title="Close chat" aria-label="Close chat">×</button></div></header>
+    <div class="aerochat-body"><aside class="aerochat-rooms"><strong>CHANNELS</strong><button class="aerochat-room active" type="button"># general</button><p>More channels coming soon</p></aside><main class="aerochat-conversation"><div class="aerochat-room-title"><strong># general</strong><span>Be kind. Keep it friendly.</span></div><div class="aerochat-messages" id="aerochat-messages" aria-live="polite"><p class="aerochat-state">Sign in to join the conversation.</p></div><form class="aerochat-compose" id="aerochat-form"><textarea id="aerochat-input" maxlength="1000" rows="1" placeholder="Message #general..." aria-label="Message #general" disabled></textarea><button type="submit" id="aerochat-send" disabled aria-label="Send message">➤</button></form><p class="aerochat-status" id="aerochat-status">Checking your AeroHost account…</p></main></div>
+  </section
+      </section>
+
       <section class="view" id="ai-builder-view">
         <div class="page-heading"><div><div class="eyebrow">QUICK BUILDER · NO AI TOKENS</div><h1>AeroHost <span>Quick Builder</span></h1><p class="lead">Describe a website or playable experience. AeroHost builds a local project from your idea.</p></div><span class="ai-local-badge">Runs locally · no AI tokens</span></div>
         <div class="ai-layout">
@@ -189,10 +198,7 @@
 
 
   <button class="aerochat-launcher" id="aerochat-launcher" type="button" aria-label="Open AeroChat" aria-expanded="false"><span>☁</span><i id="aerochat-unread" hidden></i></button>
-  <section class="aerochat-panel" id="aerochat-panel" aria-label="AeroChat" hidden>
-    <header class="aerochat-header"><div class="aerochat-brand"><span>☁</span><div><strong>AeroChat</strong><small>Community chat</small></div></div><div class="aerochat-head-actions"><button id="aerochat-expand" type="button" title="Expand chat" aria-label="Expand chat">⛶</button><button id="aerochat-close" type="button" title="Close chat" aria-label="Close chat">×</button></div></header>
-    <div class="aerochat-body"><aside class="aerochat-rooms"><strong>CHANNELS</strong><button class="aerochat-room active" type="button"># general</button><p>More channels coming soon</p></aside><main class="aerochat-conversation"><div class="aerochat-room-title"><strong># general</strong><span>Be kind. Keep it friendly.</span></div><div class="aerochat-messages" id="aerochat-messages" aria-live="polite"><p class="aerochat-state">Sign in to join the conversation.</p></div><form class="aerochat-compose" id="aerochat-form"><textarea id="aerochat-input" maxlength="1000" rows="1" placeholder="Message #general..." aria-label="Message #general" disabled></textarea><button type="submit" id="aerochat-send" disabled aria-label="Send message">➤</button></form><p class="aerochat-status" id="aerochat-status">Checking your AeroHost account…</p></main></div>
-  </section>
+>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
