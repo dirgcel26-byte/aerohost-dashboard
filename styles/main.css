@@ -223,3 +223,26 @@
 .aerochat-emoji-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 0 0;color:#8aa1b0;font-size:9px}
 .aerochat-custom-emoji{width:23px;height:23px;object-fit:contain;border-radius:5px}
 .aerochat-emoji-upload-button,.aerochat-emoji-manage{font-size:9px;padding:4px 8px}
+
+
+/* AeroChat standalone-tab shortcut */
+.aerochat-open-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--border, #dce8f0);
+  border-radius: 10px;
+  color: inherit;
+  background: rgba(255,255,255,.72);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.aerochat-open-tab:hover {
+  background: #eaf6ff;
+  border-color: #a9d5f0;
+}
