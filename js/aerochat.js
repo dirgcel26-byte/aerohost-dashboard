@@ -36,11 +36,27 @@ try{const data=await api("/api/chat/reactions?messageId="+encodeURIComponent(ite
 catch(error){console.warn("AeroChat reactions unavailable:",error.message)}
 }
 function addMessage(item){
-if(document.querySelector('[data-chat-id="'+item.id+'"]'))return;
+const existingNode=messages.querySelector('[data-chat-id="'+item.id+'"]');
+if(existingNode){
+const existingAvatar=existingNode.querySelector(".aerochat-avatar");
+if(existingAvatar){
+existingAvatar.dataset.theme=item.avatarTheme==="classic"?"classic":"driggycloud";
+existingAvatar.replaceChildren();
+if(item.avatarDataUrl){const img=document.createElement("img");img.src=item.avatarDataUrl;img.alt="";existingAvatar.append(img)}
+else existingAvatar.textContent=item.avatarEmoji||String(item.username||"?").slice(0,1).toUpperCase();
+}
+if(item.isDeleted&&!existingNode.classList.contains("deleted")){
+existingNode.classList.add("deleted");
+const existingBody=existingNode.querySelector(".aerochat-message-text");
+if(existingBody)existingBody.textContent="This message was deleted.";
+existingNode.querySelector(".aerochat-message-actions")?.remove();
+}
+return;
+}
 const placeholder=messages.querySelector(".aerochat-state");if(placeholder)placeholder.remove();
 const node=document.createElement("article");node.className="aerochat-message"+(item.isMine?" mine":"")+(item.isDeleted?" deleted":"");node.dataset.chatId=String(item.id);
 const avatarLink=document.createElement("a");avatarLink.className="aerochat-avatar-link";avatarLink.href="user.html?username="+encodeURIComponent(item.username);avatarLink.title="View @"+item.username+"'s profile";
-const avatar=document.createElement("span");avatar.className="aerochat-avatar";
+const avatar=document.createElement("span");avatar.className="aerochat-avatar";avatar.dataset.theme=item.avatarTheme==="classic"?"classic":"driggycloud";
 if(item.avatarDataUrl){const img=document.createElement("img");img.src=item.avatarDataUrl;img.alt="";avatar.append(img)}else avatar.textContent=item.avatarEmoji||String(item.username||"?").slice(0,1).toUpperCase();
 avatarLink.append(avatar);
 const content=document.createElement("div");content.className="aerochat-message-content";
@@ -118,7 +134,7 @@ tools.append(manage);
 async function load(){
 if(loading||!token())return;loading=true;
 try{
-const data=await api("/api/chat/messages?channel=general&after="+lastId);
+const data=await api("/api/chat/messages?channel=general&recent=1");
 if(Array.isArray(data.messages)){
 if(!lastId&&data.messages.length===0)messages.innerHTML='<p class="aerochat-state">It\'s quiet here. Start the conversation!</p>';
 for(const item of data.messages)addMessage(item);
