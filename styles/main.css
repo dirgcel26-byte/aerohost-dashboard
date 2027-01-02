@@ -285,3 +285,17 @@
 /* AeroChat profile avatar follows the shared account theme */
 .aerochat-avatar[data-theme="classic"]{background:linear-gradient(145deg,#e5e9ee,#cbd3dc);color:#526579}
 .aerochat-avatar[data-theme="driggycloud"]{background:linear-gradient(145deg,#d9f1ff,#b9ddf5);color:#347da6}
+
+
+/* Unified profile identity: public member pages and AeroChat use the saved account theme. */
+.public-user-page[data-profile-theme="driggycloud"]{background:radial-gradient(ellipse at 12% 0,#d5f2ff 0,transparent 38%),radial-gradient(ellipse at 92% 18%,#e2f5ff 0,transparent 35%),#f1f9fd}
+.public-user-page[data-profile-theme="classic"]{background:#f3f6f9}
+.public-user-page .public-user-card{overflow:hidden;border:1px solid #dcecf4;border-radius:18px;background:#fff;box-shadow:0 10px 32px #3b8db51a}
+.public-user-page[data-profile-theme="driggycloud"] .public-user-card{background:linear-gradient(145deg,#e8f7ff 0%,#f1faff 48%,#e3f4ff 100%);border-color:#cde7f5}
+.public-user-page[data-profile-theme="classic"] .public-user-card{background:#fff;border-color:#dce4eb}
+.public-user-page .public-user-avatar[data-theme="driggycloud"],.aerochat-avatar[data-theme="driggycloud"]{background:radial-gradient(circle at 72% 24%,#fff 0 8%,transparent 9%),linear-gradient(145deg,#dff6ff 8%,#a9ddf7 52%,#62b9e9);color:#267eaf}
+.public-user-page .public-user-avatar[data-theme="classic"],.aerochat-avatar[data-theme="classic"]{background:linear-gradient(135deg,#aeb8c4,#e0e5eb);color:#526779}
+.public-user-page .public-user-avatar img,.aerochat-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.public-user-page[data-profile-theme="driggycloud"] .public-user-section h3{color:#315b74}
+.public-user-page[data-profile-theme="driggycloud"] .public-user-update{background:#f1f9fd;border-color:#dcecf4}
+.public-user-page[data-profile-theme="classic"] .public-user-update{background:#f7f9fb;border-color:#e2e8ee}
