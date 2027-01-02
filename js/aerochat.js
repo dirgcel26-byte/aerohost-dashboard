@@ -38,17 +38,36 @@ catch(error){console.warn("AeroChat reactions unavailable:",error.message)}
 function addMessage(item){
 if(document.querySelector('[data-chat-id="'+item.id+'"]'))return;
 const placeholder=messages.querySelector(".aerochat-state");if(placeholder)placeholder.remove();
-const node=document.createElement("article");node.className="aerochat-message"+(item.isMine?" mine":"");node.dataset.chatId=String(item.id);
+const node=document.createElement("article");node.className="aerochat-message"+(item.isMine?" mine":"")+(item.isDeleted?" deleted":"");node.dataset.chatId=String(item.id);
+const avatarLink=document.createElement("a");avatarLink.className="aerochat-avatar-link";avatarLink.href="user.html?username="+encodeURIComponent(item.username);avatarLink.title="View @"+item.username+"'s profile";
+const avatar=document.createElement("span");avatar.className="aerochat-avatar";
+if(item.avatarDataUrl){const img=document.createElement("img");img.src=item.avatarDataUrl;img.alt="";avatar.append(img)}else avatar.textContent=item.avatarEmoji||String(item.username||"?").slice(0,1).toUpperCase();
+avatarLink.append(avatar);
+const content=document.createElement("div");content.className="aerochat-message-content";
 const head=document.createElement("div");head.className="aerochat-message-head";
-const name=document.createElement("strong");name.textContent=item.username;
-const time=document.createElement("time");time.textContent=new Date(item.createdAt*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
-const body=document.createElement("p");body.textContent=item.message;
+const nameLink=document.createElement("a");nameLink.className="aerochat-username";nameLink.href=avatarLink.href;nameLink.textContent=item.username;
+head.append(nameLink);
+if(item.isFounder){const badge=document.createElement("span");badge.className="aerochat-founder-badge";badge.textContent="☁ Founder";badge.title="Founder & Developer of AeroHost";head.append(badge)}
+const time=document.createElement("time");time.textContent=new Date(item.createdAt*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});head.append(time);
+const body=document.createElement("p");body.className="aerochat-message-text";body.textContent=item.isDeleted?"This message was deleted.":item.message;
+content.append(head,body);
+if(!item.isDeleted){
 const actions=document.createElement("div");actions.className="aerochat-message-actions";
 const reactionBar=document.createElement("div");reactionBar.className="aerochat-reactions";reactionBar.setAttribute("aria-label","Message reactions");
 const picker=makeButton("＋ React","aerochat-add-reaction","Add a reaction",()=>openReactionPicker(picker,item.id,reactionBar));
 actions.append(reactionBar,picker);
-head.append(name,time);node.append(head,body,actions);messages.append(node);lastId=Math.max(lastId,Number(item.id)||0);
-loadReactions(node,item);
+if(item.isMine||currentUsername.toLowerCase()==="driggycreations"){
+const del=makeButton("···","aerochat-message-menu","Delete message",async()=>{
+if(!confirm(item.isMine?"Delete your message?":"As founder, delete this community message?"))return;
+del.disabled=true;
+try{await api("/api/chat/messages/delete",{method:"POST",body:JSON.stringify({messageId:item.id})});node.classList.add("deleted");body.textContent="This message was deleted.";actions.remove();setStatus("Message deleted.")}catch(error){setStatus(error.message,true);del.disabled=false}
+});
+actions.append(del);
+}
+content.append(actions);
+}
+node.append(avatarLink,content);messages.append(node);lastId=Math.max(lastId,Number(item.id)||0);
+if(!item.isDeleted)loadReactions(node,item);
 }
 function openReactionPicker(anchor,messageId,reactionBar){
 document.querySelectorAll(".aerochat-reaction-picker").forEach(el=>el.remove());
