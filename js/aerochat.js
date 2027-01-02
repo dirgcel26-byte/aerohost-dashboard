@@ -234,7 +234,7 @@ function openChat(){panel.hidden=false;panel.style.display="flex";launcher.setAt
 const generalRoom=panel.querySelector(".aerochat-room");
 if(generalRoom)generalRoom.addEventListener("click",()=>{activeDm=null;loadDms();load()});
 const pageNav=document.querySelector('[data-view="aerochat"]');
-if(pageNav){pageNav.addEventListener("click",()=>{panel.hidden=false;panel.style.display="flex";panel.classList.add("page-mode");launcher.setAttribute("aria-expanded","false");activeDm=null;load();const requestedDm=new URLSearchParams(location.search).get("dm");if(requestedDm){startDm(requestedDm).catch(error=>setStatus(error.message,true))}if(timer)clearInterval(timer);timer=setInterval(load,5000);});}
+if(pageNav){pageNav.addEventListener("click",()=>{panel.hidden=false;panel.style.display="flex";panel.classList.add("page-mode");launcher.setAttribute("aria-expanded","false");activeDm=null;const requestedDm=new URLSearchParams(location.search).get("dm");load().then(()=>{if(requestedDm)startDm(requestedDm).catch(error=>setStatus(error.message,true))});if(timer)clearInterval(timer);timer=setInterval(load,5000);});}
 if(pageNav&&location.hash==="#aerochat"){pageNav.click();}
 function closeChat(){panel.hidden=true;panel.style.display="none";panel.classList.remove("expanded");launcher.setAttribute("aria-expanded","false");if(timer){clearInterval(timer);timer=null}}
 launcher.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(panel.hidden||panel.style.display==="none")openChat();else closeChat()});
