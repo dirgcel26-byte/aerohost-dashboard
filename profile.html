@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eaf7ff"><title>Your Profile | AeroHost</title>
 <link rel="stylesheet" href="styles/main.css"><link rel="stylesheet" href="styles/profile.css?v=3"><link rel="stylesheet" href="styles/profile-badge.css?v=1">
-<script src="js/profile.js?v=5" defer></script>
+<script src="js/profile.js?v=6" defer></script>
 </head>
 <body class="profile-page">
 <div class="profile-shell">
@@ -27,7 +27,7 @@
 <div class="profile-section"><label for="profile-bio">Bio</label><textarea id="profile-bio" maxlength="180" rows="3" placeholder="Tell people a little about yourself..."></textarea><small>Up to 180 characters.</small></div>
 <div class="profile-section"><label for="profile-update">Profile update</label><textarea id="profile-update" maxlength="220" rows="2" placeholder="Share what you're working on..."></textarea><button class="profile-primary" id="post-update" type="button">Post update</button><div id="updates-list" class="updates-list"></div></div>
 <div class="profile-section"><h3>Published websites</h3><p>Websites published from your AeroHost workspace.</p><div id="published-list" class="published-list"><span class="profile-empty">No published websites found in this browser yet.</span></div></div>
-<div class="profile-actions"><button class="profile-primary" id="save-profile" type="button">Save customization</button><button class="profile-secondary" id="preview-as-visitor" type="button">Preview as visitor</button><span id="profile-save-message" role="status"></span></div>
+<div class="profile-actions"><button class="profile-primary" id="save-profile" type="button">Save customization</button><button class="profile-secondary" id="preview-as-visitor" type="button">Preview as visitor</button><span id="profile-save-message" role="status"></span><small class="profile-public-note">Your saved profile picture and bio are shared with other AeroHost members.</small></div>
 </section>
 <section class="profile-panel" id="settings-panel">
 <div class="profile-section"><h2>Account settings</h2><p>Basic information about your AeroHost account.</p><div class="settings-list"><div><span>Username</span><strong id="setting-username">Loading...</strong></div><div><span>User ID</span><strong id="setting-userid">Loading...</strong></div><div><span>Account status</span><strong class="account-status">Signed in</strong></div><div><span>Password</span><strong>••••••••••</strong></div></div><p class="settings-note">Your password is never displayed here. Password changes will be added when the secure password-update endpoint is ready.</p></div>
