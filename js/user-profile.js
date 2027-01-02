@@ -19,14 +19,17 @@ const p=data.profile;
 $("public-user-name").textContent=p.username;
 $("public-user-handle").textContent="@"+p.username;
 $("public-user-bio").textContent=p.bio||"This member hasn't added a bio yet.";
+const theme=p.theme==="classic"?"classic":"driggycloud";
+document.body.dataset.profileTheme=theme;
 const card=$("public-user-card");
-card.dataset.theme=p.theme==="classic"?"classic":"driggycloud";
+card.dataset.theme=theme;
 const banner=$("public-user-banner");
 banner.dataset.banner=p.banner||"sky";
 if(p.bannerDataUrl){banner.style.backgroundImage='url("'+p.bannerDataUrl+'")';banner.classList.add("has-image")}
-const avatar=$("public-user-avatar");avatar.replaceChildren();
+const avatar=$("public-user-avatar");avatar.dataset.theme=theme;avatar.replaceChildren();
 if(p.avatarDataUrl){const img=document.createElement("img");img.src=p.avatarDataUrl;img.alt=p.username+"'s profile picture";img.style.transform="scale("+Math.max(1,Math.min(3,Number(p.avatarZoom)||1))+")";avatar.append(img)}
 else avatar.textContent=p.avatarEmoji||p.username.slice(0,1).toUpperCase();
+$("public-user-badge").replaceChildren();
 if(p.isFounder){const badge=document.createElement("span");badge.className="aerochat-founder-badge";badge.textContent="☁ Founder & Developer";$("public-user-badge").append(badge)}
 renderUpdates(p.updates);
 status("");
