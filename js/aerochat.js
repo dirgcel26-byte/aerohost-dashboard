@@ -17,8 +17,11 @@ const emojiButton=document.getElementById("aerochat-emoji-button");
 const composeEmojiPicker=document.getElementById("aerochat-compose-emoji-picker");
 const messages=document.getElementById("aerochat-messages");
 const status=document.getElementById("aerochat-status");
+const dmList=document.getElementById("aerochat-dm-list");
+const dmAdd=document.getElementById("aerochat-dm-add");
+const roomTitle=document.getElementById("aerochat-room-title");
 if(!launcher||!panel||!closeButton||!expandButton||!form||!input||!send||!messages||!status){console.error("AeroChat: required dashboard elements are missing.");return;}
-let timer=null,lastId=0,loading=false,customEmojis=[],emojiLoaded=false,currentUsername="";
+let timer=null,lastId=0,loading=false,customEmojis=[],emojiLoaded=false,currentUsername="",activeDm=null;
 const reactionChoices=["👍","❤️","😂","🎉","☁️","🔥"];
 function token(){try{return localStorage.getItem(TOKEN_KEY)||""}catch(_){return""}}
 function setStatus(value,error=false){status.textContent=value;status.classList.toggle("error",error)}
@@ -137,9 +140,82 @@ tools.append(manage);
 }
 }
 }
+
+async function loadDms(){
+ if(!dmList)return;
+ try{
+  const data=await api("/api/dm/conversations");
+  dmList.replaceChildren();
+  (data.conversations||[]).forEach(conversation=>{
+   const button=document.createElement("button");
+   button.type="button";
+   button.className="aerochat-dm-item"+(activeDm&&activeDm.id===conversation.id?" active":"");
+   const name=document.createElement("strong");
+   name.textContent=conversation.peer.username;
+   const note=document.createElement("small");
+   note.textContent=conversation.status==="pending"?(conversation.isRequester?"Request sent":"Message request"):(conversation.lastMessage||"Open conversation");
+   button.append(name,note);
+   button.addEventListener("click",()=>{activeDm={id:conversation.id,username:conversation.peer.username};load();loadDms()});
+   dmList.append(button);
+  });
+ }catch(error){console.warn("AeroChat DMs:",error.message)}
+}
+async function startDm(username){
+ const name=String(username||"").trim();
+ if(!name)return;
+ const data=await api("/api/dm/request",{method:"POST",body:JSON.stringify({username:name})});
+ activeDm={id:data.conversationId,username:data.username||name};
+ await loadDms();
+ await load();
+}
+function renderDmMessages(data){
+ messages.replaceChildren();
+ const list=Array.isArray(data.messages)?data.messages:[];
+ if(!list.length){const empty=document.createElement("p");empty.className="aerochat-state";empty.textContent="This is the start of your conversation.";messages.append(empty)}
+ list.forEach(item=>{
+  const node=document.createElement("article");node.className="aerochat-message"+(item.isMine?" mine":"");
+  const avatar=document.createElement("span");avatar.className="aerochat-avatar";avatar.dataset.theme=item.avatarTheme==="classic"?"classic":"driggycloud";
+  if(item.avatarDataUrl){const img=document.createElement("img");img.src=item.avatarDataUrl;img.alt="";avatar.append(img)}else avatar.textContent=item.avatarEmoji||String(item.username||"?").slice(0,1).toUpperCase();
+  const content=document.createElement("div");content.className="aerochat-message-content";
+  const head=document.createElement("div");head.className="aerochat-message-head";
+  const name=document.createElement("strong");name.className="aerochat-username";name.textContent=item.username;
+  const time=document.createElement("time");time.textContent=new Date(item.createdAt*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  head.append(name,time);
+  const body=document.createElement("p");body.className="aerochat-message-text";body.textContent=item.message;
+  content.append(head,body);node.append(avatar,content);messages.append(node);
+ });
+ if(roomTitle){
+  roomTitle.replaceChildren();
+  const heading=document.createElement("strong");heading.textContent="@"+activeDm.username;
+  const note=document.createElement("span");
+  note.textContent=data.status==="accepted"?"Private conversation":data.isRequester?"Message request sent · Up to 5 messages until accepted":"Message request · Accept to continue chatting";
+  roomTitle.append(heading,note);
+  if(data.status==="pending"&&!data.isRequester){
+   const accept=makeButton("Accept request","aerochat-dm-accept","Accept this message request",async()=>{
+    accept.disabled=true;
+    try{await api("/api/dm/respond",{method:"POST",body:JSON.stringify({conversationId:activeDm.id,action:"accept"})});setStatus("Message request accepted.");await loadDms();await load()}
+    catch(error){setStatus(error.message,true);accept.disabled=false}
+   });
+   roomTitle.append(accept);
+  }
+ }
+ input.placeholder="Message @"+activeDm.username+"...";
+ input.setAttribute("aria-label","Message @"+activeDm.username);
+ input.disabled=data.status==="declined"||(data.status==="pending"&&!data.isRequester);
+ send.disabled=input.disabled;
+ messages.scrollTop=messages.scrollHeight;
+}
 async function load(){
 if(loading||!token())return;loading=true;
 try{
+if(activeDm){
+const data=await api("/api/dm/messages?conversationId="+encodeURIComponent(activeDm.id));
+renderDmMessages(data);
+currentUsername=currentUsername||"AeroHost member";
+setStatus("Private conversation with @"+activeDm.username);
+await loadDms();
+return;
+}
 const data=await api("/api/chat/messages?channel=general&recent=1");
 if(Array.isArray(data.messages)){
 if(!lastId&&data.messages.length===0)messages.innerHTML='<p class="aerochat-state">It\'s quiet here. Start the conversation!</p>';
@@ -147,14 +223,16 @@ for(const item of data.messages)addMessage(item);
 messages.scrollTop=messages.scrollHeight;
 }
 currentUsername=data.username||currentUsername;
+input.placeholder="Message #general...";input.setAttribute("aria-label","Message #general");
 input.disabled=false;send.disabled=false;setStatus("Connected as "+(data.username||"AeroHost member"));
+await loadDms();
 if(!emojiLoaded)await loadEmojis();
 }catch(error){setStatus(error.message,true);input.disabled=true;send.disabled=true}
 finally{loading=false}
 }
 function openChat(){panel.hidden=false;panel.style.display="flex";launcher.setAttribute("aria-expanded","true");load();if(timer)clearInterval(timer);timer=setInterval(load,5000)}
 const pageNav=document.querySelector('[data-view="aerochat"]');
-if(pageNav){pageNav.addEventListener("click",()=>{panel.hidden=false;panel.style.display="flex";panel.classList.add("page-mode");launcher.setAttribute("aria-expanded","false");load();if(timer)clearInterval(timer);timer=setInterval(load,5000);});}
+if(pageNav){pageNav.addEventListener("click",()=>{panel.hidden=false;panel.style.display="flex";panel.classList.add("page-mode");launcher.setAttribute("aria-expanded","false");activeDm=null;load();const requestedDm=new URLSearchParams(location.search).get("dm");if(requestedDm){startDm(requestedDm).catch(error=>setStatus(error.message,true))}if(timer)clearInterval(timer);timer=setInterval(load,5000);});}
 if(pageNav&&location.hash==="#aerochat"){pageNav.click();}
 function closeChat(){panel.hidden=true;panel.style.display="none";panel.classList.remove("expanded");launcher.setAttribute("aria-expanded","false");if(timer){clearInterval(timer);timer=null}}
 launcher.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(panel.hidden||panel.style.display==="none")openChat();else closeChat()});
@@ -162,7 +240,7 @@ closeButton.addEventListener("click",closeChat);
 expandButton.addEventListener("click",()=>{panel.classList.toggle("expanded");expandButton.textContent=panel.classList.contains("expanded")?"⤢":"⛶"});
 form.addEventListener("submit",async event=>{
 event.preventDefault();const message=input.value.trim();if(!message||message.length>1000)return;send.disabled=true;
-try{const data=await api("/api/chat/messages",{method:"POST",body:JSON.stringify({channel:"general",message})});if(data.message)addMessage(data.message);input.value="";messages.scrollTop=messages.scrollHeight;setStatus("Message sent")}
+try{if(activeDm){await api("/api/dm/messages?conversationId="+encodeURIComponent(activeDm.id),{method:"POST",body:JSON.stringify({message})});input.value="";await load();setStatus("DM sent")}else{const data=await api("/api/chat/messages",{method:"POST",body:JSON.stringify({channel:"general",message})});if(data.message)addMessage(data.message);input.value="";messages.scrollTop=messages.scrollHeight;setStatus("Message sent")}}
 catch(error){setStatus(error.message,true)}finally{send.disabled=false;input.focus()}
 });
 input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit()}});
@@ -181,6 +259,7 @@ emojiButton.addEventListener("click",()=>{const opening=composeEmojiPicker.hidde
 document.addEventListener("click",event=>{if(!event.target.closest(".aerochat-compose-tools"))closeComposePopovers()});
 }
 
+if(dmAdd)dmAdd.addEventListener("click",()=>{const username=prompt("Enter the AeroHost username you want to message:");if(username)startDm(username).catch(error=>setStatus(error.message,true))});
 if(!token())setStatus("Sign in to AeroHost to join #general.");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!panel.hidden)load()});
 }
