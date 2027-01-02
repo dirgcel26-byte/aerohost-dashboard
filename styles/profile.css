@@ -75,3 +75,11 @@
 .visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-bio,.visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-muted,.visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-bottom span{color:#8499a8}
 .visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-body section,.visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-bottom{border-color:#edf2f5}
 .visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-update,.visitor-preview-modal[data-profile-theme="driggycloud"] .visitor-preview-body a{background:#f5faff;border-color:#e1edf3;color:#45677e}
+
+
+/* DriggyCloud: tint the main profile canvas instead of leaving it plain white */
+.profile-page[data-profile-theme="driggycloud"] .profile-content{
+  background:linear-gradient(145deg,#e8f7ff 0%,#f1faff 48%,#e3f4ff 100%);
+  border-color:#cde7f5;
+  box-shadow:0 10px 32px #3b8db51a;
+}
